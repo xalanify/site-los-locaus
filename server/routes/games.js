@@ -624,9 +624,13 @@ router.get('/fortnite-player', async (req, res) => {
 const FORTNITE_FIXOS = (() => {
   try {
     const l = require('../data/fortnite-jogadores.json');
-    if (Array.isArray(l) && l.length) return l;
+    if (Array.isArray(l) && l.length) {
+      return l
+        .map((item) => (typeof item === 'string' ? item : item && item.nome))
+        .filter(Boolean);
+    }
   } catch {}
-  return ['XaG2 B0Y', 'Bruno Iron Man', 'gersondelcarce'];
+  return ['XaG2 B0Y', 'Bruno Iron Man', 'gersondelcarce', 'Sabino_jr17'];
 })();
 
 async function fortniteStats(nome) {

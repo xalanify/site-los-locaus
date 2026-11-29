@@ -15,14 +15,27 @@ let FIXOS = [];
 try {
   FIXOS = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'fortnite-jogadores.json'), 'utf8'));
 } catch {
-  FIXOS = ['XaG2 B0Y', 'Bruno Iron Man', 'gersondelcarce'];
+  FIXOS = ['XaG2 B0Y', 'Bruno Iron Man', 'gersondelcarce', 'Sabino_jr17'];
 }
 
+/* aceita nomes simples ("Fulano") ou objetos { nome, url } */
+const JOGADORES = (Array.isArray(FIXOS) ? FIXOS : [])
+  .map((item) =>
+    typeof item === 'string'
+      ? { nome: item, url: null }
+      : { nome: item && item.nome, url: (item && item.url) || null },
+  )
+  .filter((j) => j.nome);
+
 function links() {
-  return FIXOS.map((nome) => ({
+  return JOGADORES.map(({ nome, url }) => ({
     nome,
-    url: `https://fortnitetracker.com/profile/all/${encodeURIComponent(nome)}`,
+    url: url || `https://fortnitetracker.com/profile/all/${encodeURIComponent(nome)}`,
   }));
+}
+
+function nomes() {
+  return JOGADORES.map((j) => j.nome);
 }
 
 /* ---------- extrair o JSON embebido na página ---------- */
@@ -357,6 +370,7 @@ async function perfilDe(nome) {
 
 module.exports = {
   links,
+  nomes,
   importar,
   estado,
   perfilDe,
