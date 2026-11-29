@@ -23,8 +23,6 @@ import Footer from './components/Footer'
 import BackToTop from './components/BackToTop'
 import BootScreen from './components/BootScreen'
 import ErrorBoundary from './components/ErrorBoundary'
-import MorphPointer from './components/MorphPointer'
-import ClickSplash from './components/ClickSplash'
 import KovaTopbar from './components/KovaTopbar'
 import FundoVivo from './components/FundoVivo'
 import { modeDe } from './data/navegacao'
@@ -181,9 +179,10 @@ function App() {
     }
   }, [unlocked, sessionChecked, user])
 
-  // Volta ao topo ao mudar de página
+  // Volta ao topo ao mudar de página + revela o conteúdo novo
   useEffect(() => {
     window.scrollTo(0, 0)
+    window.dispatchEvent(new Event('locaus:route'))
   }, [location.pathname])
 
   // Specs do PC — recolhidas no browser, enviadas de 3 em 3 dias
@@ -231,8 +230,6 @@ function App() {
 
   return (
     <div className="min-h-screen">
-      <MorphPointer />
-      <ClickSplash />
       {/* Fundo animado (rosa salmão) */}
       {authed && <FundoVivo />}
       {/* Ecrã de carregamento — entra sozinho depois da barra encher */}
@@ -316,19 +313,16 @@ function App() {
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div
                       key={location.pathname}
-                      initial={{ opacity: 0, y: 14 }}
+                      initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                     >
                     <Routes location={location}>
                     <Route
                       path="/"
                       element={
                         <div className="home-dash">
-                          <p className="home-beta-note">
-                            <b>BETA</b> O design ainda está a evoluir — pode mudar.
-                          </p>
                           <Gta6Banner />
                           <EnigmaHome />
                           <MercadoHome isAdmin={isAdmin} />
@@ -418,7 +412,7 @@ function App() {
                   </Suspense>
                   </ErrorBoundary>
                 </main>
-                <Footer />
+                {location.pathname !== '/chat' && <Footer />}
                 <BackToTop />
                 <VideosModal open={showVideos} onClose={() => setShowVideos(false)} />
                 <AvisosIniciais user={user} />

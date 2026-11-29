@@ -1,11 +1,16 @@
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Trophy } from 'lucide-react'
+import { ArrowRight, Maximize2, X } from 'lucide-react'
 import CartaEnigma2 from './CartaEnigma2'
 
 /* ============================================================
-   ENIGMA — cartão da página inicial (semana 2 em breve)
+   ENIGMA — cartão compacto da página inicial.
+   Clicar na carta abre-a ao centro com zoom.
    ============================================================ */
 export default function EnigmaHome() {
+  const [zoom, setZoom] = useState(false)
+
   const nomeConta = (() => {
     try {
       return JSON.parse(localStorage.getItem('user') || '{}').username || 'membro'
@@ -14,45 +19,73 @@ export default function EnigmaHome() {
     }
   })()
 
+  useEffect(() => {
+    if (!zoom) return
+    const fechar = (e) => e.key === 'Escape' && setZoom(false)
+    document.addEventListener('keydown', fechar)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', fechar)
+      document.body.style.overflow = ''
+    }
+  }, [zoom])
+
   return (
-    <section className="enigma-home relative mb-5 mt-4 overflow-hidden rounded-3xl border border-[#ece5d8]/10 bg-gradient-to-b from-[#1a1610] via-[#12100c] to-[#0b0a08] p-5 shadow-[0_24px_60px_rgba(0,0,0,.5)] sm:p-7">
-      <span className="pointer-events-none absolute -right-24 -top-24 h-56 w-56 rounded-full bg-[#c9a86a]/15 blur-3xl" />
-
-      <div className="relative grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_260px]">
-        <div className="min-w-0">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c9a86a]/40 bg-[#c9a86a]/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-[#e4cf9f]">
-            <Trophy className="h-3 w-3" /> Enigma 2 · em breve
-          </span>
-
-          <h2 className="mt-3 font-display text-3xl font-black leading-[1.03] tracking-tight text-[#f1e9db] sm:text-4xl">
-            Enigma 2 <span className="text-[#e4cf9f]">em breve</span>
-          </h2>
-          <p className="mt-2 max-w-lg text-sm leading-relaxed text-[#a89e8d]">
-            O Enigma 2 está a ser feito. Abre em breve, com cinco etapas, uma carta dourada
-            exclusiva e prémios para os mais rápidos.
+    <section className="enigma-home relative mb-4 overflow-hidden rounded-2xl border border-[#e6e0d5]/9 bg-[#08090d]/60 p-4 sm:p-5">
+      <div className="flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-[9px] font-medium uppercase tracking-[0.32em] text-[#e4cf9f]/80">
+            Enigma 2
           </p>
-
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              disabled
-              className="ui-btn ui-btn-primary cursor-not-allowed opacity-50"
-            >
-              Em breve
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-            <Link to="/enigmas#arquivo" className="inline-flex min-h-[34px] items-center px-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7a7264] transition hover:text-[#ece5d8]">
-              Vencedores anteriores
-            </Link>
-          </div>
+          <h2 className="mt-1 font-display text-2xl italic leading-tight text-[#e6e0d5] sm:text-3xl">
+            Em breve
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-[#948e84]">
+            Cinco etapas, uma carta dourada exclusiva.
+          </p>
+          <Link to="/enigmas" className="ui-btn ui-btn-ghost ui-btn-sm mt-3">
+            Ver enigmas <ArrowRight className="h-3 w-3" />
+          </Link>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[220px]">
-          <div className="block">
-            <CartaEnigma2 nome={nomeConta} />
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => setZoom(true)}
+          className="group relative w-[86px] shrink-0 rounded-xl sm:w-[108px]"
+          aria-label="Ver a carta do Enigma 2 em zoom"
+        >
+          <CartaEnigma2 nome={nomeConta} />
+          <span className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 rounded-b-xl bg-black/55 px-1 py-1 text-[8px] font-medium uppercase tracking-[0.14em] text-[#e4cf9f] opacity-90 backdrop-blur-sm transition group-hover:opacity-100">
+            <Maximize2 className="h-2.5 w-2.5" /> clique para zoom
+          </span>
+        </button>
       </div>
+
+      {zoom &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[150] grid place-items-center bg-black/85 p-4 backdrop-blur-sm"
+            onClick={() => setZoom(false)}
+            role="presentation"
+          >
+            <div className="w-full max-w-[360px]" onClick={(e) => e.stopPropagation()}>
+              <CartaEnigma2 nome={nomeConta} ampliada />
+              <div className="mt-3 text-center">
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#c9a86a]">
+                  Enigma 2 · em breve
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setZoom(false)}
+                  className="ui-btn ui-btn-ghost ui-btn-sm mt-2 w-full justify-center"
+                >
+                  <X className="h-3 w-3" /> fechar
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </section>
   )
 }

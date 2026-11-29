@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ChevronDown } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
 import Sino from './Sino'
 import SaldoMoedas from './SaldoMoedas'
 import AvatarImg from './AvatarImg'
@@ -46,21 +46,8 @@ export default function KovaTopbar({ user, isAdmin = false, onMenu }) {
   return (
     <header className={`lv-bar hidden lg:block ${rolado ? 'is-scrolled' : ''}`}>
       <div className="lv-bar-top">
-        <button
-          type="button"
-          className="lv-burger"
-          onClick={() => onMenu && onMenu()}
-          aria-label="Abrir menu"
-          title="Menu"
-        >
-          <span aria-hidden="true" />
-          <span aria-hidden="true" />
-          <span aria-hidden="true" />
-        </button>
-
         <Link to="/" className="lv-brand" aria-label="Locaus — início">
           locaus<span>.</span>
-          <em>beta</em>
         </Link>
 
         <nav className="mode-nav" aria-label="Navegação principal">
@@ -86,26 +73,43 @@ export default function KovaTopbar({ user, isAdmin = false, onMenu }) {
               >
                 <m.Icon className="mode-ico" />
                 <span>{m.nome}</span>
-                <ChevronDown className="mode-chev" />
               </button>
 
-              {aberto === m.id && (
-                <div className="mode-menu" role="menu" aria-label={m.nome}>
-                  {linksDoModo(m, isAdmin).map((l) => (
-                    <Link
-                      key={l.path}
-                      to={l.path}
-                      role="menuitem"
-                      className="mode-menu-item"
-                      data-active={linkAtivo(pathname, l.path) ? 'true' : 'false'}
-                      onClick={() => setAberto(null)}
-                    >
-                      <l.Icon className="mode-menu-ico" />
-                      <span>{l.nome}</span>
-                    </Link>
-                  ))}
-                </div>
-              )}
+              <AnimatePresence>
+                {aberto === m.id && (
+                  <motion.div
+                    key={m.id}
+                    className="mode-menu mode-menu--balloon"
+                    role="menu"
+                    aria-label={m.nome}
+                    initial={{ opacity: 0, scale: 0.84, y: -12 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.92, y: -10 }}
+                    transition={{ type: 'spring', stiffness: 520, damping: 30, mass: 0.62 }}
+                    style={{ transformOrigin: 'top center' }}
+                  >
+                    {linksDoModo(m, isAdmin).map((l, idx) => (
+                      <motion.div
+                        key={l.path}
+                        initial={{ opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.04 + idx * 0.035, duration: 0.22 }}
+                      >
+                        <Link
+                          to={l.path}
+                          role="menuitem"
+                          className="mode-menu-item"
+                          data-active={linkAtivo(pathname, l.path) ? 'true' : 'false'}
+                          onClick={() => setAberto(null)}
+                        >
+                          <l.Icon className="mode-menu-ico" />
+                          <span>{l.nome}</span>
+                        </Link>
+                      </motion.div>
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           ))}
         </nav>

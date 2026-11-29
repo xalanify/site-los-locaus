@@ -8,18 +8,18 @@
    ============================================================ */
 
 body.kova.editorial {
-  /* ---- tokens do tema ---- */
-  --nv-bg: #0b0a08;
-  --nv-bg-2: #0f0d0a;
-  --nv-panel: #14110c;
-  --nv-panel-2: #1a1610;
-  --nv-panel-3: #221c14;
-  --nv-line: rgba(236, 229, 216, 0.1);
-  --nv-line-2: rgba(236, 229, 216, 0.19);
-  --nv-text: #ece5d8;
-  --nv-muted: #a89e8d;
-  --nv-dim: #7a7264;
-  --nv-faint: #4a453c;
+  /* ---- tokens do tema (escuro / espaço) ---- */
+  --nv-bg: #05060a;
+  --nv-bg-2: #07080d;
+  --nv-panel: #0a0b10;
+  --nv-panel-2: #0e0f16;
+  --nv-panel-3: #13141d;
+  --nv-line: rgba(229, 226, 218, 0.09);
+  --nv-line-2: rgba(229, 226, 218, 0.16);
+  --nv-text: #e6e0d5;
+  --nv-muted: #948e84;
+  --nv-dim: #6b665d;
+  --nv-faint: #3b3833;
   --nv-accent: #c9a86a;
   --nv-accent-2: #e4cf9f;
   --nv-accent-3: #8a6b3a;
@@ -31,15 +31,15 @@ body.kova.editorial {
   --nv-r: 12px;
   --nv-r-lg: 16px;
 
-  --k-bg: #0b0a08;
-  --k-bg-2: #0f0d0a;
-  --k-surface: #14110c;
-  --k-surface-2: #1a1610;
-  --k-line: rgba(236, 229, 216, 0.1);
-  --k-line-2: rgba(236, 229, 216, 0.19);
-  --k-text: #ece5d8;
-  --k-muted: #a89e8d;
-  --k-dim: #7a7264;
+  --k-bg: #05060a;
+  --k-bg-2: #07080d;
+  --k-surface: #0a0b10;
+  --k-surface-2: #0e0f16;
+  --k-line: rgba(229, 226, 218, 0.09);
+  --k-line-2: rgba(229, 226, 218, 0.16);
+  --k-text: #e6e0d5;
+  --k-muted: #948e84;
+  --k-dim: #6b665d;
   --k-accent: #c9a86a;
   --k-accent-2: #e4cf9f;
 
@@ -51,8 +51,8 @@ body.kova.editorial {
 
   background-color: var(--nv-bg) !important;
   background-image:
-    radial-gradient(58rem 30rem at 50% -12rem, rgba(201, 168, 106, 0.11), transparent 70%),
-    radial-gradient(40rem 26rem at 94% 4rem, rgba(139, 92, 246, 0.045), transparent 72%) !important;
+    radial-gradient(58rem 30rem at 50% -12rem, rgba(201, 168, 106, 0.06), transparent 70%),
+    radial-gradient(40rem 26rem at 94% 4rem, rgba(96, 165, 250, 0.035), transparent 72%) !important;
   color: var(--nv-text);
 }
 
@@ -817,10 +817,10 @@ body.kova.editorial .site-wrap {
    FUNDO DO SITE — arte do anjo/mármore (o antigo card da home)
    ============================================================ */
 body.kova.editorial:not(.in-enigma) {
-  background-color: #0b0a08 !important;
+  background-color: #05060a !important;
   background-image:
-    radial-gradient(70rem 36rem at 50% -14rem, rgba(201, 168, 106, 0.13), transparent 72%),
-    linear-gradient(180deg, #0e0c09 0%, #0b0a08 58%, #090807 100%) !important;
+    radial-gradient(70rem 36rem at 50% -14rem, rgba(201, 168, 106, 0.06), transparent 72%),
+    linear-gradient(180deg, #07080d 0%, #05060a 58%, #04050a 100%) !important;
   background-size: auto, auto !important;
   background-position: center top !important;
   background-attachment: fixed !important;

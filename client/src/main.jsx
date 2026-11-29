@@ -7,14 +7,15 @@ import './index.css'
 import './kova.css'
 import './noir.css'
 import './editorial.css'
+import './liquid.css'
 import { registarSW } from './lib/pwa'
-import { instalarLiquid } from './lib/liquid'
+import { initLiquidSite } from './lib/liquidSite'
 
 // Tema experimental (localhost) — tira as classes para voltar ao anterior.
 document.body.classList.add('kova')
 document.body.classList.add('editorial')
 document.documentElement.classList.add('editorial-scroll')
-instalarLiquid()
+initLiquidSite()
 
 // PWA: regista o service worker (cache do site + notificações push)
 registarSW()

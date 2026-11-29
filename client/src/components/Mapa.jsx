@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { ArrowUpRight, LogOut, User, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { MODES, linksDoModo, modeDe } from '../data/navegacao'
 
 /* ============================================================
@@ -12,6 +12,7 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
   const location = useLocation()
   const navigate = useNavigate()
   const atual = modeDe(location.pathname)
+  const rootRef = useRef(null)
 
   useEffect(() => {
     if (!open) return undefined
@@ -24,6 +25,36 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
     }
   }, [open])
 
+  /* entrada em JS (funciona mesmo com animações CSS desligadas) */
+  useEffect(() => {
+    if (!open) return
+    const el = rootRef.current
+    if (!el) return
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, easing: 'ease-out' })
+    const shell = el.querySelector('.mapa-shell')
+    shell?.animate(
+      [
+        { opacity: 0, transform: 'translateY(22px) scale(.985)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' },
+    )
+    el.querySelectorAll('.mapa-col').forEach((c, i) => {
+      c.animate(
+        [
+          { opacity: 0, transform: 'translateY(18px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        {
+          duration: 520,
+          delay: 70 + i * 55,
+          easing: 'cubic-bezier(.16,1,.3,1)',
+          fill: 'both',
+        },
+      )
+    })
+  }, [open])
+
   if (!open) return null
 
   const modos = MODES.map((m) => ({ ...m, links: linksDoModo(m, isAdmin) })).filter(
@@ -33,12 +64,11 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
   const perfilPath = user?.username ? `/perfil/${encodeURIComponent(user.username)}` : '/perfil'
 
   return (
-    <div className="mapa" role="dialog" aria-modal="true" aria-label="Menu">
+    <div ref={rootRef} className="mapa" role="dialog" aria-modal="true" aria-label="Menu">
       <div className="mapa-shell">
         <header className="mapa-top">
           <Link to="/" className="lv-brand" onClick={onClose}>
             locaus<span>.</span>
-            <em>beta</em>
           </Link>
           <span className="mapa-title">Menu</span>
           <button type="button" onClick={onClose} className="mapa-close" aria-label="Fechar menu">
@@ -54,11 +84,9 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
               style={{ '--mode-accent': m.accent }}
             >
               <div className="mapa-col-head">
-                <span className="mapa-col-icon">
-                  <m.Icon className="h-4 w-4" />
-                </span>
-                <h2>{m.nome}</h2>
-                <p>{m.desc}</p>
+                <h2 className="flex items-center gap-2">
+                  <m.Icon className="mapa-ico" /> {m.nome}
+                </h2>
               </div>
               <ul>
                 {m.links.map((l) => (
@@ -72,13 +100,10 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
                           : location.pathname.startsWith(l.path)
                       }
                     >
-                      <span className="mapa-link-icon">
-                        <l.Icon className="h-4 w-4" />
-                      </span>
+                      <l.Icon className="mapa-ico" />
                       <span className="mapa-link-txt">
                         <strong>{l.nome}</strong>
                       </span>
-                      <ArrowUpRight className="mapa-link-arrow h-3.5 w-3.5" />
                     </Link>
                   </li>
                 ))}
@@ -88,7 +113,6 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
         </div>
 
         <footer className="mapa-foot">
-          <span className="mapa-foot-note">BETA · design em evolução</span>
           <div className="mapa-conta">
             <button
               type="button"
@@ -97,7 +121,7 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
                 navigate(perfilPath)
               }}
             >
-              <User className="h-3.5 w-3.5" /> {user?.username || 'Conta'}
+              {user?.username || 'Conta'}
             </button>
             <button
               type="button"
@@ -106,7 +130,7 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
                 onLogout?.()
               }}
             >
-              <LogOut className="h-3.5 w-3.5" /> Sair
+              Sair
             </button>
           </div>
         </footer>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { ChevronDown, Menu } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import Sino from './Sino'
 import SaldoMoedas from './SaldoMoedas'
 import AvatarImg from './AvatarImg'
@@ -55,7 +55,6 @@ export default function Navbar({ user = null, onMenu }) {
             onClick={onMenu}
             aria-label="Abrir menu"
           >
-            <Menu className="h-3.5 w-3.5" />
             <span>Menu</span>
             <ChevronDown className="h-3 w-3" />
           </button>

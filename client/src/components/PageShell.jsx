@@ -1,8 +1,10 @@
+import { createPortal } from 'react-dom'
+
 /* ============================================================
    Moldura comum das páginas
    ------------------------------------------------------------
-   Todas as páginas usam a mesma largura, o mesmo topo e o mesmo
-   alinhamento — para os títulos ficarem sempre no mesmo sítio.
+   O fundo de perfil é enviado para o <body> (portal) para
+   cobrir o ecrã inteiro e passar por trás da navbar.
    ============================================================ */
 export default function PageShell({
   children,
@@ -12,7 +14,11 @@ export default function PageShell({
 }) {
   return (
     <section className={`page-shell ${className}`}>
-      {background && <div className="perfil-fundo" style={background} aria-hidden="true" />}
+      {background &&
+        createPortal(
+          <div className="perfil-fundo" style={background} aria-hidden="true" />,
+          document.body,
+        )}
       <div
         className={`page-container ${narrow ? 'max-w-3xl' : ''} ${
           background ? 'relative z-10' : ''

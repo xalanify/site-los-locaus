@@ -4,7 +4,6 @@ import { useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   Loader2,
-  RefreshCw,
   TrendingUp,
   TrendingDown,
   ShoppingBag,
@@ -542,10 +541,6 @@ export default function Mercado({ onSaldo }) {
             <span className="mk-alta-var">+{destaque.variacao.toFixed(1)}%</span>
           </button>
         )}
-
-        <button type="button" onClick={carregar} className="mk-refresh" aria-label="Atualizar o mercado">
-          <RefreshCw className="h-3.5 w-3.5" /> <span className="mk-refresh-txt">atualizar</span>
-        </button>
       </div>
 
       {/* filtros */}
