@@ -128,12 +128,12 @@ export default function AvisosIniciais({ user }) {
   const modal = (conteudo, onFechar, largura = 'max-w-3xl') =>
     createPortal(
       <div
-        className="fixed inset-0 z-[125] flex items-center justify-center bg-black/80 p-3 sm:p-5"
+        className="aviso-overlay fixed inset-0 z-[125] flex items-center justify-center bg-black/80 p-3 sm:p-5"
         onClick={onFechar}
         role="presentation"
       >
         <div
-          className={`flex max-h-[92dvh] w-full ${largura} flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#14110c] shadow-2xl`}
+          className={`aviso-sheet flex max-h-[92dvh] w-full ${largura} flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#14110c] shadow-2xl`}
           onClick={(e) => e.stopPropagation()}
         >
           {conteudo}

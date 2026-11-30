@@ -61,7 +61,7 @@ export function Toasts() {
   const fechar = (id) => setLista((prev) => prev.filter((x) => x.id !== id))
 
   return (
-    <div className="pointer-events-none fixed bottom-5 left-1/2 z-[120] flex w-[min(92vw,26rem)] -translate-x-1/2 flex-col gap-2">
+    <div className="toast-stack pointer-events-none fixed bottom-5 left-1/2 z-[120] flex w-[min(92vw,26rem)] -translate-x-1/2 flex-col gap-2">
       <AnimatePresence initial={false}>
         {lista.map((a) => {
           const e = AVISO_ESTILO[a.tipo] || AVISO_ESTILO.info

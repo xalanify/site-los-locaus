@@ -63,17 +63,17 @@ export function initLiquidSite() {
     ctx.fillStyle = '#05060a'
     ctx.fillRect(0, 0, w, h)
 
-    /* nébula quase invisível */
+    /* brilho champanhe no topo (estilo app) */
     const ng = ctx.createRadialGradient(
-      w * 0.72,
-      h * 0.12,
+      w * 0.5,
       0,
-      w * 0.72,
-      h * 0.12,
-      Math.min(w, h) * 0.95,
+      0,
+      w * 0.5,
+      h * 0.18,
+      Math.min(w, h) * 1.05,
     )
-    ng.addColorStop(0, 'rgba(60, 70, 110, 0.10)')
-    ng.addColorStop(0.5, 'rgba(30, 35, 60, 0.045)')
+    ng.addColorStop(0, 'rgba(201, 168, 106, 0.15)')
+    ng.addColorStop(0.45, 'rgba(120, 98, 64, 0.06)')
     ng.addColorStop(1, 'rgba(5, 6, 10, 0)')
     ctx.fillStyle = ng
     ctx.fillRect(0, 0, w, h)

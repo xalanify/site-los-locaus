@@ -1853,7 +1853,7 @@ export default function FerramentasPage({ isAdmin = false }) {
             transition={{ duration: 0.22, ease: 'easeOut' }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-6 left-1/2 z-[80] w-[min(92vw,26rem)] -translate-x-1/2 rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-md"
+            className="ferramenta-toast fixed bottom-6 left-1/2 z-[80] w-[min(92vw,26rem)] -translate-x-1/2 rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-md"
             style={{
               borderColor: toast.ok ? 'rgba(16,185,129,.5)' : 'rgba(239,68,68,.5)',
               background: toast.ok ? 'rgba(6,40,30,.92)' : 'rgba(45,10,10,.92)',

@@ -2,7 +2,9 @@ import { useState, useEffect, lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Loader2 } from 'lucide-react'
-import Navbar from './components/Navbar'
+import MobileAppBar from './components/MobileAppBar'
+import MobileTabBar from './components/MobileTabBar'
+import MobileHome from './components/MobileHome'
 import RightColumn from './components/RightColumn'
 import Mapa from './components/Mapa'
 import BetaBadge from './components/BetaBadge'
@@ -25,7 +27,7 @@ import BootScreen from './components/BootScreen'
 import ErrorBoundary from './components/ErrorBoundary'
 import KovaTopbar from './components/KovaTopbar'
 import FundoVivo from './components/FundoVivo'
-import { modeDe } from './data/navegacao'
+import { modeDe, isLocalSite } from './data/navegacao'
 import { Toasts, Dialogos } from './components/Feedback'
 import { authHeaders, clearUserSession, setUserSession } from './lib/auth'
 import { fechar as fecharSSE } from './lib/sse'
@@ -37,6 +39,11 @@ const EnigmasPage = lazy(() => import('./pages/EnigmasPage'))
 const Enigma2Page = lazy(() => import('./pages/Enigma2Page'))
 const Gta6Page = lazy(() => import('./pages/Gta6Page'))
 const FerramentasPage = lazy(() => import('./pages/FerramentasPage'))
+/* Clean Setup é experimental e só existe em localhost. */
+const LOCAL_SITE = isLocalSite()
+const Ferramentas2Page = LOCAL_SITE
+  ? lazy(() => import('./pages/Ferramentas2Page'))
+  : null
 const UpdatesPage = lazy(() => import('./pages/UpdatesPage'))
 const ClipsPage = lazy(() => import('./pages/ClipsPage'))
 const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'))
@@ -91,6 +98,30 @@ function App() {
   const [showVideos, setShowVideos] = useState(false) // janela flutuante dos vídeos
   const [user, setUser] = useState(null) // conta de utilizador (obrigatória)
   const [showAuth, setShowAuth] = useState(false)
+  // Layout mobile novo (até 1023px) — evita montar as duas versões.
+  const [isMobile, setIsMobile] = useState(() => {
+    try {
+      return window.matchMedia('(max-width: 1023px)').matches
+    } catch {
+      return false
+    }
+  })
+  useEffect(() => {
+    let mq
+    try {
+      mq = window.matchMedia('(max-width: 1023px)')
+    } catch {
+      return undefined
+    }
+    const aoMudar = () => setIsMobile(mq.matches)
+    aoMudar()
+    if (mq.addEventListener) mq.addEventListener('change', aoMudar)
+    else mq.addListener(aoMudar)
+    return () => {
+      if (mq.removeEventListener) mq.removeEventListener('change', aoMudar)
+      else mq.removeListener(aoMudar)
+    }
+  }, [])
   // false enquanto ainda não sabemos se há sessão guardada
   const [sessionChecked, setSessionChecked] = useState(
     () => !localStorage.getItem('userToken'),
@@ -283,8 +314,12 @@ function App() {
             {authed && !needsRecovery && (
               <>
                 {/* Barra de topo (desktop) — tema experimental */}
-                <KovaTopbar user={user} isAdmin={isAdmin} onMenu={() => setMenuAberto(true)} />
-                <Navbar user={user} onMenu={() => setMenuAberto(true)} />
+                {!isMobile && (
+                  <KovaTopbar user={user} isAdmin={isAdmin} onMenu={() => setMenuAberto(true)} />
+                )}
+                {isMobile && (
+                  <MobileAppBar user={user} onMenu={() => setMenuAberto(true)} />
+                )}
                 <Mapa
                   open={menuAberto}
                   onClose={() => setMenuAberto(false)}
@@ -295,7 +330,7 @@ function App() {
                 {/* Sidebar lateral (só no PC) */}
                 {/* Removida: a navegação vive na barra de topo. */}
                 {/* Coluna direita (só em ecrãs largos) */}
-                <RightColumn />
+                {!isMobile && <RightColumn />}
                 <main className="lv-main pb-[calc(2rem+env(safe-area-inset-bottom))]">
                   {/* Muro de erros: se uma página rebentar no render, só
                       ela cai — e a key pelo caminho limpa o erro quando
@@ -322,12 +357,19 @@ function App() {
                     <Route
                       path="/"
                       element={
-                        <div className="home-dash">
-                          <Gta6Banner />
-                          <EnigmaHome />
-                          <MercadoHome isAdmin={isAdmin} />
-                          <TorneiosHome />
-                        </div>
+                        isMobile ? (
+                          <MobileHome
+                            user={user}
+                            onMenu={() => setMenuAberto(true)}
+                          />
+                        ) : (
+                          <div className="home-dash">
+                            <Gta6Banner />
+                            <EnigmaHome />
+                            <MercadoHome isAdmin={isAdmin} />
+                            <TorneiosHome />
+                          </div>
+                        )
                       }
                     />
 {/* Contas de jogo — aberto a todos os membros */}
@@ -347,6 +389,10 @@ function App() {
                     <Route path="/cosmeticos" element={<CosmeticosPage isAdmin={isAdmin} />} />
                     {/* Ferramentas Windows: aberta a todos; Otimizações só admin */}
                     <Route path="/ferramentas" element={<FerramentasPage isAdmin={isAdmin} />} />
+                    {/* Clean Setup (beta) — só aparece em localhost */}
+                    {LOCAL_SITE && (
+                      <Route path="/ferramentas2" element={<Ferramentas2Page />} />
+                    )}
                     {/* /ligar: a app abria este endereço — manda para as ferramentas */}
                     <Route path="/ligar" element={<Navigate to="/ferramentas" replace />} />
                     {/* InfoAoVivo (beta) — app nativo de overlays do PC */}
@@ -412,7 +458,8 @@ function App() {
                   </Suspense>
                   </ErrorBoundary>
                 </main>
-                {location.pathname !== '/chat' && <Footer />}
+                {!isMobile && location.pathname !== '/chat' && <Footer />}
+                {isMobile && <MobileTabBar />}
                 <BackToTop />
                 <VideosModal open={showVideos} onClose={() => setShowVideos(false)} />
                 <AvisosIniciais user={user} />

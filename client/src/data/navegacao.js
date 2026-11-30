@@ -15,12 +15,20 @@ import {
   UsersRound,
   Gamepad2,
   Puzzle,
+  Star,
 } from 'lucide-react'
 
 /* ============================================================
    Arquitetura de navegação — 4 modos, sub-navegação contextual.
    A navbar só mostra o modo; o Mapa mostra tudo, agrupado.
    ============================================================ */
+
+/* O Clean Setup é experimental e só aparece em localhost. */
+export const isLocalSite = () => {
+  if (typeof window === 'undefined') return false
+  const host = String(window.location.hostname || '').toLowerCase()
+  return host === 'localhost' || host === '127.0.0.1' || host === '::1'
+}
 
 export const MODES = [
   {
@@ -73,6 +81,16 @@ export const MODES = [
     desc: 'Ferramentas, PCs e otimizações.',
     links: [
       { nome: 'Ferramentas', path: '/ferramentas', Icon: Wrench, desc: 'Otimização, manutenção e PCs.' },
+      ...(isLocalSite()
+        ? [
+            {
+              nome: 'Clean Setup',
+              path: '/ferramentas2',
+              Icon: Star,
+              desc: 'Otimizador do Xalana (beta local).',
+            },
+          ]
+        : []),
     ],
   },
 ]

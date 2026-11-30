@@ -1982,9 +1982,11 @@ body.kova #topbar {
     height: 46px;
   }
   body.kova .pf-music {
-    right: 10px !important;
-    bottom: calc(0.75rem + env(safe-area-inset-bottom)) !important;
-    left: auto !important;
+    right: auto !important;
+    bottom: calc(118px + env(safe-area-inset-bottom)) !important;
+    left: 10px !important;
+    z-index: 78 !important;
+    max-width: calc(100vw - 20px) !important;
   }
   body.kova .aviso-fotos {
     font-size: 8.5px !important;

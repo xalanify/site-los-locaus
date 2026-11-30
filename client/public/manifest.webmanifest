@@ -10,8 +10,8 @@
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#05060a",
+  "theme_color": "#05060a",
   "categories": ["entertainment", "social", "games"],
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
@@ -20,7 +20,9 @@
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Clips", "url": "/clips", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Atualizações", "url": "/atualizacoes", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Início", "url": "/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Chat", "url": "/chat", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Mercado", "url": "/cosmeticos", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ferramentas", "url": "/ferramentas", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }
