@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Download, Share, Smartphone, X } from 'lucide-react'
-import { pwaInstalado } from '../lib/pwa'
+import { eDispositivoMovel, pwaInstalado } from '../lib/pwa'
 
 /* ============================================================
    INSTALAR COMO APP (PWA) — só em telemóvel
@@ -16,14 +16,6 @@ import { pwaInstalado } from '../lib/pwa'
 
 const CHAVE = 'aj-install-dismiss-v2'
 const DIAS_ESCONDER = 7
-
-function eTelemovel() {
-  if (typeof navigator === 'undefined') return false
-  const ua = navigator.userAgent || ''
-  const movel = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile|Windows Phone/i.test(ua)
-  const ipadNovo = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1
-  return movel || ipadNovo
-}
 
 export default function InstalarApp() {
   const [visivel, setVisivel] = useState(false)
@@ -57,7 +49,7 @@ export default function InstalarApp() {
       setVisivel(false)
       return undefined
     }
-    if (!eTelemovel()) return undefined
+    if (!eDispositivoMovel()) return undefined
     try {
       const quando = Number(localStorage.getItem(CHAVE) || 0)
       if (quando && Date.now() - quando < DIAS_ESCONDER * 86400000) return undefined

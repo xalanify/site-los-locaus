@@ -12,6 +12,15 @@ import { authHeaders } from './auth'
 export const temPWA = () =>
   typeof window !== 'undefined' && 'serviceWorker' in navigator && 'Notification' in window
 
+/** true em telemóvel/tablet (não em PC, mesmo com janela estreita). */
+export const eDispositivoMovel = () => {
+  if (typeof navigator === 'undefined') return false
+  const ua = navigator.userAgent || ''
+  const movel = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile|Windows Phone/i.test(ua)
+  const ipadNovo = /Macintosh/i.test(ua) && navigator.maxTouchPoints > 1
+  return movel || ipadNovo
+}
+
 /** true quando o site já está a correr como app instalada. */
 export const pwaInstalado = () => {
   if (typeof window === 'undefined') return false

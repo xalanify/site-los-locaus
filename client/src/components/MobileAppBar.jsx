@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Download, LayoutGrid } from 'lucide-react'
 import AvatarImg from './AvatarImg'
 import Sino from './Sino'
-import { pwaInstalado } from '../lib/pwa'
+import { eDispositivoMovel, pwaInstalado } from '../lib/pwa'
 
 /* ============================================================
    Barra superior mobile — avatar, marca centrada e ações.
@@ -14,11 +14,18 @@ export default function MobileAppBar({ user, onMenu }) {
   const navigate = useNavigate()
   const [instalado, setInstalado] = useState(() => pwaInstalado())
   const [podeInstalar, setPodeInstalar] = useState(
-    () => !pwaInstalado() && typeof window !== 'undefined' && Boolean(window.__ajInstallPrompt),
+    () =>
+      eDispositivoMovel() &&
+      !pwaInstalado() &&
+      typeof window !== 'undefined' &&
+      Boolean(window.__ajInstallPrompt),
   )
 
   useEffect(() => {
-    const ler = () => setPodeInstalar(Boolean(window.__ajInstallPrompt) && !pwaInstalado())
+    const ler = () =>
+      setPodeInstalar(
+        eDispositivoMovel() && Boolean(window.__ajInstallPrompt) && !pwaInstalado(),
+      )
     const instalou = () => {
       setPodeInstalar(false)
       setInstalado(true)
