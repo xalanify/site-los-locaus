@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Loader2, RefreshCw, ArrowDownRight, ArrowUpRight, History, Tag } from 'lucide-react'
+import { RefreshCw, ArrowDownRight, ArrowUpRight, History } from 'lucide-react'
 import { authHeaders } from '../lib/auth'
 import MoedaLocaus from './MoedaLocaus'
+import { SkeletonLinhas } from './Skeleton'
 
 /* ============================================================
    HISTÓRICO — todas as compras e vendas do mercado.
@@ -85,21 +86,15 @@ export default function Historico() {
     return { compras, vendas: vendasN, gasto, recebido }
   }, [dados])
 
-  const anuncios = useMemo(() => {
-    let lista = (dados && dados.anuncios) || []
-    if (userFiltro) lista = lista.filter((a) => a.username === userFiltro)
-    return lista
-  }, [dados, userFiltro])
-
   if (!dados) {
     return (
-      <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#121214]/80 py-20 text-sm text-gray-400">
+      <div aria-busy="true" aria-label="A abrir o histórico">
         {erro ? (
-          erro
+          <p className="rounded-2xl border border-white/10 bg-[#121214]/80 py-20 text-center text-sm text-gray-400">
+            {erro}
+          </p>
         ) : (
-          <>
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" /> A abrir o histórico…
-          </>
+          <SkeletonLinhas n={6} />
         )}
       </div>
     )
@@ -240,28 +235,6 @@ export default function Historico() {
         </ul>
       )}
 
-      {anuncios.length > 0 && (
-        <div className="mt-6">
-          <p className="mb-2 text-[10px] font-black uppercase tracking-[0.16em] text-zinc-500">
-            Itens à venda
-          </p>
-          <ul className="space-y-1">
-            {anuncios.map((a) => (
-              <li
-                key={a.id}
-                className="flex items-center gap-2 rounded-xl border border-white/[0.05] bg-[#101012]/70 px-3 py-2 text-[11px]"
-              >
-                <Tag className="h-3.5 w-3.5 shrink-0 text-[#d8b98a]" />
-                <span className="min-w-0 flex-1 truncate font-bold text-white">{a.nome}</span>
-                <span className="shrink-0 text-zinc-500">@{a.username}</span>
-                <span className="w-20 shrink-0 text-right font-black tabular-nums text-white">
-                  {fmt(a.preco)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </div>
   )
 }

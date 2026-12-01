@@ -23,6 +23,7 @@
     { "name": "Início", "url": "/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Chat", "url": "/chat", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Mercado", "url": "/cosmeticos", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Previsões", "url": "/previsoes", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
     { "name": "Ferramentas", "url": "/ferramentas", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

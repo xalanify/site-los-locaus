@@ -219,37 +219,6 @@ router.get('/meus', requireUser, async (req, res) => {
   }
 });
 
-router.post('/anunciar', requireUser, async (req, res) => {
-  try {
-    const uid = uidDe(req);
-    if (!uid) return res.status(401).json({ error: 'Sessão sem utilizador.' });
-    const b = req.body || {};
-    res.json(await mercado.anunciar(uid, b.item_id, b.preco));
-  } catch (e) {
-    res.status(400).json({ error: e.message || 'Não foi possível pôr à venda.' });
-  }
-});
-
-router.post('/anuncios/:id/cancelar', requireUser, async (req, res) => {
-  try {
-    const uid = uidDe(req);
-    if (!uid) return res.status(401).json({ error: 'Sessão sem utilizador.' });
-    res.json(await mercado.cancelarAnuncio(uid, req.params.id));
-  } catch (e) {
-    res.status(400).json({ error: e.message || 'Não foi possível cancelar.' });
-  }
-});
-
-router.post('/anuncios/:id/comprar', requireUser, async (req, res) => {
-  try {
-    const uid = uidDe(req);
-    if (!uid) return res.status(401).json({ error: 'Sessão sem utilizador.' });
-    res.json(await mercado.comprarAnuncio(uid, req.params.id));
-  } catch (e) {
-    res.status(400).json({ error: e.message || 'Não foi possível comprar o anúncio.' });
-  }
-});
-
 /* ---------------- Admin: limpezas ---------------- */
 
 async function alvoDe(req) {

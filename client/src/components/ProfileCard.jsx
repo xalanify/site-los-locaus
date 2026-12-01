@@ -111,6 +111,8 @@ const VARIANT_LABEL = {
   nfs: 'UNDERGROUND CARD',
   niko: 'NIKO CARD',
   gta5g: 'GTA V CARD',
+  brilho: 'BRILHO CARD',
+  ferrari: 'FERRARI CARD',
 }
 
 const VARIANT_ACCENT = {
@@ -169,6 +171,8 @@ const VARIANT_ACCENT = {
   nfs: '#a855f7',
   niko: '#e5e7eb',
   gta5g: '#e0b25a',
+  brilho: '#ffe9a8',
+  ferrari: '#ef4444',
 }
 
 const ano = (iso) => {

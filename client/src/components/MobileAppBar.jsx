@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LayoutGrid } from 'lucide-react'
+import { Download, LayoutGrid } from 'lucide-react'
 import AvatarImg from './AvatarImg'
 import Sino from './Sino'
+import { pwaInstalado } from '../lib/pwa'
 
 /* ============================================================
    Barra superior mobile — avatar, marca centrada e ações.
@@ -10,6 +12,48 @@ import Sino from './Sino'
    ============================================================ */
 export default function MobileAppBar({ user, onMenu }) {
   const navigate = useNavigate()
+  const [instalado, setInstalado] = useState(() => pwaInstalado())
+  const [podeInstalar, setPodeInstalar] = useState(
+    () => !pwaInstalado() && typeof window !== 'undefined' && Boolean(window.__ajInstallPrompt),
+  )
+
+  useEffect(() => {
+    const ler = () => setPodeInstalar(Boolean(window.__ajInstallPrompt) && !pwaInstalado())
+    const instalou = () => {
+      setPodeInstalar(false)
+      setInstalado(true)
+    }
+    const atualizarModo = () => {
+      const agora = pwaInstalado()
+      setInstalado(agora)
+      if (agora) setPodeInstalar(false)
+    }
+    const mq = window.matchMedia ? window.matchMedia('(display-mode: standalone)') : null
+
+    window.addEventListener('locaus:install-disponivel', ler)
+    window.addEventListener('appinstalled', instalou)
+    if (mq && mq.addEventListener) mq.addEventListener('change', atualizarModo)
+
+    return () => {
+      window.removeEventListener('locaus:install-disponivel', ler)
+      window.removeEventListener('appinstalled', instalou)
+      if (mq && mq.removeEventListener) mq.removeEventListener('change', atualizarModo)
+    }
+  }, [])
+
+  const instalar = async () => {
+    const prompt = window.__ajInstallPrompt
+    if (!prompt) return
+    try {
+      await prompt.prompt()
+      await prompt.userChoice
+    } catch {
+      /* o browser decide */
+    }
+    window.__ajInstallPrompt = null
+    setPodeInstalar(false)
+  }
+
   const irPerfil = () =>
     navigate(user?.username ? `/perfil/${encodeURIComponent(user.username)}` : '/perfil')
 
@@ -28,6 +72,17 @@ export default function MobileAppBar({ user, onMenu }) {
       </Link>
 
       <div className="m-appbar-pill">
+        {podeInstalar && !instalado && (
+          <button
+            type="button"
+            className="m-icbtn"
+            onClick={instalar}
+            aria-label="Instalar a app Locaus"
+            title="Instalar app"
+          >
+            <Download className="h-5 w-5" />
+          </button>
+        )}
         <button
           type="button"
           className="m-icbtn"

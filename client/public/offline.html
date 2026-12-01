@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-PT">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080d" />
+    <title>Locaus — sem ligação</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ouro: #c9a86a;
+        --texto: #f3f0e8;
+        --suave: #9aa1b1;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+      body {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background:
+          radial-gradient(1100px 700px at 18% -10%, rgba(201, 168, 106, 0.16), transparent 60%),
+          radial-gradient(900px 700px at 92% 110%, rgba(84, 120, 210, 0.14), transparent 62%),
+          #07080d;
+        color: var(--texto);
+        font-family: 'Inter Tight', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+        overflow: hidden;
+      }
+      .estrelas {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image:
+          radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.55), transparent),
+          radial-gradient(1px 1px at 70% 18%, rgba(255, 255, 255, 0.4), transparent),
+          radial-gradient(1.5px 1.5px at 44% 72%, rgba(228, 207, 159, 0.45), transparent),
+          radial-gradient(1px 1px at 86% 62%, rgba(255, 255, 255, 0.32), transparent),
+          radial-gradient(1px 1px at 12% 82%, rgba(255, 255, 255, 0.3), transparent),
+          radial-gradient(1.5px 1.5px at 62% 88%, rgba(160, 190, 255, 0.35), transparent);
+        opacity: 0.9;
+      }
+      .cartao {
+        position: relative;
+        z-index: 1;
+        width: min(440px, 100%);
+        padding: 34px 26px 28px;
+        text-align: center;
+        border: 1px solid rgba(236, 229, 216, 0.12);
+        border-radius: 30px;
+        background:
+          linear-gradient(165deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015) 46%, rgba(9, 10, 16, 0.9));
+        box-shadow:
+          0 32px 80px rgba(0, 0, 0, 0.55),
+          inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(16px);
+        animation: entrar 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      @keyframes entrar {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      .marca {
+        font-family: 'Anton', 'Archivo Black', 'Inter Tight', sans-serif;
+        font-size: 15px;
+        letter-spacing: 0.02em;
+      }
+      .marca span {
+        color: var(--ouro);
+      }
+      .orbita {
+        position: relative;
+        width: 102px;
+        height: 102px;
+        margin: 20px auto 18px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 168, 106, 0.28);
+        background: radial-gradient(circle at 50% 40%, rgba(201, 168, 106, 0.24), rgba(201, 168, 106, 0.03) 68%);
+      }
+      .orbita::before,
+      .orbita::after {
+        content: '';
+        position: absolute;
+        inset: -7px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 168, 106, 0.16);
+        animation: pulsar 2.8s ease-out infinite;
+      }
+      .orbita::after {
+        animation-delay: 1.4s;
+      }
+      @keyframes pulsar {
+        0% {
+          transform: scale(0.92);
+          opacity: 0.8;
+        }
+        100% {
+          transform: scale(1.35);
+          opacity: 0;
+        }
+      }
+      .orbita img {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        object-fit: cover;
+        filter: saturate(0.9);
+      }
+      .orbita .sem-img {
+        font-size: 30px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 25px;
+        line-height: 1.12;
+        letter-spacing: -0.02em;
+      }
+      p {
+        margin: 10px auto 0;
+        max-width: 330px;
+        color: var(--suave);
+        font-size: 13.5px;
+        line-height: 1.55;
+      }
+      .acoes {
+        display: grid;
+        gap: 10px;
+        margin-top: 24px;
+      }
+      button,
+      a.botao {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 46px;
+        padding: 0 18px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.055);
+        color: var(--texto);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button:active,
+      a.botao:active {
+        transform: scale(0.98);
+      }
+      .principal {
+        border-color: rgba(201, 168, 106, 0.42);
+        background: linear-gradient(180deg, rgba(201, 168, 106, 0.24), rgba(201, 168, 106, 0.1));
+        color: #ffe9b8;
+      }
+      .estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 20px;
+        color: #71798a;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+      .ponto {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #f87171;
+        box-shadow: 0 0 10px rgba(248, 113, 113, 0.8);
+      }
+      .online .ponto {
+        background: #34d399;
+        box-shadow: 0 0 10px rgba(52, 211, 153, 0.8);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="estrelas" aria-hidden="true"></div>
+    <main class="cartao">
+      <div class="marca">locaus<span>.</span></div>
+
+      <div class="orbita" aria-hidden="true">
+        <img src="/icon-192.png" alt="" onerror="this.style.display='none'" />
+      </div>
+
+      <h1>Estás sem ligação</h1>
+      <p>
+        O Locaus não conseguiu chegar à internet. Verifica o Wi-Fi ou os dados móveis e
+        tenta outra vez — o site volta sozinho assim que houver ligação.
+      </p>
+
+      <div class="acoes">
+        <button type="button" class="principal" onclick="location.reload()">
+          Tentar outra vez
+        </button>
+        <a class="botao" href="/">Ir para o início</a>
+      </div>
+
+      <div class="estado" id="estado"><span class="ponto"></span> offline</div>
+    </main>
+
+    <script>
+      const estado = document.getElementById('estado')
+      const pintar = () => {
+        const online = navigator.onLine
+        estado.classList.toggle('online', online)
+        estado.innerHTML =
+          '<span class="ponto"></span> ' + (online ? 'ligação de volta' : 'offline')
+        if (online) window.setTimeout(() => location.reload(), 900)
+      }
+      window.addEventListener('online', pintar)
+      window.addEventListener('offline', pintar)
+      pintar()
+    </script>
+  </body>
+</html>

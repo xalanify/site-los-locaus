@@ -7,16 +7,30 @@
    • recebe os pushes do servidor e mostra a notificação
    ============================================================ */
 
-const CACHE = 'locaus-v31';
-const SHELL = ['/', '/index.html', '/icon-192.png', '/icon-512.png', '/manifest.webmanifest'];
+const CACHE = 'locaus-v32';
+const SHELL = [
+  '/',
+  '/index.html',
+  '/offline.html',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/manifest.webmanifest',
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches
       .open(CACHE)
       .then((c) => c.addAll(SHELL).catch(() => {}))
-      .then(() => self.skipWaiting()),
+      // Na primeira instalação assume já o controlo. Nas atualizações
+      // fica à espera do botão "Atualizar" para não recarregar do nada.
+      .then(() => (self.registration.active ? undefined : self.skipWaiting())),
   );
+});
+
+/* O site pede a atualização quando o utilizador carrega em "Atualizar". */
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
@@ -47,9 +61,17 @@ self.addEventListener('fetch', (e) => {
         })
         .catch(() =>
           caches
-            .match('/index.html')
+            .match('/offline.html')
+            .then((r) => r || caches.match('/index.html'))
             .then((r) => r || caches.match('/'))
-            .then((r) => r || new Response('Sem ligação', { status: 503, headers: { 'Content-Type': 'text/plain' } })),
+            .then(
+              (r) =>
+                r ||
+                new Response('Sem ligação', {
+                  status: 503,
+                  headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+                }),
+            ),
         ),
     );
     return;
@@ -70,7 +92,14 @@ self.addEventListener('fetch', (e) => {
       .catch(() =>
         caches
           .match(req)
-          .then((r) => r || new Response('Sem ligação', { status: 503, headers: { 'Content-Type': 'text/plain' } })),
+          .then(
+            (r) =>
+              r ||
+              new Response('Sem ligação', {
+                status: 503,
+                headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              }),
+          ),
       ),
   );
 });

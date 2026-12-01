@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Search, X } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import PageShell from '../components/PageShell'
 import PageHeader from '../components/PageHeader'
 import CartasGaleria from '../components/CartasGaleria'
 import ProfileCard from '../components/ProfileCard'
+import { SkeletonPagina } from '../components/Skeleton'
 import { authHeaders } from '../lib/auth'
 
 /* ============================================================
@@ -64,9 +65,7 @@ export default function CartasPage() {
       </PageHeader>
 
       {aCarregar ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="h-7 w-7 animate-spin text-zinc-500" />
-        </div>
+        <SkeletonPagina linhas={6} />
       ) : filtrados.length === 0 ? (
         <p className="py-16 text-center text-sm text-zinc-400">
           {query.trim() ? `Nenhuma carta de “${query.trim()}”.` : 'Ainda sem cartas.'}

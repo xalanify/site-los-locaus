@@ -18,6 +18,7 @@ import {
 import AvatarImg from './AvatarImg'
 import MoedaLocaus from './MoedaLocaus'
 import MobileTournaments from './MobileTournaments'
+import InstalarApp from './InstalarApp'
 import { authHeaders } from '../lib/auth'
 
 /* ============================================================
@@ -78,7 +79,9 @@ const ROWS = [
 ]
 
 const CARTAS = [
-  { img: '/cartas/gta5g.jpg', nome: 'GTA V', tag: 'Carta com música' },
+  { img: '/cartas/brilho.jpg', nome: 'Brilho', tag: 'Carta nova · com música' },
+  { img: '/cartas/ferrari.jpg', nome: 'Ferrari', tag: 'Carta nova · com música' },
+  { img: '/cartas/gta5g.jpg', nome: 'GTA V', tag: 'Carta nova · com música' },
   { img: '/cartas/supra.jpg', nome: 'Supra', tag: 'Carta com música' },
   { img: '/cartas/nfs.jpg', nome: 'Underground', tag: 'Carta com música' },
   { img: '/cartas/Niko.jpg', nome: 'Niko', tag: 'Carta com música' },
@@ -133,6 +136,8 @@ export default function MobileHome({ user, onMenu }) {
       initial="hidden"
       animate="show"
     >
+      <InstalarApp />
+
       {/* saldo */}
       <motion.div variants={item} className="m-hero">
         <div className="m-hero-label">

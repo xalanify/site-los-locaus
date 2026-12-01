@@ -1,9 +1,10 @@
 ﻿import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowUpRight, Loader2, Sparkles, Music2 } from 'lucide-react'
+import { Sparkles, Music2 } from 'lucide-react'
 import { authHeaders } from '../lib/auth'
 import MoedaLocaus from './MoedaLocaus'
 import ProfileCard from './ProfileCard'
+import { SkeletonLinhas } from './Skeleton'
 import { CARTAS_NOVAS, MUSICAS_CARTAS, carregarMusicas } from './CartaMusical'
 import { classesNome } from '../data/nomeEfeitos'
 
@@ -114,8 +115,8 @@ export default function MercadoHome() {
 
           <div className="border-t border-white/10">
             {!dados ? (
-              <div className="flex items-center justify-center py-12 text-sm text-zinc-500">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" /> A carregar o mercado…
+              <div className="px-4 py-3">
+                <SkeletonLinhas n={5} />
               </div>
             ) : top.length === 0 ? (
               <p className="py-10 text-center text-sm text-zinc-500">Ainda sem itens no mercado.</p>
@@ -162,7 +163,7 @@ export default function MercadoHome() {
                         <span className="min-w-0 flex-1">
                           <span className="flex min-w-0 items-center gap-1.5">
                             <span className="truncate text-sm font-bold text-white">{item.nome}</span>
-                            {MUSICAS_CARTAS[item.valor] && (
+                            {MUSICAS_CARTAS[item.valor]?.musica && (
                               <Music2
                                 className="h-3.5 w-3.5 shrink-0 text-[#e4cf9f]"
                                 title={musicas[item.valor]?.titulo || MUSICAS_CARTAS[item.valor].cancao}

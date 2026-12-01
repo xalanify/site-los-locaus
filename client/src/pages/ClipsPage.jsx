@@ -22,6 +22,7 @@ import ClipCard from '../components/ClipCard'
 import AvatarImg from '../components/AvatarImg'
 import TabBar from '../components/TabBar'
 import Estado from '../components/Estado'
+import { SkeletonLinhas } from '../components/Skeleton'
 import { badgesDe, BadgeGem } from '../components/BadgeGem'
 import { CLIP_GAMES, gameLabel } from '../data/clipGames'
 import { authHeaders, mmss, parseTime } from '../lib/auth'
@@ -2040,10 +2041,7 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
 
           {/* Lista */}
           {loading ? (
-            <div className="flex flex-col items-center gap-3 py-16 text-gray-400">
-              <Loader2 className="h-8 w-8 animate-spin text-zinc-500" />
-              <span className="text-sm">A carregar clips…</span>
-            </div>
+            <SkeletonLinhas n={5} />
           ) : filtered.length === 0 ? (
             <Estado
               icon={Film}

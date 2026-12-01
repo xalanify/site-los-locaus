@@ -214,8 +214,7 @@ export default function AdminEconomia() {
 
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-[11px] text-zinc-400">
             <p>
-              <b className="text-white">{fmt(dados.tesouro)}</b> moedas no tesouro ·{' '}
-              <b className="text-white">{fmt(dados.anuncios)}</b> anúncios ativos
+              <b className="text-white">{fmt(dados.tesouro)}</b> moedas no tesouro
             </p>
             <p>
               <b className="text-white">{fmt(dados.packs.dados)}</b> packs dados ·{' '}

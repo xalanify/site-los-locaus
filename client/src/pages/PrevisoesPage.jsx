@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import AvatarImg from '../components/AvatarImg'
 import MoedaLocaus from '../components/MoedaLocaus'
+import { SkeletonLinhas } from '../components/Skeleton'
 import { R6_TORNEIOS } from '../data/r6Torneios'
 import { CS2_TORNEIOS } from '../data/cs2Torneios'
 import { authHeaders } from '../lib/auth'
@@ -905,9 +906,7 @@ function FortniteTorneiosTab() {
         )}
 
         {carregando && !filtrados.length ? (
-          <div className="flex items-center justify-center gap-2 py-8 text-sm text-gray-500">
-            <Loader2 className="h-4 w-4 animate-spin" /> A carregar torneios…
-          </div>
+          <SkeletonLinhas n={3} className="py-2" />
         ) : filtrados.length === 0 ? (
           <p className="py-6 text-center text-sm text-gray-500">
             Sem torneios {modo !== 'todos' ? `de ${MODOS_FN.find((m) => m.id === modo)?.label}` : ''} nesta
@@ -1252,9 +1251,7 @@ function CS2PrevisoesTab({ user }) {
           </span>
         </h2>
         {dados.loading ? (
-          <div className="flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#121214]/80 py-12 text-sm text-gray-400">
-            <Loader2 className="h-4 w-4 animate-spin" /> A carregar jogos CS2…
-          </div>
+          <SkeletonLinhas n={3} />
         ) : dados.erro ? (
           <div className="rounded-2xl border border-amber-400/20 bg-amber-500/10 px-3 py-3 text-sm text-amber-200">
             <p>{dados.erro}</p>
@@ -1710,9 +1707,7 @@ export default function PrevisoesPage({ user }) {
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#121214]/80 py-20 text-sm font-semibold text-gray-400">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-zinc-400" /> A carregar os jogos…
-        </div>
+        <SkeletonLinhas n={4} />
       ) : tab === 'proximos' ? (
         <div className="space-y-3">
           {/* próximo torneio — contagem decrescente automática */}
@@ -1780,9 +1775,7 @@ export default function PrevisoesPage({ user }) {
       ) : (
         <div>
           {classLoading ? (
-            <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#121214]/80 py-20 text-sm font-semibold text-gray-400">
-              <Loader2 className="mr-2 h-5 w-5 animate-spin text-zinc-400" /> A carregar a classificação…
-            </div>
+            <SkeletonLinhas n={5} />
           ) : classificacao.length ? (
             <>
               <Podium users={classificacao} />
@@ -1883,9 +1876,7 @@ export default function PrevisoesPage({ user }) {
 
             <div className="max-h-[75dvh] overflow-y-auto p-3 sm:p-4">
               {classModalLoading ? (
-                <div className="flex items-center justify-center gap-2 py-10 text-sm text-gray-400">
-                  <Loader2 className="h-4 w-4 animate-spin" /> A carregar…
-                </div>
+                <SkeletonLinhas n={4} />
               ) : (
                 (() => {
                   const lista = classTotal

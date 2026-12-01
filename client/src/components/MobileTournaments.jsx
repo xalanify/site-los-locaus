@@ -1,12 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  ArrowRight,
-  Crosshair,
-  Loader2,
-  Radio,
-  Shield,
-} from 'lucide-react'
+import { ArrowRight, Crosshair, Radio, Shield } from 'lucide-react'
+import { Skeleton } from './Skeleton'
 
 /* ============================================================
    Torneios na home mobile — só informação + contagem.
@@ -186,8 +181,17 @@ export default function MobileTournaments() {
           )
         })
       ) : !carregado ? (
-        <div className="m-tour-loading">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" /> A carregar torneios…
+        <div className="m-tour-skel" aria-hidden="true">
+          {[0, 1].map((i) => (
+            <div className="m-tour-skel-row" key={i}>
+              <Skeleton className="h-8 w-8 rounded-[10px]" />
+              <div className="m-tour-skel-txt">
+                <Skeleton className="h-2.5 w-[52%]" />
+                <Skeleton className="mt-1.5 h-2 w-[34%]" />
+              </div>
+              <Skeleton className="h-2.5 w-12" />
+            </div>
+          ))}
         </div>
       ) : (
         <p className="m-tour-empty">Sem torneios agendados.</p>

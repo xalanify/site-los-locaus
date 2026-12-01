@@ -833,8 +833,15 @@ export default function ChatPage({ user }) {
           className="chat-scroll flex-1 space-y-2 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-4 sm:px-6 sm:py-5"
         >
           {loading && (
-            <div className="flex h-full items-center justify-center text-sm font-semibold text-gray-400">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> A abrir o chat…
+            <div className="space-y-3 py-2" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className={`flex ${i % 2 ? 'justify-end' : 'justify-start'}`}>
+                  <span
+                    className="skel rounded-2xl"
+                    style={{ height: 38 + (i % 3) * 12, width: i % 2 ? '54%' : '62%' }}
+                  />
+                </div>
+              ))}
             </div>
           )}
 

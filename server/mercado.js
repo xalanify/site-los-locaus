@@ -310,8 +310,6 @@ async function tick() {
 
   // "market maker": alguns negócios simulados para o mercado não morrer
   await simularNegocios(db, atualizados).catch(() => {});
-  // e o mercado também compra anúncios de users, se o preço for razoável
-  await simularCompraAnuncios(db).catch(() => {});
 
   // limpa histórico com mais de 7 dias (só os negócios simulados do mercado;
   // as compras e vendas dos membros ficam guardadas para sempre)
@@ -362,94 +360,6 @@ async function simularNegocios(db, atualizados) {
         'INSERT INTO public.mercado_vendas (item_id, user_id, preco, tipo) VALUES (?, NULL, ?, ?)',
       )
       .run(item.item_id, preco, compra ? 'compra' : 'venda')
-      .catch(() => {});
-  }
-}
-
-/* O "Mercado" também compra anúncios de users, mas só quando o
-   preço é igual ou inferior ao valor de mercado. Acima do mercado
-   fica à espera de um membro — assim ninguém imprime moedas a
-   anunciar muito acima do preço real. */
-async function simularCompraAnuncios(db) {
-  const anuncios = await db
-    .prepare(
-      `SELECT a.id, a.user_id, a.item_id, a.preco,
-              EXTRACT(EPOCH FROM (now() - a.criado_em))::int AS idade
-       FROM public.mercado_anuncios a
-       WHERE a.estado = 'ativo'
-       ORDER BY a.criado_em ASC
-       LIMIT 20`,
-    )
-    .all()
-    .catch(() => []);
-
-  for (const a of anuncios) {
-    if (Number(a.idade) < 60) continue; // dá tempo de um membro ver primeiro
-
-    // limite de compras automáticas por membro, para não haver farming
-    const hoje = await db
-      .prepare(
-        `SELECT COUNT(*)::int AS n FROM public.mercado_ledger
-         WHERE user_id = ? AND motivo LIKE 'anuncio-bot:%'
-           AND em > now() - interval '24 hours'`,
-      )
-      .get(a.user_id)
-      .catch(() => null);
-    if (Number(hoje && hoje.n) >= LIMITE_BOT_DIA) continue;
-
-    const p = await db
-      .prepare('SELECT preco FROM public.mercado_precos WHERE item_id = ?')
-      .get(a.item_id)
-      .catch(() => null);
-    const mercado = Number(p && p.preco) || Number(a.preco);
-    const ratio = Number(a.preco) / mercado;
-
-    let chance = 0;
-    if (ratio <= 0.9) chance = 0.85;
-    else if (ratio <= 0.98) chance = 0.65;
-    else if (ratio <= 1.0) chance = 0.45;
-    else if (ratio <= 1.02) chance = 0.2;
-    else chance = 0;
-
-    if (Math.random() > chance) continue;
-
-    const preco = Math.round(Number(a.preco));
-    const taxa = Math.max(1, Math.round(preco * TAXA));
-    const liquido = Math.max(0, Math.round(preco - taxa));
-
-    // o tesouro tem de ter saldo para pagar ao vendedor
-    const tesouro = await tesouroSaldo(db);
-    if (tesouro < liquido) continue;
-
-    await db
-      .prepare('DELETE FROM public.cosmeticos_compras WHERE user_id = ? AND item_id = ?')
-      .run(a.user_id, a.item_id)
-      .catch(() => {});
-    await limparEquipado(db, a.user_id, POR_ID.get(a.item_id));
-    await db
-      .prepare('INSERT INTO public.mercado_ledger (user_id, valor, motivo) VALUES (?, ?, ?)')
-      .run(a.user_id, liquido, `anuncio-bot:${a.id}`)
-      .catch(() => {});
-    await tesouroAjustar(db, -liquido);
-    await db
-      .prepare(
-        "UPDATE public.mercado_anuncios SET estado = 'vendido', vendido_em = now(), comprador_id = NULL WHERE id = ?",
-      )
-      .run(a.id)
-      .catch(() => {});
-    await db
-      .prepare(
-        'INSERT INTO public.mercado_vendas (item_id, user_id, preco, tipo, contraparte_id) VALUES (?, ?, ?, ?, ?)',
-      )
-      .run(a.item_id, a.user_id, preco, 'venda', null)
-      .catch(() => {});
-    await db
-      .prepare('UPDATE public.mercado_precos SET preco = ?, atualizado_em = now() WHERE item_id = ?')
-      .run(preco, a.item_id)
-      .catch(() => {});
-    await db
-      .prepare('INSERT INTO public.mercado_historico (item_id, preco) VALUES (?, ?)')
-      .run(a.item_id, preco)
       .catch(() => {});
   }
 }
@@ -515,27 +425,6 @@ async function listar(uid) {
     )
     .all();
 
-  const anuncios = await db
-    .prepare(
-      `SELECT a.id, a.item_id, a.preco, a.user_id, u.username
-       FROM public.mercado_anuncios a
-       JOIN users u ON u.id = a.user_id
-       WHERE a.estado = 'ativo'
-       ORDER BY a.preco ASC`,
-    )
-    .all()
-    .catch(() => []);
-  const anunciosPorItem = new Map();
-  for (const a of anuncios) {
-    if (!anunciosPorItem.has(a.item_id)) anunciosPorItem.set(a.item_id, []);
-    anunciosPorItem.get(a.item_id).push({
-      id: Number(a.id),
-      preco: Math.round(Number(a.preco) || 0),
-      username: a.username,
-      meu: Number(a.user_id) === Number(uid),
-    });
-  }
-
   const compras = await db
     .prepare('SELECT item_id FROM public.cosmeticos_compras WHERE user_id = ?')
     .all(uid)
@@ -561,7 +450,6 @@ async function listar(uid) {
       historico: serie,
       raridade: raridadeDe(base),
       comprado: comprados.has(item.id),
-      anuncios: anunciosPorItem.get(item.id) || [],
       minhasVendas: vendas
         .filter((v) => v.item_id === item.id)
         .slice(0, 6)
@@ -746,7 +634,7 @@ async function vender(uid, itemId) {
   };
 }
 
-/* ---------------- Anúncios (o user escolhe o preço) ---------------- */
+/* ---------------- Meus itens ---------------- */
 
 async function meusItens(uid) {
   const m = await listar(uid);
@@ -755,131 +643,6 @@ async function meusItens(uid) {
     itens: m.itens.filter((x) => x.comprado),
     atualizado_em: m.atualizado_em,
   };
-}
-
-async function anunciar(uid, itemId, preco) {
-  await semear();
-  const item = POR_ID.get(String(itemId || ''));
-  if (!item) throw new Error('Item inválido.');
-  if (item.emBreve) throw new Error('Este estilo de perfil chega em breve.');
-  const valor = Math.round(Number(preco));
-  if (!Number.isFinite(valor) || valor <= 0) throw new Error('Preço inválido.');
-  if (valor > 100000) throw new Error('Preço demasiado alto.');
-
-  const db = getDb();
-  const comprado = await db
-    .prepare('SELECT 1 FROM public.cosmeticos_compras WHERE user_id = ? AND item_id = ?')
-    .get(uid, item.id);
-  if (!comprado) throw new Error('Não tens este cosmético.');
-
-  const ativo = await db
-    .prepare(
-      "SELECT id FROM public.mercado_anuncios WHERE user_id = ? AND item_id = ? AND estado = 'ativo'",
-    )
-    .get(uid, item.id);
-  if (ativo) throw new Error('Já tens este item à venda.');
-
-  const r = await db
-    .prepare('INSERT INTO public.mercado_anuncios (user_id, item_id, preco) VALUES (?, ?, ?) RETURNING id')
-    .run(uid, item.id, valor);
-
-  // o mercado passa a acompanhar o valor pedido
-  await db
-    .prepare('UPDATE public.mercado_precos SET preco = ?, atualizado_em = now() WHERE item_id = ?')
-    .run(valor, item.id);
-  await db
-    .prepare('INSERT INTO public.mercado_historico (item_id, preco) VALUES (?, ?)')
-    .run(item.id, valor)
-    .catch(() => {});
-
-  return { ok: true, id: Number(r.lastInsertRowid), preco: valor };
-}
-
-async function cancelarAnuncio(uid, id) {
-  const db = getDb();
-  const a = await db
-    .prepare("SELECT id, user_id FROM public.mercado_anuncios WHERE id = ? AND estado = 'ativo'")
-    .get(Number(id));
-  if (!a) throw new Error('Anúncio não encontrado.');
-  if (Number(a.user_id) !== Number(uid)) throw new Error('Este anúncio não é teu.');
-  await db
-    .prepare("UPDATE public.mercado_anuncios SET estado = 'cancelado' WHERE id = ?")
-    .run(a.id);
-  return { ok: true };
-}
-
-async function comprarAnuncio(uid, id) {
-  await semear();
-  const db = getDb();
-  const a = await db
-    .prepare(
-      `SELECT a.id, a.user_id, a.item_id, a.preco, u.username
-       FROM public.mercado_anuncios a
-       JOIN users u ON u.id = a.user_id
-       WHERE a.id = ? AND a.estado = 'ativo'`,
-    )
-    .get(Number(id));
-  if (!a) throw new Error('Este anúncio já não está disponível.');
-  if (Number(a.user_id) === Number(uid)) throw new Error('O anúncio é teu.');
-
-  const item = POR_ID.get(a.item_id);
-  if (!item) throw new Error('Item inválido.');
-  if (item.emBreve) throw new Error('Este estilo de perfil chega em breve.');
-  const preco = Math.round(Number(a.preco));
-
-  const saldo = await cosmeticos.saldo(uid);
-  if (saldo.disponiveis < preco) {
-    throw new Error(`Faltam ${preco - saldo.disponiveis} moeda(s). Tens ${saldo.disponiveis}.`);
-  }
-  const ja = await db
-    .prepare('SELECT 1 FROM public.cosmeticos_compras WHERE user_id = ? AND item_id = ?')
-    .get(uid, item.id);
-  if (ja) throw new Error('Já tens este cosmético.');
-
-  // passa do vendedor para o comprador (o vendedor recebe com a taxa descontada)
-  const taxa = Math.max(1, Math.round(preco * TAXA));
-  const liquido = Math.max(0, Math.round(preco - taxa));
-  await db
-    .prepare('DELETE FROM public.cosmeticos_compras WHERE user_id = ? AND item_id = ?')
-    .run(a.user_id, item.id);
-  await limparEquipado(db, a.user_id, item);
-  await db
-    .prepare('INSERT INTO public.cosmeticos_compras (user_id, item_id, tipo, custo) VALUES (?, ?, ?, 0)')
-    .run(uid, item.id, item.tipo);
-  await db
-    .prepare('INSERT INTO public.mercado_ledger (user_id, valor, motivo) VALUES (?, ?, ?)')
-    .run(uid, -preco, `anuncio:${a.id}`);
-  await db
-    .prepare('INSERT INTO public.mercado_ledger (user_id, valor, motivo) VALUES (?, ?, ?)')
-    .run(a.user_id, liquido, `anuncio:${a.id}`);
-  await tesouroAjustar(db, taxa);
-  await db
-    .prepare(
-      "UPDATE public.mercado_anuncios SET estado = 'vendido', vendido_em = now(), comprador_id = ? WHERE id = ?",
-    )
-    .run(uid, a.id);
-  await db
-    .prepare(
-      'INSERT INTO public.mercado_vendas (item_id, user_id, preco, tipo, contraparte_id) VALUES (?, ?, ?, ?, ?)',
-    )
-    .run(item.id, uid, preco, 'compra', a.user_id);
-  // e a venda do lado de quem anunciou
-  await db
-    .prepare(
-      'INSERT INTO public.mercado_vendas (item_id, user_id, preco, tipo, contraparte_id) VALUES (?, ?, ?, ?, ?)',
-    )
-    .run(item.id, a.user_id, preco, 'venda', uid);
-
-  // o mercado fica no valor da venda
-  await db
-    .prepare('UPDATE public.mercado_precos SET preco = ?, atualizado_em = now() WHERE item_id = ?')
-    .run(preco, item.id);
-  await db
-    .prepare('INSERT INTO public.mercado_historico (item_id, preco) VALUES (?, ?)')
-    .run(item.id, preco)
-    .catch(() => {});
-
-  return { ok: true, preco, taxa, item, vendedor: a.username, ...(await cosmeticos.saldo(uid)) };
 }
 
 /* ---------------- Packs ---------------- */
@@ -1077,18 +840,6 @@ async function historico(limite = 100, uid = null) {
         )
         .all(n);
 
-  const anuncios = await db
-    .prepare(
-      `SELECT a.id, a.item_id, a.preco, a.criado_em, u.username
-       FROM public.mercado_anuncios a
-       JOIN users u ON u.id = a.user_id
-       WHERE a.estado = 'ativo'
-       ORDER BY a.preco ASC
-       LIMIT 60`,
-    )
-    .all()
-    .catch(() => []);
-
   return {
     vendas: rows.map((v) => ({
       item_id: v.item_id,
@@ -1098,14 +849,6 @@ async function historico(limite = 100, uid = null) {
       em: v.em,
       username: v.username || 'Mercado',
       contraparte: v.contraparte || null,
-    })),
-    anuncios: anuncios.map((a) => ({
-      id: Number(a.id),
-      item_id: a.item_id,
-      nome: (POR_ID.get(a.item_id) || {}).nome || a.item_id,
-      preco: Math.round(Number(a.preco) || 0),
-      username: a.username,
-      criado_em: a.criado_em,
     })),
   };
 }
@@ -1237,11 +980,6 @@ async function economia() {
     .get()
     .catch(() => null);
 
-  const anuncios = await db
-    .prepare("SELECT count(*)::int AS n FROM public.mercado_anuncios WHERE estado = 'ativo'")
-    .get()
-    .catch(() => null);
-
   const criadas = Number(semana && semana.criadas) || 0;
   const destruidas =
     (Number(semana && semana.destruidas) || 0) + (Number(gastosSemana && gastosSemana.gastos) || 0);
@@ -1267,7 +1005,6 @@ async function economia() {
       dados: Number(packs && packs.dados) || 0,
       abertos: Number(packs && packs.abertos) || 0,
     },
-    anuncios: Number(anuncios && anuncios.n) || 0,
     tesouro: await tesouroSaldo(db),
   };
 }
@@ -1437,9 +1174,6 @@ module.exports = {
   ajustarMoedas,
   comprar,
   vender,
-  anunciar,
-  cancelarAnuncio,
-  comprarAnuncio,
   darPacks,
   meusPacks,
   edicoes,

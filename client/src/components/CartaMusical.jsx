@@ -10,7 +10,75 @@ import { tocarYoutube, pararYoutube } from '../lib/youtubeAudio'
    · Marca de água do membro só num halo à volta do rato
    ============================================================ */
 
-export const CARTAS_NOVAS = new Set(['supra', 'nfs', 'niko', 'gta5g'])
+/* Só estas cartas mostram a etiqueta "novo". */
+export const CARTAS_NOVAS = new Set(['ferrari', 'gta5g', 'brilho'])
+
+/* Estrelinhas da carta Brilho — posições, cores, tamanhos e tempos
+   diferentes para piscarem de forma irregular. */
+const ESTRELAS_BRILHO = [
+  { x: 9, y: 13, s: 3, d: 3.1, t: 0.2, c: '#ffffff' },
+  { x: 22, y: 8, s: 2, d: 4.4, t: 1.7, c: '#ffe9a8' },
+  { x: 38, y: 16, s: 4, d: 3.8, t: 0.9, c: '#ffffff' },
+  { x: 55, y: 9, s: 2, d: 4.9, t: 2.4, c: '#bfe3ff' },
+  { x: 71, y: 14, s: 3, d: 3.4, t: 1.1, c: '#ffffff' },
+  { x: 86, y: 10, s: 2, d: 4.1, t: 3.2, c: '#ffd6ef' },
+  { x: 14, y: 29, s: 2, d: 4.7, t: 2.8, c: '#ffe9a8' },
+  { x: 31, y: 34, s: 3, d: 3.6, t: 0.4, c: '#ffffff' },
+  { x: 48, y: 27, s: 2, d: 5.1, t: 1.9, c: '#ffd6ef' },
+  { x: 64, y: 33, s: 4, d: 3.2, t: 3.6, c: '#ffffff' },
+  { x: 81, y: 28, s: 2, d: 4.3, t: 0.7, c: '#ffe9a8' },
+  { x: 92, y: 39, s: 3, d: 3.9, t: 2.2, c: '#bfe3ff' },
+  { x: 7, y: 50, s: 2, d: 4.6, t: 3.9, c: '#ffffff' },
+  { x: 24, y: 47, s: 4, d: 3.5, t: 1.4, c: '#ffe9a8' },
+  { x: 42, y: 53, s: 2, d: 5.2, t: 0.3, c: '#ffffff' },
+  { x: 58, y: 45, s: 3, d: 4.2, t: 2.9, c: '#ffd6ef' },
+  { x: 76, y: 52, s: 2, d: 3.7, t: 1.2, c: '#ffffff' },
+  { x: 89, y: 47, s: 4, d: 4.8, t: 3.4, c: '#bfe3ff' },
+  { x: 17, y: 66, s: 3, d: 3.3, t: 0.8, c: '#ffe9a8' },
+  { x: 35, y: 71, s: 2, d: 4.5, t: 2.6, c: '#ffffff' },
+  { x: 52, y: 63, s: 4, d: 3.9, t: 1.6, c: '#ffd6ef' },
+  { x: 67, y: 69, s: 2, d: 5.0, t: 0.5, c: '#ffffff' },
+  { x: 83, y: 64, s: 3, d: 4.0, t: 3.1, c: '#ffe9a8' },
+  { x: 12, y: 84, s: 2, d: 4.4, t: 2.0, c: '#bfe3ff' },
+  { x: 29, y: 89, s: 3, d: 3.8, t: 1.3, c: '#ffffff' },
+  { x: 46, y: 82, s: 2, d: 4.9, t: 3.7, c: '#ffe9a8' },
+  { x: 62, y: 88, s: 4, d: 3.4, t: 0.6, c: '#ffffff' },
+  { x: 79, y: 83, s: 2, d: 5.2, t: 2.7, c: '#ffd6ef' },
+  { x: 91, y: 90, s: 3, d: 4.1, t: 1.8, c: '#ffffff' },
+]
+
+/* Estrelinhas da Ferrari — pretas e vermelhas, a piscar. */
+const ESTRELAS_FERRARI = [
+  { x: 11, y: 12, s: 3, d: 3.4, t: 0.3, c: '#050202' },
+  { x: 26, y: 8, s: 2, d: 4.6, t: 1.9, c: '#ef4444' },
+  { x: 41, y: 17, s: 4, d: 3.8, t: 0.8, c: '#7f1d1d' },
+  { x: 58, y: 10, s: 2, d: 5.0, t: 2.7, c: '#ff4d4d' },
+  { x: 74, y: 15, s: 3, d: 3.5, t: 1.2, c: '#050202' },
+  { x: 89, y: 11, s: 2, d: 4.2, t: 3.3, c: '#ef4444' },
+  { x: 16, y: 30, s: 2, d: 4.8, t: 2.5, c: '#7f1d1d' },
+  { x: 33, y: 35, s: 3, d: 3.6, t: 0.5, c: '#050202' },
+  { x: 49, y: 27, s: 2, d: 5.2, t: 1.7, c: '#ff4d4d' },
+  { x: 66, y: 33, s: 4, d: 3.3, t: 3.7, c: '#ef4444' },
+  { x: 82, y: 29, s: 2, d: 4.4, t: 0.9, c: '#050202' },
+  { x: 93, y: 40, s: 3, d: 3.9, t: 2.2, c: '#7f1d1d' },
+  { x: 8, y: 51, s: 2, d: 4.7, t: 3.8, c: '#ef4444' },
+  { x: 25, y: 48, s: 4, d: 3.5, t: 1.4, c: '#050202' },
+  { x: 43, y: 54, s: 2, d: 5.1, t: 0.4, c: '#ff4d4d' },
+  { x: 59, y: 46, s: 3, d: 4.1, t: 2.8, c: '#7f1d1d' },
+  { x: 77, y: 53, s: 2, d: 3.7, t: 1.1, c: '#050202' },
+  { x: 90, y: 48, s: 4, d: 4.9, t: 3.5, c: '#ef4444' },
+  { x: 18, y: 67, s: 3, d: 3.2, t: 0.7, c: '#ff4d4d' },
+  { x: 36, y: 72, s: 2, d: 4.5, t: 2.4, c: '#050202' },
+  { x: 53, y: 64, s: 4, d: 3.8, t: 1.6, c: '#7f1d1d' },
+  { x: 68, y: 70, s: 2, d: 5.0, t: 0.6, c: '#ef4444' },
+  { x: 84, y: 65, s: 3, d: 4.0, t: 3.1, c: '#050202' },
+  { x: 13, y: 85, s: 2, d: 4.3, t: 2.0, c: '#ff4d4d' },
+  { x: 30, y: 90, s: 3, d: 3.9, t: 1.3, c: '#7f1d1d' },
+  { x: 47, y: 83, s: 2, d: 4.8, t: 3.6, c: '#050202' },
+  { x: 63, y: 89, s: 4, d: 3.4, t: 0.8, c: '#ef4444' },
+  { x: 80, y: 84, s: 2, d: 5.1, t: 2.6, c: '#ff4d4d' },
+  { x: 92, y: 91, s: 3, d: 4.0, t: 1.9, c: '#050202' },
+]
 
 export const MUSICAS_CARTAS = {
   supra: {
@@ -39,11 +107,27 @@ export const MUSICAS_CARTAS = {
   },
   gta5g: {
     imagem: '/cartas/gta5g.jpg',
-    musica: '',
-    cancao: 'Sem música',
+    musica: '/cartas/musica-supra.mp3',
+    cancao: 'GTA V — Main Theme',
     titulo: 'GTA V',
     kicker: 'LOS SANTOS',
     rodape: 'GTA V',
+  },
+  brilho: {
+    imagem: '/cartas/brilho.jpg',
+    musica: '/cartas/musica-subaru.mp3',
+    cancao: 'Brilho — Noite Eterna',
+    titulo: 'BRILHO',
+    kicker: 'LIGHT EDITION',
+    rodape: 'BRILLIANCE',
+  },
+  ferrari: {
+    imagem: '/cartas/ferrari.jpg',
+    musica: '/cartas/musica-nfs.mp3',
+    cancao: 'Eurobeat — Night Drive',
+    titulo: 'FERRARI',
+    kicker: 'SCUDERIA',
+    rodape: 'MARANELLO',
   },
 }
 
@@ -78,7 +162,14 @@ const clamp = (n, a, b) => Math.min(b, Math.max(a, n))
 export default function CartaMusical({ variant = 'supra', perfil = {}, username = 'Membro', id = '—', semPlayFixo = false }) {
   const cfg = MUSICAS_CARTAS[variant] || MUSICAS_CARTAS.supra
   const accent =
-    { supra: '#ff6a00', nfs: '#a855f7', niko: '#e5e7eb', gta5g: '#e0b25a' }[variant] || '#ffffff'
+    {
+      supra: '#ff6a00',
+      nfs: '#a855f7',
+      niko: '#e5e7eb',
+      gta5g: '#e0b25a',
+      brilho: '#ffe9a8',
+      ferrari: '#ef4444',
+    }[variant] || '#ffffff'
   const [semImg, setSemImg] = useState(false)
   const [localForcado, setLocalForcado] = useState(false)
 
@@ -323,6 +414,41 @@ export default function CartaMusical({ variant = 'supra', perfil = {}, username 
       </span>
 
       <span className="cm-kicker">{cfg.kicker}</span>
+
+      {variant === 'brilho' && (
+        <span className="cm-brilho-estrelas" aria-hidden="true">
+          {ESTRELAS_BRILHO.map((e, i) => (
+            <i
+              key={i}
+              style={{
+                left: `${e.x}%`,
+                top: `${e.y}%`,
+                '--s': `${e.s}px`,
+                '--d': `${e.d}s`,
+                '--t': `${e.t}s`,
+                '--c': e.c,
+              }}
+            />
+          ))}
+        </span>
+      )}
+      {variant === 'ferrari' && (
+        <span className="cm-ferrari-estrelas" aria-hidden="true">
+          {ESTRELAS_FERRARI.map((e, i) => (
+            <i
+              key={i}
+              style={{
+                left: `${e.x}%`,
+                top: `${e.y}%`,
+                '--s': `${e.s}px`,
+                '--d': `${e.d}s`,
+                '--t': `${e.t}s`,
+                '--c': e.c,
+              }}
+            />
+          ))}
+        </span>
+      )}
 
       <span className="cm-info">
         <span className="cm-nome">{username}</span>

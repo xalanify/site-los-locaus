@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Download, Share, Smartphone, X } from 'lucide-react'
+import { pwaInstalado } from '../lib/pwa'
 
 /* ============================================================
    INSTALAR COMO APP (PWA) — só em telemóvel
@@ -9,11 +10,12 @@ import { Download, Share, Smartphone, X } from 'lucide-react'
      o botão abre o prompt de instalação nativo num clique direto.
    · iPhone/iPad: a Apple não deixa instalar com API, então o
      clique mostra um mini-guia Partilhar → Adicionar ao Ecrã Principal.
-   · Se já estiver instalado (standalone), não aparece.
-   · O X esconde para sempre neste browser.
+   · Se já estiver instalado (standalone/iOS/Android app), não aparece.
+   · O X esconde durante 7 dias neste browser.
    ============================================================ */
 
-const CHAVE = 'aj-install-dismiss'
+const CHAVE = 'aj-install-dismiss-v2'
+const DIAS_ESCONDER = 7
 
 function eTelemovel() {
   if (typeof navigator === 'undefined') return false
@@ -23,28 +25,48 @@ function eTelemovel() {
   return movel || ipadNovo
 }
 
-function jaInstalado() {
-  if (typeof window === 'undefined') return false
-  const standalone =
-    window.matchMedia && window.matchMedia('(display-mode: standalone)').matches
-  return Boolean(standalone || window.navigator.standalone === true)
-}
-
 export default function InstalarApp() {
   const [visivel, setVisivel] = useState(false)
-  const [ajuda, setAjuda] = useState('') // 'ios' | 'manual'
+  const [instalado, setInstalado] = useState(() => pwaInstalado())
+  const [ajuda, setAjuda] = useState('') // 'ios' | 'manual' | 'brave'
+  const [prompt, setPrompt] = useState(() => window.__ajInstallPrompt || null)
 
   useEffect(() => {
-    if (!eTelemovel() || jaInstalado()) return undefined
+    const lerPrompt = () => setPrompt(window.__ajInstallPrompt || null)
+    const instalou = () => {
+      setPrompt(null)
+      setInstalado(true)
+      setVisivel(false)
+    }
+    const atualizarModo = () => setInstalado(pwaInstalado())
+    const mq = window.matchMedia ? window.matchMedia('(display-mode: standalone)') : null
+
+    window.addEventListener('locaus:install-disponivel', lerPrompt)
+    window.addEventListener('appinstalled', instalou)
+    if (mq && mq.addEventListener) mq.addEventListener('change', atualizarModo)
+
+    return () => {
+      window.removeEventListener('locaus:install-disponivel', lerPrompt)
+      window.removeEventListener('appinstalled', instalou)
+      if (mq && mq.removeEventListener) mq.removeEventListener('change', atualizarModo)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (instalado) {
+      setVisivel(false)
+      return undefined
+    }
+    if (!eTelemovel()) return undefined
     try {
-      if (localStorage.getItem(CHAVE) === '1') return undefined
+      const quando = Number(localStorage.getItem(CHAVE) || 0)
+      if (quando && Date.now() - quando < DIAS_ESCONDER * 86400000) return undefined
     } catch {
       /* segue */
     }
     setVisivel(true)
-  }, [])
-
-  const prompt = window.__ajInstallPrompt || null
+    return undefined
+  }, [instalado])
 
   const instalar = async () => {
     const ua = navigator.userAgent || ''
@@ -68,13 +90,13 @@ export default function InstalarApp() {
   const fechar = () => {
     setVisivel(false)
     try {
-      localStorage.setItem(CHAVE, '1')
+      localStorage.setItem(CHAVE, String(Date.now()))
     } catch {
       /* sem armazenamento */
     }
   }
 
-  if (!visivel) return null
+  if (!visivel || instalado) return null
 
   return (
     <div className="mx-auto mt-4 max-w-2xl px-4 sm:hidden">

@@ -40,9 +40,16 @@ window.setInterval = (fn, ms, ...args) => {
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault()
   window.__ajInstallPrompt = e
+  window.dispatchEvent(new Event('locaus:install-disponivel'))
 })
 window.addEventListener('appinstalled', () => {
   window.__ajInstallPrompt = null
+  try {
+    localStorage.setItem('locaus:pwa-instalado', '1')
+  } catch {
+    /* sem armazenamento */
+  }
+  window.dispatchEvent(new Event('locaus:pwa-instalado'))
 })
 
 // Em modo PWA standalone no telemóvel, desliga o zoom/pinch.

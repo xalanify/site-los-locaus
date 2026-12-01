@@ -4478,7 +4478,6 @@ body.kova .home-dash > .enigma-home {
   font-size:3.2cqw; letter-spacing:.18em; text-transform:uppercase;
   color:rgba(255,255,255,.42);
 }
-
 /* barras de som quando está a tocar */
 .cm-som{
   position:absolute; right:5cqw; top:5cqw;
@@ -4535,6 +4534,119 @@ body.kova .home-dash > .enigma-home {
     linear-gradient(180deg, rgba(6,18,12,.2), transparent 45%, rgba(4,10,8,.85) 82%, rgba(3,8,6,.96));
 }
 .cm--subaru .cm-rodape{ color:#9ff0b5; }
+
+/* ---------------- BRILHO ----------------
+   Cantos cortados no cartão todo + estrelinhas pequenas a
+   aparecer, brilhar e desaparecer em tempos diferentes. */
+.profile-card--brilho{
+  border-radius:0 !important;
+  clip-path:polygon(7% 0, 93% 0, 100% 7%, 100% 93%, 93% 100%, 7% 100%, 0 93%, 0 7%);
+  background:#06060a;
+}
+.cm--brilho{
+  clip-path:polygon(7% 0, 93% 0, 100% 7%, 100% 93%, 93% 100%, 7% 100%, 0 93%, 0 7%);
+  background:#06060a;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,233,168,.48),
+    inset 0 0 4cqw rgba(255,214,120,.16);
+}
+.cm--brilho .cm-img{
+  filter:saturate(1.08) contrast(1.05) brightness(1.04);
+}
+.cm--brilho .cm-veu{
+  background:
+    linear-gradient(160deg, rgba(255,233,168,.2) 0%, transparent 42%),
+    linear-gradient(180deg, rgba(8,7,5,.14), transparent 42%, rgba(10,8,4,.84) 82%, rgba(6,5,2,.97));
+}
+.cm--brilho .cm-kicker{
+  z-index:7;
+  color:#ffe9a8;
+  text-shadow:0 0 1.4cqw rgba(255,214,120,.7);
+}
+.cm--brilho .cm-rodape{ color:#ffe9a8; }
+.cm--brilho .cm-info{ z-index:7; }
+.cm--brilho .cm-som{ z-index:8; }
+
+.cm-brilho-estrelas{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  overflow:hidden;
+  pointer-events:none;
+}
+.cm-brilho-estrelas i{
+  position:absolute;
+  display:block;
+  width:var(--s, 3px);
+  height:var(--s, 3px);
+  margin:calc(var(--s, 3px) / -2) 0 0 calc(var(--s, 3px) / -2);
+  border-radius:50%;
+  background:var(--c, #fff);
+  box-shadow:
+    0 0 calc(var(--s, 3px) * 3) var(--c, #fff),
+    0 0 calc(var(--s, 3px) * 1.2) #fff;
+  opacity:0;
+  will-change:opacity, transform;
+  animation:brilhoEstrela var(--d, 3.6s) ease-in-out infinite;
+  animation-delay:var(--t, 0s);
+}
+@keyframes brilhoEstrela{
+  0%, 100%{ opacity:0; transform:scale(.35); }
+  30%, 55%{ opacity:1; transform:scale(1); }
+  72%{ opacity:.15; transform:scale(.6); }
+}
+
+/* ---------------- FERRARI ----------------
+   Faixas de corrida em movimento, varrimento vermelho e
+   brilho interior próprio. */
+.cm--ferrari{
+  background:#0a0303;
+  box-shadow:
+    inset 0 0 0 1px rgba(255,120,100,.3),
+    inset 0 0 7cqw rgba(239,68,68,.14);
+}
+.cm--ferrari .cm-img{
+  filter:saturate(1.18) contrast(1.07) brightness(1.02);
+}
+.cm--ferrari .cm-kicker{
+  z-index:7;
+  color:#ffb0a4;
+  text-shadow:0 0 1.4cqw rgba(239,68,68,.65);
+}
+.cm--ferrari .cm-rodape{ color:#ffb0a4; }
+.cm--ferrari .cm-info{ z-index:7; }
+.cm--ferrari .cm-som{ z-index:8; }
+.cm--ferrari .cm-veu{
+  background:
+    linear-gradient(160deg, rgba(239,68,68,.22) 0%, transparent 45%),
+    linear-gradient(180deg, rgba(16,5,5,.16), transparent 45%, rgba(14,4,4,.9) 82%, rgba(9,2,2,.98));
+}
+
+.cm-ferrari-estrelas{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  overflow:hidden;
+  pointer-events:none;
+}
+.cm-ferrari-estrelas i{
+  position:absolute;
+  display:block;
+  width:var(--s, 3px);
+  height:var(--s, 3px);
+  margin:calc(var(--s, 3px) / -2) 0 0 calc(var(--s, 3px) / -2);
+  border-radius:50%;
+  background:var(--c, #ef4444);
+  box-shadow:
+    0 0 calc(var(--s, 3px) * 3) var(--c, #ef4444),
+    0 0 calc(var(--s, 3px) * 1.2) rgba(255,255,255,.32);
+  opacity:0;
+  will-change:opacity, transform;
+  animation:brilhoEstrela var(--d, 3.6s) ease-in-out infinite;
+  animation-delay:var(--t, 0s);
+}
+
+
 
 /* ============================================================
    BOTÕES iOS — vidro transparente, mesma paleta carmim
@@ -4701,13 +4813,17 @@ body.kova .boot-beta {
 /* as cartas com música precisam de altura definida (conteúdo absoluto) */
 .profile-card--supra,
 .profile-card--nfs,
-.profile-card--subaru {
+.profile-card--subaru,
+.profile-card--brilho,
+.profile-card--ferrari {
   aspect-ratio: 3 / 4.35;
   min-height: 0;
 }
 .profile-card--supra .pc-body,
 .profile-card--nfs .pc-body,
-.profile-card--subaru .pc-body {
+.profile-card--subaru .pc-body,
+.profile-card--brilho .pc-body,
+.profile-card--ferrari .pc-body {
   height: 100% !important;
 }
 
@@ -5568,6 +5684,13 @@ body.kova .mk-item-tag--novo {
   color: #e4cf9f;
 }
 
+body.kova .mk-item-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 body.kova .mk-item-arte {
   position: relative;
   display: grid;
@@ -6333,4 +6456,19 @@ body.kova.in-enigma {
 
 body.kova.in-enigma .fundo-vivo {
   display: none !important;
+}
+
+/* As estrelas da carta Brilho e os detalhes da Ferrari devem
+   continuar a mexer mesmo com a otimização de movimento do browser. */
+@media (prefers-reduced-motion: reduce) {
+  body.kova .cm-brilho-estrelas i {
+    animation-duration: var(--d, 3.6s) !important;
+    animation-delay: var(--t, 0s) !important;
+    animation-iteration-count: infinite !important;
+  }
+  body.kova .cm-ferrari-estrelas i {
+    animation-duration: var(--d, 3.6s) !important;
+    animation-delay: var(--t, 0s) !important;
+    animation-iteration-count: infinite !important;
+  }
 }

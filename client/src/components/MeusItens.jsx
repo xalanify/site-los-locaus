@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { motion } from 'framer-motion'
-import { Loader2, Tag, X, TrendingUp, TrendingDown, Coins, RefreshCw } from 'lucide-react'
+import { Loader2, TrendingUp, TrendingDown, Coins, RefreshCw } from 'lucide-react'
 import { authHeaders } from '../lib/auth'
-import { toast } from './Feedback'
+import { confirmar, toast } from './Feedback'
 import MoedaLocaus from './MoedaLocaus'
 import ItemMini from './ItemMini'
+import { SkeletonLinhas } from './Skeleton'
 import { classesNome } from '../data/nomeEfeitos'
 
 /* ============================================================
-   OS MEUS ITENS — o que tenho, quanto vale e pôr à venda pelo
-   preço que eu quiser.
+   OS MEUS ITENS — o que tenho e quanto vale no mercado.
+   A venda é feita diretamente ao mercado (sem anúncios entre
+   membros nem propostas de troca).
    ============================================================ */
 
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('pt-PT')
@@ -21,8 +21,6 @@ export default function MeusItens() {
   const [dados, setDados] = useState(null)
   const [me, setMe] = useState(null)
   const [erro, setErro] = useState('')
-  const [venda, setVenda] = useState(null)
-  const [preco, setPreco] = useState('')
   const [busy, setBusy] = useState('')
 
   const carregar = async () => {
@@ -46,44 +44,23 @@ export default function MeusItens() {
       .catch(() => {})
   }, [])
 
-  const abrirVenda = (item) => {
-    setVenda(item)
-    setPreco(String(Math.round(item.preco)))
-  }
-
-  const anunciar = async () => {
-    if (!venda) return
-    const valor = Math.round(Number(preco))
-    if (!Number.isFinite(valor) || valor <= 0) return toast.erro('Escreve um valor válido.')
-    setBusy(venda.id)
-    try {
-      const r = await fetch('/api/mercado/anunciar', {
-        method: 'POST',
-        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ item_id: venda.id, preco: valor }),
-      })
-      const d = await r.json().catch(() => null)
-      if (!r.ok) throw new Error((d && d.error) || 'Não foi possível pôr à venda.')
-      toast.ok(`“${venda.nome}” à venda por ${fmt(d.preco)} moedas.`)
-      setVenda(null)
-      await carregar()
-    } catch (e) {
-      toast.erro(e.message)
-    } finally {
-      setBusy('')
-    }
-  }
-
-  const cancelar = async (item, anuncio) => {
+  const venderAgora = async (item) => {
+    const ok = await confirmar(
+      `Vender “${item.nome}” ao mercado por ${fmt(item.preco_venda)} moedas? Perdes o cosmético.`,
+      { titulo: 'Vender ao mercado?', okTexto: 'Vender', perigoso: true },
+    )
+    if (!ok) return
     setBusy(item.id)
     try {
-      const r = await fetch(`/api/mercado/anuncios/${anuncio.id}/cancelar`, {
+      const r = await fetch('/api/mercado/vender', {
         method: 'POST',
-        headers: authHeaders(),
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item_id: item.id }),
       })
       const d = await r.json().catch(() => null)
-      if (!r.ok) throw new Error((d && d.error) || 'Não foi possível cancelar.')
-      toast.ok('Anúncio cancelado.')
+      if (!r.ok) throw new Error((d && d.error) || 'Não foi possível vender.')
+      toast.ok(`${item.nome} vendido. Recebeste ${fmt(d.recebido)} moedas.`)
+      window.dispatchEvent(new Event('locaus:moedas'))
       await carregar()
     } catch (e) {
       toast.erro(e.message)
@@ -96,8 +73,14 @@ export default function MeusItens() {
 
   if (!dados) {
     return (
-      <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#121214]/80 py-20 text-sm text-gray-400">
-        {erro ? erro : <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> A abrir os teus itens…</>}
+      <div aria-busy="true" aria-label="A abrir os teus itens">
+        {erro ? (
+          <p className="rounded-2xl border border-white/10 bg-[#121214]/80 py-20 text-center text-sm text-gray-400">
+            {erro}
+          </p>
+        ) : (
+          <SkeletonLinhas n={5} />
+        )}
       </div>
     )
   }
@@ -128,7 +111,6 @@ export default function MeusItens() {
 
       <div className="grid gap-3 sm:grid-cols-2">
         {itens.map((item) => {
-          const anuncio = (item.anuncios || []).find((a) => a.meu)
           const sobe = item.variacao >= 0
           return (
             <div
@@ -191,27 +173,19 @@ export default function MeusItens() {
                   <span className="block rounded-lg border border-white/10 bg-white/[0.02] px-3 py-1.5 text-center text-[11px] font-bold text-zinc-500">
                     Em breve — ainda não é possível vender
                   </span>
-                ) : anuncio ? (
-                  <div className="flex items-center justify-between gap-2 rounded-lg border border-[#d8b98a]/25 bg-[#d8b98a]/[0.06] px-2.5 py-1.5">
-                    <span className="min-w-0 truncate text-[11px] font-semibold text-zinc-300">
-                      À venda por <b className="text-white">{fmt(anuncio.preco)}</b>
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => cancelar(item, anuncio)}
-                      disabled={busy === item.id}
-                      className="shrink-0 rounded-lg border border-white/10 px-2 py-1 text-[10px] font-bold text-zinc-300 hover:text-white"
-                    >
-                      Cancelar
-                    </button>
-                  </div>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => abrirVenda(item)}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-bold text-zinc-200 hover:border-[#d8b98a]/40 hover:text-white"
+                    onClick={() => venderAgora(item)}
+                    disabled={busy === item.id}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-bold text-zinc-200 hover:border-[#d8b98a]/40 hover:text-white disabled:opacity-60"
                   >
-                    <Tag className="h-3.5 w-3.5" /> Vender pelo meu preço
+                    {busy === item.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Coins className="h-3.5 w-3.5" />
+                    )}
+                    Vender ao mercado por {fmt(item.preco_venda)}
                   </button>
                 )}
               </div>
@@ -219,81 +193,6 @@ export default function MeusItens() {
           )
         })}
       </div>
-
-      {venda &&
-        createPortal(
-        <div
-          className="fixed inset-0 z-[125] flex items-start justify-center overflow-y-auto bg-black/85 p-4 pb-24 backdrop-blur-sm sm:items-center sm:pb-4"
-          onClick={() => setVenda(null)}
-          role="presentation"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="my-auto w-full max-w-sm rounded-2xl border border-white/10 bg-[#111113] p-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-black text-white">Vender “{venda.nome}”</p>
-                <p className="mt-0.5 text-[11px] text-zinc-500">
-                  Valor de mercado: {fmt(venda.preco)} moedas
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setVenda(null)}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/5 text-zinc-300"
-                aria-label="Fechar"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <label className="mt-4 block">
-              <span className="mb-1 block text-[10px] font-black uppercase tracking-wider text-zinc-500">
-                O teu preço
-              </span>
-              <input
-                type="number"
-                min="1"
-                value={preco}
-                onChange={(e) => setPreco(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-lg font-black text-white"
-              />
-            </label>
-
-            <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
-              O mercado só compra automaticamente anúncios ao preço de mercado (
-              {fmt(venda.preco)} moedas) ou abaixo. Acima disso, fica à espera de um membro.
-            </p>
-
-            <div className="mt-4 flex gap-2">
-              <button
-                type="button"
-                onClick={() => setVenda(null)}
-                className="ui-btn ui-btn-ghost ui-btn-sm flex-1 justify-center"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={anunciar}
-                disabled={busy === venda.id}
-                className="ui-btn ui-btn-primary ui-btn-sm flex-1 justify-center"
-              >
-                {busy === venda.id ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Tag className="h-4 w-4" />
-                )}
-                Pôr à venda
-              </button>
-            </div>
-          </motion.div>
-        </div>,
-        document.body,
-      )}
     </div>
   )
 }

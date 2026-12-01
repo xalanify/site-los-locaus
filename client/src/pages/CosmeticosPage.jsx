@@ -29,7 +29,7 @@ export default function CosmeticosPage() {
             </>
           }
           badge="Mercado ao vivo"
-          subtitle="Compra e vende cartas e cores de nome. Os preços sobem e descem ao longo do dia."
+          subtitle="Compra e vende direto ao mercado. Vê o gráfico, o histórico e as últimas negociações."
         />
 
         <div className="ui-tabs mb-5">

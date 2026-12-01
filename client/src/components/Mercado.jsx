@@ -61,6 +61,11 @@ const NOME_RARIDADE = {
   lendario: 'Lendário',
 }
 
+const cartaComMusica = (valor) => {
+  const cfg = MUSICAS_CARTAS[valor]
+  return Boolean(cfg && (cfg.musica || cfg.cancao !== 'Sem música'))
+}
+
 function Linha({ serie, cor, w = 92, h = 30 }) {
   if (!serie || serie.length < 2) return <span className="text-[10px] text-zinc-600">—</span>
   const min = Math.min(...serie.map((p) => p.preco))
@@ -152,7 +157,7 @@ function Previsao({ item, me }) {
 function CartaoMercado({ item, me, flash, musicasCartas, onAbrir }) {
   const sobe = item.variacao >= 0
   const cor = CORES_RARIDADE[item.raridade] || '#a1a1aa'
-  const musica = MUSICAS_CARTAS[item.valor]
+  const musica = cartaComMusica(item.valor) ? MUSICAS_CARTAS[item.valor] : null
 
   const aoMover = (e) => {
     if (e.pointerType !== 'mouse') return
@@ -176,9 +181,16 @@ function CartaoMercado({ item, me, flash, musicasCartas, onAbrir }) {
   }
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onAbrir(item)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onAbrir(item)
+        }
+      }}
       onPointerMove={aoMover}
       onPointerLeave={aoSair}
       className="mk-item"
@@ -189,11 +201,13 @@ function CartaoMercado({ item, me, flash, musicasCartas, onAbrir }) {
 
       <span className="mk-item-topo">
         <span className="mk-item-rar">{NOME_RARIDADE[item.raridade] || 'Raro'}</span>
-        {item.comprado ? (
-          <span className="mk-item-tag">tens</span>
-        ) : CARTAS_NOVAS.has(item.valor) ? (
-          <span className="mk-item-tag mk-item-tag--novo">novo</span>
-        ) : null}
+        <span className="mk-item-tags">
+          {item.comprado ? (
+            <span className="mk-item-tag">tens</span>
+          ) : CARTAS_NOVAS.has(item.valor) ? (
+            <span className="mk-item-tag mk-item-tag--novo">novo</span>
+          ) : null}
+        </span>
       </span>
 
       <span className="mk-item-arte">
@@ -231,7 +245,7 @@ function CartaoMercado({ item, me, flash, musicasCartas, onAbrir }) {
       <span className="mk-item-spark">
         <Linha serie={item.historico} cor={sobe ? '#34d399' : '#f87171'} w={92} h={24} />
       </span>
-    </button>
+    </div>
   )
 }
 
@@ -276,9 +290,10 @@ export default function Mercado({ onSaldo }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const todosItens = useMemo(() => (dados && dados.itens) || [], [dados])
+
   const itens = useMemo(() => {
-    const lista = (dados && dados.itens) || []
-    const filtrada = filtro === 'todos' ? lista : lista.filter((x) => x.tipo === filtro)
+    const filtrada = filtro === 'todos' ? todosItens : todosItens.filter((x) => x.tipo === filtro)
     const preco = (x) => (x.comprado ? x.preco_venda : x.preco_compra)
     const copia = [...filtrada]
     if (ordem === 'preco-desc') copia.sort((a, b) => preco(b) - preco(a))
@@ -287,7 +302,7 @@ export default function Mercado({ onSaldo }) {
     else if (ordem === 'descida') copia.sort((a, b) => a.variacao - b.variacao)
     else if (ordem === 'nome') copia.sort((a, b) => a.nome.localeCompare(b.nome, 'pt'))
     return copia
-  }, [dados, filtro, ordem])
+  }, [todosItens, filtro, ordem])
 
   // Abrir um item vindo de outra página (?item=...)
   useEffect(() => {
@@ -447,31 +462,6 @@ export default function Mercado({ onSaldo }) {
     }
   }
 
-  const comprarAnuncio = async (anuncio) => {
-    if (!detalhe) return
-    const ok = await confirmar(
-      `Comprar “${detalhe.nome}” a @${anuncio.username} por ${fmt(anuncio.preco)} moedas?`,
-      { titulo: 'Comprar anúncio?', okTexto: 'Comprar', perigoso: false },
-    )
-    if (!ok) return
-    setBusy(detalhe.id)
-    try {
-      const r = await fetch(`/api/mercado/anuncios/${anuncio.id}/comprar`, {
-        method: 'POST',
-        headers: authHeaders(),
-      })
-      const d = await r.json().catch(() => null)
-      if (!r.ok) throw new Error((d && d.error) || 'Não foi possível comprar.')
-      toast.ok(`Compraste “${detalhe.nome}” a @${anuncio.username} por ${fmt(d.preco)}.`)
-      window.dispatchEvent(new Event('locaus:moedas'))
-      await carregar()
-    } catch (e) {
-      toast.erro(e.message)
-    } finally {
-      setBusy('')
-    }
-  }
-
   const equipado = (item) => {
     if (!me || !item) return false
     if (item.tipo === 'cor') return me.name_color === item.valor
@@ -494,7 +484,6 @@ export default function Mercado({ onSaldo }) {
     }
     return (
       <div aria-busy="true" aria-label="A carregar o mercado">
-        <p className="mb-2 text-[11px] font-semibold text-zinc-500">A carregar o mercado…</p>
         <div className="mercado-skel mercado-skel--lg mb-3" style={{ width: '38%' }} />
         <div className="mb-3 h-16 rounded-2xl border border-white/5 bg-white/[0.02]" />
         <div className="mb-4 h-11 max-w-md rounded-xl border border-white/5 bg-white/[0.02]" />
@@ -541,6 +530,7 @@ export default function Mercado({ onSaldo }) {
             <span className="mk-alta-var">+{destaque.variacao.toFixed(1)}%</span>
           </button>
         )}
+
       </div>
 
       {/* filtros */}
@@ -636,7 +626,7 @@ export default function Mercado({ onSaldo }) {
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-base font-black text-white">
                     {detalhe.nome}
-                    {MUSICAS_CARTAS[detalhe.valor] && (
+                    {cartaComMusica(detalhe.valor) && (
                       <Music2
                         className="h-4 w-4 shrink-0 text-[#e4cf9f]"
                         title={musicasCartas[detalhe.valor]?.titulo || MUSICAS_CARTAS[detalhe.valor].cancao}
@@ -748,7 +738,7 @@ export default function Mercado({ onSaldo }) {
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 truncate text-base font-black text-white">
                   {detalhe.nome}
-                  {MUSICAS_CARTAS[detalhe.valor] && (
+                  {cartaComMusica(detalhe.valor) && (
                     <Music2
                       className="h-4 w-4 shrink-0 text-[#e4cf9f]"
                       title={musicasCartas[detalhe.valor]?.titulo || MUSICAS_CARTAS[detalhe.valor].cancao}
@@ -761,14 +751,16 @@ export default function Mercado({ onSaldo }) {
                   {detalhe.tipo === 'cor' ? 'cor de nome' : detalhe.tipo}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setDetalhe(null)}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/5 text-zinc-300 hover:bg-white/10"
-                aria-label="Fechar"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDetalhe(null)}
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/5 text-zinc-300 hover:bg-white/10"
+                  aria-label="Fechar"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
@@ -796,35 +788,6 @@ export default function Mercado({ onSaldo }) {
                   {Math.abs(detalhe.variacao).toFixed(1)}%
                 </span>
               </div>
-
-              {detalhe.anuncios && detalhe.anuncios.length > 0 && (
-                <div className="mb-3 space-y-1.5">
-                  {detalhe.anuncios.map((a) => (
-                    <div
-                      key={a.id}
-                      className="flex items-center justify-between gap-2 rounded-lg border border-[#d8b98a]/25 bg-[#d8b98a]/[0.06] px-3 py-2"
-                    >
-                      <span className="min-w-0 truncate text-[11px] font-semibold text-zinc-300">
-                        À venda por <b className="text-white">{fmt(a.preco)}</b> · @{a.username}
-                      </span>
-                      {a.meu ? (
-                        <span className="shrink-0 text-[10px] font-bold uppercase text-zinc-500">
-                          teu
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => comprarAnuncio(a)}
-                          disabled={busy === detalhe.id}
-                          className="shrink-0 rounded-lg bg-[#d8b98a] px-2.5 py-1 text-[10px] font-black text-[#0a0a0b]"
-                        >
-                          Comprar
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
 
               <div className="mb-3">
                 <Previsao item={detalhe} me={me} />
@@ -889,7 +852,7 @@ export default function Mercado({ onSaldo }) {
                   type="button"
                   onClick={() => comprar(detalhe)}
                   disabled={busy === detalhe.id}
-                  className="ui-btn ui-btn-primary ui-btn-sm flex-1 justify-center"
+                  className="ui-btn ui-btn-primary flex-1 justify-center ui-btn-sm"
                 >
                   {busy === detalhe.id ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

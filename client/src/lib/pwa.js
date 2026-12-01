@@ -12,6 +12,23 @@ import { authHeaders } from './auth'
 export const temPWA = () =>
   typeof window !== 'undefined' && 'serviceWorker' in navigator && 'Notification' in window
 
+/** true quando o site já está a correr como app instalada. */
+export const pwaInstalado = () => {
+  if (typeof window === 'undefined') return false
+  try {
+    if (localStorage.getItem('locaus:pwa-instalado') === '1') return true
+  } catch {
+    /* sem armazenamento */
+  }
+  const modos = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
+  const porModo = modos.some(
+    (m) => window.matchMedia && window.matchMedia(`(display-mode: ${m})`).matches,
+  )
+  const ios = window.navigator.standalone === true
+  const android = String(document.referrer || '').startsWith('android-app://')
+  return Boolean(porModo || ios || android)
+}
+
 const bytes = (b64) => {
   const norm = String(b64).replace(/-/g, '+').replace(/_/g, '/')
   const pad = '='.repeat((4 - (norm.length % 4)) % 4)
@@ -21,32 +38,86 @@ const bytes = (b64) => {
   return out
 }
 
-/** Regista o SW (fica ativo de seguida). Devolve a regista ou null. */
+/* Quando o service worker novo assume o controlo, só recarrega se o
+   utilizador tiver carregado em "Atualizar". Assim o aviso de nova
+   versão não desaparece sozinho. */
+let ouvinteControlo = false
+function ouvirControlo() {
+  if (ouvinteControlo) return
+  ouvinteControlo = true
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!window.__locausSWReload) return
+    window.location.reload()
+  })
+}
+
+function avisarNovaVersao(reg) {
+  if (!reg || !navigator.serviceWorker.controller) return
+  window.dispatchEvent(new CustomEvent('locaus:sw-update', { detail: { reg } }))
+}
+
+/** Regista o SW e avisa quando há uma versão nova pronta. */
 export async function registarSW() {
   if (!temPWA()) return null
   try {
-    // se já havia um SW a controlar a página, quando chegar uma versão nova
-    // recarrega uma única vez (evita ficar preso a uma build antiga)
-    const tinhaControlo = Boolean(navigator.serviceWorker.controller)
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!tinhaControlo || window.__locausSWReload) return
-      window.__locausSWReload = true
-      window.location.reload()
-    })
+    ouvirControlo()
 
     const reg = await navigator.serviceWorker.register('/sw.js', {
       scope: '/',
       updateViaCache: 'none',
     })
+
+    reg.addEventListener('updatefound', () => {
+      const novo = reg.installing
+      if (!novo) return
+      novo.addEventListener('statechange', () => {
+        if (novo.state === 'installed') avisarNovaVersao(reg)
+      })
+    })
+
+    if (reg.waiting) avisarNovaVersao(reg)
+
     // procura já uma versão nova (o PWA instalado atualiza mais depressa)
     try {
-      reg.update()
+      await reg.update()
     } catch {
       /* sem update imediato */
     }
+    if (reg.waiting) avisarNovaVersao(reg)
     return reg
   } catch {
     return null
+  }
+}
+
+/** Aplica a versão nova e recarrega o site. */
+export async function aplicarAtualizacao(reg = null) {
+  try {
+    const alvo = reg || (await navigator.serviceWorker.getRegistration())
+    window.__locausSWReload = true
+    if (alvo && alvo.waiting) {
+      alvo.waiting.postMessage({ type: 'SKIP_WAITING' })
+      // rede de segurança: se o browser não disparar controllerchange
+      window.setTimeout(() => window.location.reload(), 1800)
+      return true
+    }
+    if (alvo) {
+      try {
+        await alvo.update()
+      } catch {
+        /* sem update */
+      }
+      if (alvo.waiting) {
+        alvo.waiting.postMessage({ type: 'SKIP_WAITING' })
+        window.setTimeout(() => window.location.reload(), 1800)
+        return true
+      }
+    }
+    window.location.reload()
+    return true
+  } catch {
+    window.location.reload()
+    return false
   }
 }
 

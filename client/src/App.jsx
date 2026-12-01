@@ -13,6 +13,8 @@ import TorneiosHome from './components/TorneiosHome'
 import EnigmaHome from './components/EnigmaHome'
 import VideosModal from './components/VideosModal'
 import AvisosIniciais from './components/AvisosIniciais'
+import AtualizarApp from './components/AtualizarApp'
+import { SkeletonPagina } from './components/Skeleton'
 import Gta6Banner from './components/Gta6Banner'
 import DesafioSabino from './components/DesafioSabino'
 import AvisoVitoriaEnigma from './components/AvisoVitoriaEnigma'
@@ -27,7 +29,7 @@ import BootScreen from './components/BootScreen'
 import ErrorBoundary from './components/ErrorBoundary'
 import KovaTopbar from './components/KovaTopbar'
 import FundoVivo from './components/FundoVivo'
-import { modeDe, isLocalSite } from './data/navegacao'
+import { modeDe } from './data/navegacao'
 import { Toasts, Dialogos } from './components/Feedback'
 import { authHeaders, clearUserSession, setUserSession } from './lib/auth'
 import { fechar as fecharSSE } from './lib/sse'
@@ -39,11 +41,6 @@ const EnigmasPage = lazy(() => import('./pages/EnigmasPage'))
 const Enigma2Page = lazy(() => import('./pages/Enigma2Page'))
 const Gta6Page = lazy(() => import('./pages/Gta6Page'))
 const FerramentasPage = lazy(() => import('./pages/FerramentasPage'))
-/* Clean Setup é experimental e só existe em localhost. */
-const LOCAL_SITE = isLocalSite()
-const Ferramentas2Page = LOCAL_SITE
-  ? lazy(() => import('./pages/Ferramentas2Page'))
-  : null
 const UpdatesPage = lazy(() => import('./pages/UpdatesPage'))
 const ClipsPage = lazy(() => import('./pages/ClipsPage'))
 const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage'))
@@ -337,11 +334,7 @@ function App() {
                       se navega para outro sítio */}
                   <ErrorBoundary key={location.pathname}>
                   <Suspense
-                    fallback={
-                      <div className="flex min-h-[60vh] items-center justify-center">
-                        <Loader2 className="h-7 w-7 animate-spin text-zinc-500" />
-                      </div>
-                    }
+                    fallback={<SkeletonPagina linhas={6} />}
                   >
                   {/* Transição entre páginas ao estilo iOS:
                       a nova entra pela direita, a antiga sai para a esquerda */}
@@ -389,10 +382,6 @@ function App() {
                     <Route path="/cosmeticos" element={<CosmeticosPage isAdmin={isAdmin} />} />
                     {/* Ferramentas Windows: aberta a todos; Otimizações só admin */}
                     <Route path="/ferramentas" element={<FerramentasPage isAdmin={isAdmin} />} />
-                    {/* Clean Setup (beta) — só aparece em localhost */}
-                    {LOCAL_SITE && (
-                      <Route path="/ferramentas2" element={<Ferramentas2Page />} />
-                    )}
                     {/* /ligar: a app abria este endereço — manda para as ferramentas */}
                     <Route path="/ligar" element={<Navigate to="/ferramentas" replace />} />
                     {/* InfoAoVivo (beta) — app nativo de overlays do PC */}
@@ -492,6 +481,7 @@ function App() {
       {/* Avisos do site (toasts) e diálogo de confirmação do site */}
       <Toasts />
       <Dialogos />
+      <AtualizarApp />
     </div>
   )
 }

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, Crosshair, Loader2, Radio, Shield, Target, Users } from 'lucide-react'
+import { ArrowRight, Crosshair, Radio, Shield, Target, Users } from 'lucide-react'
+import { Skeleton } from './Skeleton'
 
 /* ============================================================
    Próximos torneios — contagem ao vivo (R6 e CS2)
@@ -340,10 +341,7 @@ export default function TorneiosHome() {
           <h2 className="mt-2 font-display text-xl font-black uppercase tracking-wide text-white sm:text-2xl">
             Próximos torneios
           </h2>
-          <p className="mt-1 flex items-center gap-2 text-xs font-semibold text-gray-400">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-300" />
-            A carregar os próximos torneios…
-          </p>
+          <Skeleton className="mt-2 h-3 w-56" />
         </div>
         <div className="home-torneios-grid grid gap-4 lg:grid-cols-2">
           {[0, 1].map((i) => (

@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Sparkles, X, Music2, Trophy, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { Sparkles, X, Pencil, Music2 } from 'lucide-react'
 import { authHeaders } from '../lib/auth'
 import BannerMedia from './BannerMedia'
 import { BANNERS, BANNERS_REMOVIDOS, FUNDOS_REMOVIDOS } from '../data/temasPerfil'
 import { BADGES, badgeDe, BadgeGem } from './BadgeGem'
 import CartaMusical from './CartaMusical'
 
-const CHAVE = 'locaus:novidades:2026-11-28-cartas-r34-gta5-v4'
+const CHAVE = 'locaus:novidades:2026-12-01-novas-cartas-brilho-ferrari-gta5'
 
 const NOMES_BANNER = {
   g02: 'Banner 02',
@@ -156,7 +156,7 @@ export default function AvisosIniciais({ user }) {
                   Novidades
                 </h2>
                 <p className="mt-1 text-[12px] text-zinc-400">
-                  As cartas com música já estão disponíveis.
+                  Temos novas cartas no mercado.
                 </p>
               </div>
               <button
@@ -169,57 +169,61 @@ export default function AvisosIniciais({ user }) {
               </button>
             </header>
 
-            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-4">
               <div className="flex items-start gap-3 rounded-xl border border-[#c9a86a]/25 bg-[#c9a86a]/[0.07] px-4 py-3">
-                <Music2 className="mt-0.5 h-5 w-5 shrink-0 text-[#e4cf9f]" />
+                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#e4cf9f]" />
                 <div>
-                  <p className="text-[13px] font-black text-white">Cartas com música</p>
+                  <p className="text-[13px] font-black text-white">Temos novas cartas</p>
                   <p className="mt-0.5 text-[11px] leading-relaxed text-[#d8cbb2]/80">
-                    GTA V, Supra, Underground e Niko. No computador ouve o tema ao
-                    passar o rato; no telemóvel aparece um botão play por baixo da carta.
+                    Brilho, Ferrari e GTA V já estão disponíveis no mercado e todas
+                    têm música.
                   </p>
                 </div>
               </div>
 
-              <section>
-                <h3 className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-zinc-400">
-                  <Sparkles className="h-3 w-3" /> Novas cartas
-                </h3>
-                <div className="mt-2 flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible">
-                  {[
-                    { v: 'gta5g', nome: 'GTA V' },
-                    { v: 'supra', nome: 'Supra' },
-                    { v: 'nfs', nome: 'Underground' },
-                    { v: 'niko', nome: 'Niko' },
-                  ].map((c) => (
-                    <div key={c.v} className="w-[148px] shrink-0 sm:mx-auto sm:w-full sm:max-w-[210px]">
-                      <div className="relative aspect-[5/7] overflow-hidden rounded-2xl">
-                        <CartaMusical
-                          variant={c.v}
-                          perfil={perfil || user || {}}
-                          username={perfil?.username || user.username}
-                          id={perfil?.display_id ?? user.id ?? '—'}
-                          semPlayFixo
-                        />
-                        <span className="pointer-events-none absolute left-2 top-2 z-20 rounded-full bg-[#c9a86a]/90 px-2 py-0.5 text-[8px] font-black uppercase tracking-wider text-[#0b0a08]">
-                          Novo
+              <div className="flex gap-3 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible">
+                {[
+                  { v: 'brilho', nome: 'Brilho', som: true },
+                  { v: 'ferrari', nome: 'Ferrari', som: true },
+                  { v: 'gta5g', nome: 'GTA V', som: true },
+                ].map((c) => (
+                  <div
+                    key={c.v}
+                    className="w-[148px] shrink-0 sm:mx-auto sm:w-full sm:max-w-[210px]"
+                  >
+                    <div className="relative aspect-[5/7] overflow-hidden rounded-2xl">
+                      <CartaMusical
+                        variant={c.v}
+                        perfil={perfil || user || {}}
+                        username={perfil?.username || user.username}
+                        id={perfil?.display_id ?? user.id ?? '—'}
+                        semPlayFixo
+                      />
+                      <span className="pointer-events-none absolute left-2 top-2 z-20 rounded-full bg-[#c9a86a]/90 px-2 py-0.5 text-[8px] font-black uppercase tracking-wider text-[#0b0a08]">
+                        Novo
+                      </span>
+                      {c.som && (
+                        <span
+                          className="pointer-events-none absolute right-2 top-2 z-20 grid h-7 w-7 place-items-center rounded-full border border-[#e4cf9f]/45 bg-black/60 text-[#e4cf9f] shadow-lg backdrop-blur"
+                          title="Carta com música"
+                          aria-hidden="true"
+                        >
+                          <Music2 className="h-3.5 w-3.5" />
                         </span>
-                      </div>
-                      <p className="mt-1.5 text-center text-[12px] font-black text-white">{c.nome}</p>
-                      <p className="text-center text-[9px] font-bold uppercase tracking-wider text-zinc-500">
-                        carta com música
-                      </p>
+                      )}
                     </div>
-                  ))}
-                </div>
-                <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-zinc-600 lg:hidden">
-                  Toca na carta para ouvir
-                </p>
-              </section>
+                    <p className="mt-1.5 text-center text-[12px] font-black text-white">
+                      {c.nome}
+                    </p>
+                    <p className="text-center text-[9px] font-bold uppercase tracking-wider text-[#e4cf9f]">
+                      {c.som ? 'carta nova · com música' : 'carta nova'}
+                    </p>
+                  </div>
+                ))}
+              </div>
 
-
-              <p className="text-[11px] leading-relaxed text-zinc-500">
-                As cartas novas já estão no mercado e em <b className="text-zinc-300">/cartas</b>.
+              <p className="mt-1 text-[10px] uppercase tracking-[0.12em] text-zinc-600 lg:hidden">
+                No telemóvel toca na carta para ouvir
               </p>
             </div>
 
