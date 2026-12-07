@@ -10,6 +10,7 @@ import {
   Eye,
   EyeOff,
   X,
+  Info,
 } from 'lucide-react'
 import AvatarImg from './AvatarImg'
 import {
@@ -46,9 +47,18 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
   const [showExists, setShowExists] = useState(false)
   const existsTimer = useRef(null)
   const passRef = useRef(null)
+  const pairTimer = useRef(null)
   const [ultimo, setUltimo] = useState(() => lerUltimoUser())
   const [floatFechado, setFloatFechado] = useState(false)
   const [aviso, setAviso] = useState('')
+  const [pairing, setPairing] = useState(null)
+
+  useEffect(
+    () => () => {
+      if (pairTimer.current) clearInterval(pairTimer.current)
+    },
+    [],
+  )
 
   // Descobre o último utilizador deste dispositivo. Primeiro pela chave
   // própria; se não existir, tenta as chaves antigas por conta.
@@ -76,8 +86,63 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
     }
   }, [forceReset])
 
+  const cancelarPairing = () => {
+    if (pairTimer.current) {
+      clearInterval(pairTimer.current)
+      pairTimer.current = null
+    }
+    setPairing(null)
+    setMode('login')
+    if (ultimo?.username) setUsername(ultimo.username)
+    setAviso(
+      'A autorização pelo telemóvel não foi concluída. Escreve a palavra-passe uma vez neste dispositivo.',
+    )
+    setTimeout(() => passRef.current?.focus(), 60)
+  }
+
+  const comecarPolling = (code) => {
+    if (pairTimer.current) clearInterval(pairTimer.current)
+    const inicio = Date.now()
+    pairTimer.current = setInterval(async () => {
+      if (Date.now() - inicio > 5 * 60 * 1000) {
+        if (pairTimer.current) clearInterval(pairTimer.current)
+        pairTimer.current = null
+        setPairing(null)
+        setAviso(
+          'A autorização pelo telemóvel expirou. Escreve a palavra-passe uma vez neste dispositivo.',
+        )
+        setMode('login')
+        if (ultimo?.username) setUsername(ultimo.username)
+        return
+      }
+      try {
+        const r = await fetch(`/api/users/pair/status/${code}`, { cache: 'no-store' })
+        const d = await r.json().catch(() => null)
+        if (r.ok && d?.status === 'aprovado' && d?.token && d?.user) {
+          if (pairTimer.current) clearInterval(pairTimer.current)
+          pairTimer.current = null
+          setPairing(null)
+          if (onAuthed) onAuthed(d)
+          return
+        }
+        if (r.status === 404 || r.status === 410) {
+          if (pairTimer.current) clearInterval(pairTimer.current)
+          pairTimer.current = null
+          setPairing(null)
+          setAviso(
+            'A autorização pelo telemóvel expirou. Escreve a palavra-passe uma vez neste dispositivo.',
+          )
+          setMode('login')
+          if (ultimo?.username) setUsername(ultimo.username)
+        }
+      } catch {
+        /* tenta no próximo ciclo */
+      }
+    }, 2000)
+  }
+
   const entrarComo = async () => {
-    if (!ultimo?.username || busy) return
+    if (!ultimo?.username || busy || pairing) return
     setBusy(true)
     setError('')
     setAviso('')
@@ -95,11 +160,43 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
         }
       }
     } catch {
-      /* segue para a palavra-passe */
+      /* segue para autorização/palavra-passe */
     }
+
+    // Sem cookie de dispositivo: pede autorização ao telemóvel da conta.
+    let mensagemFallback =
+      'Este dispositivo ainda não está reconhecido para entrar automaticamente. Escreve a palavra-passe uma vez; depois fica reconhecido.'
+    if (ultimo.id) {
+      try {
+        const r = await fetch('/api/users/pair/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: ultimo.id }),
+        })
+        const d = await r.json().catch(() => null)
+        if (r.ok && d?.code) {
+          setPairing({
+            code: d.code,
+            msg: 'Pedido enviado para o telemóvel desta conta. Toca na notificação para autorizar este computador.',
+          })
+          comecarPolling(d.code)
+          setBusy(false)
+          return
+        }
+        if (d?.motivo === 'sem_push') {
+          mensagemFallback =
+            'Este dispositivo ainda não está reconhecido e a conta não tem telemóvel/PWA com notificações ativas para autorizar. Entra com a palavra-passe uma vez.'
+        } else if (d?.error) {
+          mensagemFallback = d.error
+        }
+      } catch {
+        /* fallback palavra-passe */
+      }
+    }
+
     setMode('login')
     setUsername(ultimo.username)
-    setAviso('Conta reconhecida neste dispositivo. Escreve a palavra-passe para entrar.')
+    setAviso(mensagemFallback)
     setTimeout(() => passRef.current?.focus(), 60)
     setBusy(false)
   }
@@ -131,6 +228,11 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
 
   const switchMode = (m) => {
     if (forceReset && m !== 'reset') return
+    if (m !== 'login' && pairTimer.current) {
+      clearInterval(pairTimer.current)
+      pairTimer.current = null
+      setPairing(null)
+    }
     setMode(m)
     setError('')
     setSentInfo(null)
@@ -551,8 +653,9 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                 )}
 
                 {aviso && (
-                  <p className="rounded-lg bg-white/[0.06] px-3 py-2 text-xs font-semibold text-zinc-300">
-                    {aviso}
+                  <p className="flex items-start gap-2 rounded-lg border border-[#c9a86a]/25 bg-[#c9a86a]/[0.08] px-3 py-2 text-xs font-semibold leading-relaxed text-[#e4cf9f]">
+                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                    <span>{aviso}</span>
                   </p>
                 )}
 
@@ -599,6 +702,25 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                     />
                     Entrar como @{ultimo.username}
                   </button>
+                )}
+
+                {pairing && (
+                  <div className="rounded-xl border border-[#c9a86a]/30 bg-[#c9a86a]/[0.08] px-3 py-3 text-center">
+                    <p className="flex items-center justify-center gap-2 text-xs font-bold text-[#ffe9b8]">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      A aguardar autorização…
+                    </p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                      {pairing.msg}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={cancelarPairing}
+                      className="mt-2 text-[11px] font-semibold text-zinc-400 underline hover:text-white"
+                    >
+                      Usar palavra-passe
+                    </button>
+                  </div>
                 )}
               </form>
 

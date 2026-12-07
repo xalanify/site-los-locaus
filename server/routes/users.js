@@ -6,6 +6,7 @@ const store = require('../usersStore');
 const storage = require('../storage');
 const cosmeticos = require('../cosmeticos');
 const { MOTIVO: MOTIVO_NATAL } = require('../bonusNatal');
+const { enviarPush, pushAtivo } = require('../notify');
 const { validateEmail } = require('../emailValidate');
 const { JWT_SECRET, attachAuth, requireUser, requireAdmin } = require('../middleware/auth');
 const { decorateClips } = require('./clips');
@@ -712,6 +713,166 @@ router.post('/device-login', async (req, res) => {
 router.post('/device-logout', (req, res) => {
   apagarCookieDispositivo(res);
   res.json({ ok: true });
+});
+
+/* ------------------------------------------------------------------
+   Autorização de um PC pelo telemóvel
+   ------------------------------------------------------------------
+   O PC pede para entrar como a última conta. É enviado um push para
+   os dispositivos dessa conta; ao tocar, o PC recebe a sessão e fica
+   com o cookie de dispositivo. Sem password.
+   ------------------------------------------------------------------ */
+let tabelaPair = null;
+function garantirPair() {
+  if (!tabelaPair) {
+    tabelaPair = getDb()
+      .exec(`
+        CREATE TABLE IF NOT EXISTS public.device_pair (
+          code text PRIMARY KEY,
+          user_id bigint NOT NULL,
+          approve_token text UNIQUE NOT NULL,
+          status text NOT NULL DEFAULT 'pendente',
+          criado_em timestamptz NOT NULL DEFAULT now(),
+          expira_em timestamptz NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS device_pair_user_idx ON public.device_pair (user_id);
+      `)
+      .then(() => true)
+      .catch(() => false);
+  }
+  return tabelaPair;
+}
+
+const ultimosPares = new Map();
+
+function paginaPair(ok, mensagem) {
+  const cor = ok ? '#8fbf9f' : '#ff9f9f';
+  return `<!doctype html>
+<html lang="pt"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${ok ? 'PC autorizado' : 'Pedido inválido'}</title></head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#07080d;color:#f3f0e8;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;padding:24px;text-align:center">
+<div style="max-width:420px;padding:28px;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:#14110c">
+<div style="font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:#e4cf9f">locaus.</div>
+<h1 style="margin:14px 0 8px;font-size:22px;color:${cor}">${ok ? 'Computador autorizado' : 'Pedido inválido'}</h1>
+<p style="margin:0;color:#9aa1b1;font-size:14px;line-height:1.5">${mensagem}</p>
+<a href="/" style="display:inline-block;margin-top:20px;padding:12px 18px;border-radius:999px;background:rgba(201,168,106,.16);border:1px solid rgba(201,168,106,.4);color:#ffe9b8;text-decoration:none;font-weight:700">Voltar ao Locaus</a>
+</div></body></html>`;
+}
+
+router.post('/pair/start', async (req, res) => {
+  try {
+    await garantirPair();
+    const userId = Number(req.body?.user_id);
+    if (!userId) return res.status(400).json({ error: 'Conta inválida.' });
+    if (!pushAtivo()) {
+      return res.status(409).json({ ok: false, motivo: 'sem_push', error: 'Push não está configurado.' });
+    }
+    const agora = Date.now();
+    if (agora - (ultimosPares.get(userId) || 0) < 30000) {
+      return res.status(429).json({ ok: false, motivo: 'espera', error: 'Espera uns segundos e tenta outra vez.' });
+    }
+    const user = await store.findById(userId);
+    if (!user || String(user.password_hash || '').startsWith('!')) {
+      return res.status(404).json({ error: 'Conta não encontrada.' });
+    }
+    const subs = await getDb()
+      .prepare('SELECT count(*)::int AS n FROM public.push_subs WHERE user_id = ?')
+      .get(userId)
+      .catch(() => null);
+    if (!subs || !Number(subs.n)) {
+      return res.status(409).json({
+        ok: false,
+        motivo: 'sem_push',
+        error: 'Esta conta não tem nenhum telemóvel com notificações ativas. Usa a palavra-passe uma vez.',
+      });
+    }
+    ultimosPares.set(userId, agora);
+
+    const db = getDb();
+    await db.prepare("DELETE FROM public.device_pair WHERE expira_em < now()").run().catch(() => {});
+    const code = crypto.randomBytes(24).toString('hex');
+    const approveToken = crypto.randomBytes(32).toString('hex');
+    await db
+      .prepare(
+        `INSERT INTO public.device_pair (code, user_id, approve_token, expira_em)
+         VALUES (?, ?, ?, now() + interval '5 minutes')`,
+      )
+      .run(code, userId, approveToken);
+
+    const base = (process.env.SITE_URL || 'https://www.locaus.fun').replace(/\/+$/, '');
+    await enviarPush({
+      userId,
+      title: 'Entrar no Locaus no PC?',
+      body: 'Toca para autorizar este computador.',
+      link: `${base}/api/users/pair/approve/${approveToken}`,
+      tag: `pair-${code.slice(0, 16)}`,
+      tipo: 'login',
+      icon: '/icon-192.png',
+    });
+
+    return res.json({ ok: true, code, segundos: 300 });
+  } catch (e) {
+    console.error('pair/start:', e.message);
+    return res.status(500).json({ error: 'Não foi possível pedir autorização.' });
+  }
+});
+
+router.get('/pair/status/:code', async (req, res) => {
+  try {
+    await garantirPair();
+    const code = String(req.params.code || '').slice(0, 100);
+    if (!code) return res.status(400).json({ error: 'Código inválido.' });
+    const db = getDb();
+    const row = await db
+      .prepare('SELECT code, user_id, status, expira_em FROM public.device_pair WHERE code = ? LIMIT 1')
+      .get(code);
+    if (!row) return res.status(404).json({ error: 'Pedido não encontrado.' });
+    if (new Date(row.expira_em).getTime() < Date.now()) {
+      await db.prepare('DELETE FROM public.device_pair WHERE code = ?').run(code).catch(() => {});
+      return res.status(410).json({ error: 'Pedido expirado.' });
+    }
+    if (row.status !== 'aprovado') {
+      return res.json({ status: row.status });
+    }
+    const user = await store.findById(row.user_id);
+    if (!user) return res.status(404).json({ error: 'Conta não encontrada.' });
+    await db.prepare('DELETE FROM public.device_pair WHERE code = ?').run(code).catch(() => {});
+    guardarCookieDispositivo(res, user);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ status: 'aprovado', token: signUser(user), user: await publicUser(user) });
+  } catch (e) {
+    console.error('pair/status:', e.message);
+    return res.status(500).json({ error: 'Erro ao verificar o pedido.' });
+  }
+});
+
+router.get('/pair/approve/:token', async (req, res) => {
+  try {
+    await garantirPair();
+    const token = String(req.params.token || '').slice(0, 120);
+    if (!token) return res.status(400).type('html').send(paginaPair(false, 'Link inválido.'));
+    const row = await getDb()
+      .prepare(
+        `UPDATE public.device_pair
+            SET status = 'aprovado'
+          WHERE approve_token = ? AND status = 'pendente' AND expira_em > now()
+          RETURNING code`,
+      )
+      .get(token);
+    if (!row) {
+      return res
+        .status(410)
+        .type('html')
+        .send(paginaPair(false, 'Este pedido já expirou ou já foi usado. Pede outra vez no PC.'));
+    }
+    return res
+      .type('html')
+      .send(paginaPair(true, 'Já podes voltar ao computador. O PC vai entrar automaticamente.'));
+  } catch (e) {
+    console.error('pair/approve:', e.message);
+    return res.status(500).type('html').send(paginaPair(false, 'Erro ao autorizar.'));
+  }
 });
 
 // Quem sou eu (com token)
