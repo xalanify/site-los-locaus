@@ -21,7 +21,9 @@ export default function AtualizarApp() {
 
   const atualizar = async () => {
     setAAplicar(true)
-    await aplicarAtualizacao(reg)
+    // Vai buscar o registo mais recente (o objeto do evento pode estar
+    // desatualizado quando o utilizador clica mais tarde).
+    await aplicarAtualizacao()
   }
 
   return (

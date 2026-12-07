@@ -54,6 +54,31 @@ const CosmeticosPage = lazy(() => import('./pages/CosmeticosPage'))
 const BuildLabPage = lazy(() => import('./pages/BuildLabPage'))
 const NoticiasBugPage = lazy(() => import('./pages/NoticiasBugPage'))
 
+/* Recupera uma identidade mínima a partir do token guardado, para o
+   site continuar a funcionar mesmo se o servidor estiver a reiniciar. */
+function utilizadorDoToken() {
+  try {
+    const token = localStorage.getItem('userToken')
+    if (!token) return null
+    const parte = String(token.split('.')[1] || '')
+      .replace(/-/g, '+')
+      .replace(/_/g, '/')
+    const pad = '='.repeat((4 - (parte.length % 4)) % 4)
+    const dados = JSON.parse(atob(parte + pad))
+    if (!dados || !dados.uid) return null
+    if (dados.exp && dados.exp * 1000 < Date.now()) return null
+    return {
+      id: Number(dados.uid),
+      uid: Number(dados.uid),
+      username: dados.username || 'Membro',
+      is_admin: Boolean(dados.admin),
+      display_id: null,
+    }
+  } catch {
+    return null
+  }
+}
+
 /* /perfil/:username — perfil público. O próprio user também vê o
    perfil público; para editar vai a /perfil/editar. */
 function RotaPerfil({
@@ -93,7 +118,18 @@ function App() {
   const [showAdminPanel, setShowAdminPanel] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
   const [showVideos, setShowVideos] = useState(false) // janela flutuante dos vídeos
-  const [user, setUser] = useState(null) // conta de utilizador (obrigatória)
+  const [user, setUser] = useState(() => {
+    // Recupera logo o utilizador guardado. A validação com o servidor
+    // acontece em segundo plano, para uma atualização/restart não pedir
+    // login outra vez.
+    try {
+      const raw = localStorage.getItem('user')
+      return raw ? JSON.parse(raw) : utilizadorDoToken()
+    } catch {
+      return utilizadorDoToken()
+    }
+  })
+
   const [showAuth, setShowAuth] = useState(false)
   // Layout mobile novo (até 1023px) — evita montar as duas versões.
   const [isMobile, setIsMobile] = useState(() => {
@@ -119,10 +155,17 @@ function App() {
       else mq.removeListener(aoMudar)
     }
   }, [])
-  // false enquanto ainda não sabemos se há sessão guardada
-  const [sessionChecked, setSessionChecked] = useState(
-    () => !localStorage.getItem('userToken'),
-  )
+  // Se já há token + utilizador guardados, entra logo com a sessão local
+  // e valida no servidor em segundo plano.
+  const [sessionChecked, setSessionChecked] = useState(() => {
+    if (!localStorage.getItem('userToken')) return true
+    try {
+      if (JSON.parse(localStorage.getItem('user') || 'null')) return true
+    } catch {
+      /* segue */
+    }
+    return Boolean(utilizadorDoToken())
+  })
   // Site normal e aberto a todos — sem página "em breve" nem código.
   const unlocked = true
   const location = useLocation()
@@ -157,21 +200,83 @@ function App() {
     return () => clearTimeout(t)
   }, [location.pathname])
 
-  // Sessão de utilizador guardada — obrigatória para entrar no site
+  // Sessão de utilizador guardada — obrigatória para entrar no site.
+  // Importante: um erro do servidor/reinício NUNCA apaga a sessão.
+  // Só apagamos quando o próprio servidor diz que o token é inválido
+  // (401/403). Assim, uma atualização/deploy não obriga a novo login.
   useEffect(() => {
-    if (!unlocked) return
-    if (!localStorage.getItem('userToken')) {
+    if (!unlocked) return undefined
+    const token = localStorage.getItem('userToken')
+    if (!token) {
       setSessionChecked(true)
-      return
+      return undefined
     }
-    fetch('/api/users/me', { headers: authHeaders() })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data) setUser(data)
-        else clearUserSession()
+
+    let vivo = true
+    const lerGuardado = () => {
+      try {
+        const raw = localStorage.getItem('user')
+        return raw ? JSON.parse(raw) : utilizadorDoToken()
+      } catch {
+        return utilizadorDoToken()
+      }
+    }
+
+    const ctrl = new AbortController()
+    const timeout = setTimeout(() => ctrl.abort(), 9000)
+
+    fetch('/api/users/me', { headers: authHeaders(), signal: ctrl.signal })
+      .then(async (res) => {
+        if (res.ok) return res.json()
+        if (res.status === 401 || res.status === 403) {
+          clearUserSession()
+          return { __logout: true }
+        }
+        // Servidor em baixo/reinício/deploy: mantém a sessão local.
+        return { __guardado: lerGuardado() }
       })
-      .catch(() => {})
-      .finally(() => setSessionChecked(true))
+      .then((data) => {
+        if (!vivo) return
+        if (data && data.__logout) {
+          setUser(null)
+          return
+        }
+        if (data && data.__guardado) {
+          if (data.__guardado) setUser(data.__guardado)
+          return
+        }
+        if (data) {
+          setUser(data)
+          try {
+            localStorage.setItem('user', JSON.stringify(data))
+          } catch {
+            /* sem armazenamento */
+          }
+        } else {
+          const guardado = lerGuardado()
+          if (guardado) setUser(guardado)
+        }
+      })
+      .catch(() => {
+        // Rede em baixo (ex.: deploy): usa o utilizador guardado.
+        if (!vivo) return
+        const guardado = lerGuardado()
+        if (guardado) setUser(guardado)
+      })
+      .finally(() => {
+        clearTimeout(timeout)
+        if (vivo) setSessionChecked(true)
+      })
+
+    return () => {
+      vivo = false
+      clearTimeout(timeout)
+      try {
+        ctrl.abort()
+      } catch {
+        /* nada */
+      }
+    }
   }, [unlocked])
 
   // Presença — sinal online/ausente na lista de membros

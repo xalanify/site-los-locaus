@@ -47,22 +47,51 @@ const bytes = (b64) => {
   return out
 }
 
+/* Recarrega com um URL novo para garantir que não fica preso a uma
+   versão antiga do service worker/cache. */
+function recarregarComVersaoNova() {
+  if (typeof window === 'undefined') return
+  if (window.__locausSWReloading) return
+  window.__locausSWReloading = true
+  try {
+    const url = new URL(window.location.href)
+    url.searchParams.set('atualizado', String(Date.now()))
+    window.location.replace(url.toString())
+  } catch {
+    window.location.reload()
+  }
+}
+
 /* Quando o service worker novo assume o controlo, só recarrega se o
-   utilizador tiver carregado em "Atualizar". Assim o aviso de nova
-   versão não desaparece sozinho. */
+   utilizador tiver carregado em "Atualizar". */
 let ouvinteControlo = false
 function ouvirControlo() {
   if (ouvinteControlo) return
   ouvinteControlo = true
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (!window.__locausSWReload) return
-    window.location.reload()
+    recarregarComVersaoNova()
   })
 }
 
 function avisarNovaVersao(reg) {
-  if (!reg || !navigator.serviceWorker.controller) return
+  if (!reg || !reg.waiting || !navigator.serviceWorker.controller) return
   window.dispatchEvent(new CustomEvent('locaus:sw-update', { detail: { reg } }))
+}
+
+function esperarInstalar(worker) {
+  if (!worker || worker.state === 'installed') return Promise.resolve()
+  return new Promise((resolve) => {
+    const terminar = () => {
+      worker.removeEventListener('statechange', verificar)
+      resolve()
+    }
+    const verificar = () => {
+      if (worker.state === 'installed' || worker.state === 'redundant') terminar()
+    }
+    worker.addEventListener('statechange', verificar)
+    setTimeout(terminar, 5000)
+  })
 }
 
 /** Regista o SW e avisa quando há uma versão nova pronta. */
@@ -101,31 +130,42 @@ export async function registarSW() {
 
 /** Aplica a versão nova e recarrega o site. */
 export async function aplicarAtualizacao(reg = null) {
+  window.__locausSWReload = true
   try {
     const alvo = reg || (await navigator.serviceWorker.getRegistration())
-    window.__locausSWReload = true
-    if (alvo && alvo.waiting) {
-      alvo.waiting.postMessage({ type: 'SKIP_WAITING' })
-      // rede de segurança: se o browser não disparar controllerchange
-      window.setTimeout(() => window.location.reload(), 1800)
+    if (!alvo) {
+      recarregarComVersaoNova()
       return true
     }
-    if (alvo) {
-      try {
-        await alvo.update()
-      } catch {
-        /* sem update */
-      }
-      if (alvo.waiting) {
-        alvo.waiting.postMessage({ type: 'SKIP_WAITING' })
-        window.setTimeout(() => window.location.reload(), 1800)
-        return true
-      }
+
+    const ativar = () => {
+      if (!alvo.waiting) return false
+      alvo.waiting.postMessage({ type: 'SKIP_WAITING' })
+      // rede de segurança: se o browser não disparar controllerchange
+      window.setTimeout(recarregarComVersaoNova, 1400)
+      return true
     }
-    window.location.reload()
+
+    if (ativar()) return true
+
+    // Ainda não há worker à espera: procura e espera que instale.
+    try {
+      await alvo.update()
+    } catch {
+      /* sem update imediato */
+    }
+    if (ativar()) return true
+
+    if (alvo.installing) {
+      await esperarInstalar(alvo.installing)
+      if (ativar()) return true
+    }
+
+    // Sem worker à espera: recarrega com URL novo para buscar o build atual.
+    window.setTimeout(recarregarComVersaoNova, 350)
     return true
   } catch {
-    window.location.reload()
+    recarregarComVersaoNova()
     return false
   }
 }
