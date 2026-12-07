@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
@@ -11,14 +12,18 @@ import {
   Gamepad2,
   LayoutGrid,
   Trophy,
-  Flame,
   Swords,
   Clapperboard,
+  X,
+  CreditCard,
+  Wallet,
+  Package,
 } from 'lucide-react'
 import AvatarImg from './AvatarImg'
 import MoedaLocaus from './MoedaLocaus'
 import MobileTournaments from './MobileTournaments'
 import InstalarApp from './InstalarApp'
+import Gta6MobileCard from './Gta6MobileCard'
 import { authHeaders } from '../lib/auth'
 
 /* ============================================================
@@ -40,14 +45,6 @@ const item = {
 }
 
 const ROWS = [
-  {
-    to: '/gta6',
-    Icon: Flame,
-    titulo: 'GTA6',
-    sub: 'Build para PC em breve',
-    tag: 'ao vivo',
-    verde: true,
-  },
   {
     to: '/enigmas',
     Icon: Trophy,
@@ -89,10 +86,14 @@ const CARTAS = [
   { img: '/cartas/olhos.png', nome: 'Olhar', tag: 'Carta exclusiva' },
 ]
 
+const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('pt-PT')
+
 export default function MobileHome({ user, onMenu }) {
   const [saldo, setSaldo] = useState(null)
   const [oculto, setOculto] = useState(false)
   const [cartaIndex, setCartaIndex] = useState(0)
+  const [cartaoAberto, setCartaoAberto] = useState(false)
+  const [extra, setExtra] = useState(null)
 
   useEffect(() => {
     const id = setInterval(
@@ -127,7 +128,20 @@ export default function MobileHome({ user, onMenu }) {
   const disponiveis = Number(saldo?.disponiveis || 0)
   const numero = oculto ? '••••' : disponiveis.toLocaleString('pt-PT')
   const cartao = String(user?.display_id || 0).padStart(4, '0')
-  const perfil = user?.username ? `/perfil/${encodeURIComponent(user.username)}` : '/perfil'
+  const gastos = Number(saldo?.gastos || 0)
+  const inventario = Number(extra?.inventario_valor ?? user?.inventario_valor ?? 0)
+
+  const abrirCartao = () => {
+    setCartaoAberto(true)
+    fetch('/api/users/me', { headers: authHeaders(), cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setExtra(d))
+      .catch(() => {})
+    fetch('/api/cosmeticos/saldo', { headers: authHeaders(), cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => d && setSaldo(d))
+      .catch(() => {})
+  }
 
   return (
     <motion.section
@@ -136,6 +150,11 @@ export default function MobileHome({ user, onMenu }) {
       initial="hidden"
       animate="show"
     >
+      {/* GTA 6 — primeiro card da home */}
+      <motion.div variants={item}>
+        <Gta6MobileCard />
+      </motion.div>
+
       <InstalarApp />
 
       {/* saldo */}
@@ -163,7 +182,12 @@ export default function MobileHome({ user, onMenu }) {
 
       {/* cartão */}
       <motion.div variants={item}>
-        <Link to={perfil} className="m-card">
+        <button
+          type="button"
+          className="m-card"
+          onClick={abrirCartao}
+          aria-label="Abrir o meu cartão"
+        >
           <div className="m-card-top">
             <span className="m-card-label">O meu cartão</span>
             <ChevronRight className="h-3.5 w-3.5" />
@@ -184,7 +208,7 @@ export default function MobileHome({ user, onMenu }) {
               <MoedaLocaus size={14} />
             </span>
           </div>
-        </Link>
+        </button>
       </motion.div>
 
       {/* ações rápidas */}
@@ -290,9 +314,11 @@ export default function MobileHome({ user, onMenu }) {
           <Link to="/membros">Ver tudo</Link>
         </header>
         <div className="m-list">
-          {ROWS.map(({ to, Icon, titulo, sub, tag, verde, seta }) => (
-            <Link key={to} to={to} className="m-row">
-              <span className={`m-row-ico ${verde ? 'is-live' : ''}`}>
+          {ROWS.map(({ to, Icon, titulo, sub, tag, verde, aviso, seta }) => (
+            <Link key={to} to={to} className={`m-row ${aviso ? 'is-aviso' : ''}`}>
+              <span
+                className={`m-row-ico ${verde ? 'is-live' : ''} ${aviso ? 'is-aviso' : ''}`}
+              >
                 <Icon className="h-[18px] w-[18px]" />
               </span>
               <span className="m-row-main">
@@ -300,7 +326,9 @@ export default function MobileHome({ user, onMenu }) {
                 <small>{sub}</small>
               </span>
               {tag && (
-                <span className={`m-row-tag ${verde ? 'is-live' : ''}`}>
+                <span
+                  className={`m-row-tag ${verde ? 'is-live' : ''} ${aviso ? 'is-aviso' : ''}`}
+                >
                   {verde && <span className="m-live-dot" />}
                   {tag}
                 </span>
@@ -312,6 +340,83 @@ export default function MobileHome({ user, onMenu }) {
       </motion.div>
 
       <div className="m-home-space" />
+
+      {cartaoAberto &&
+        createPortal(
+          <div
+            className="m-credit-overlay"
+            onClick={() => setCartaoAberto(false)}
+            role="presentation"
+          >
+            <div
+              className="m-credit-modal"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-label="O meu cartão Locaus"
+            >
+              <button
+                type="button"
+                className="m-credit-x"
+                onClick={() => setCartaoAberto(false)}
+                aria-label="Fechar cartão"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="m-credit">
+                <span className="m-credit-shine" aria-hidden="true" />
+                <div className="m-credit-top">
+                  <span>LOCAUS</span>
+                  <CreditCard className="h-4 w-4" />
+                </div>
+                <div className="m-credit-chip" aria-hidden="true">
+                  <span />
+                </div>
+                <div className="m-credit-num">•••• •••• •••• {cartao}</div>
+                <div className="m-credit-user">
+                  <AvatarImg
+                    src={extra?.avatar_url || user?.avatar_url}
+                    name={extra?.username || user?.username || 'L'}
+                    className="h-11 w-11"
+                  />
+                  <span>
+                    <strong>{extra?.username || user?.username || 'Membro'}</strong>
+                    <small>Membro Locaus · @{extra?.username || user?.username || 'membro'}</small>
+                  </span>
+                </div>
+                <div className="m-credit-stats">
+                  <div>
+                    <span>
+                      <Wallet className="h-3.5 w-3.5" /> Disponível
+                    </span>
+                    <strong>
+                      {fmt(disponiveis)} <MoedaLocaus size={12} />
+                    </strong>
+                  </div>
+                  <div>
+                    <span>
+                      <Wallet className="h-3.5 w-3.5" /> Gasto
+                    </span>
+                    <strong>
+                      {fmt(gastos)} <MoedaLocaus size={12} />
+                    </strong>
+                  </div>
+                  <div>
+                    <span>
+                      <Package className="h-3.5 w-3.5" /> Inventário
+                    </span>
+                    <strong>
+                      {fmt(inventario)} <MoedaLocaus size={12} />
+                    </strong>
+                  </div>
+                </div>
+              </div>
+              <p className="m-credit-hint">Toca fora para fechar</p>
+            </div>
+          </div>,
+          document.body,
+        )}
     </motion.section>
   )
 }

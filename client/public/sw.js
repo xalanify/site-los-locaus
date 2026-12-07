@@ -7,7 +7,7 @@
    • recebe os pushes do servidor e mostra a notificação
    ============================================================ */
 
-const CACHE = 'locaus-v32';
+const CACHE = 'locaus-v33';
 const SHELL = [
   '/',
   '/index.html',
@@ -132,7 +132,19 @@ self.addEventListener('push', (e) => {
 
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const link = (e.notification.data && e.notification.data.link) || '/';
+  const dados = e.notification.data || {};
+  let link = dados.link || '/';
+  // No aviso de atualização força uma navegação nova para carregar
+  // o build mais recente, mesmo que a app já esteja aberta.
+  if (dados.tipo === 'update') {
+    try {
+      const url = new URL(link, self.location.origin);
+      url.searchParams.set('nova-versao', String(Date.now()));
+      link = url.href;
+    } catch {
+      /* usa o link original */
+    }
+  }
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((lista) => {
       for (const c of lista) {

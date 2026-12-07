@@ -40,6 +40,8 @@ async function notify({
   body = '',
   link = null,
   image = null,
+  tipo = 'geral',
+  tag = 'locaus',
 }) {
   if (!userId) return null;
   if (actorId && Number(actorId) === Number(userId)) return null; // não se avisa a si próprio
@@ -67,7 +69,7 @@ async function notify({
     } catch {
       /* sem ligações abertas */
     }
-    enviarPush({ userId, title, body, link, image }).catch(() => {});
+    enviarPush({ userId, title, body, link, image, tipo, tag }).catch(() => {});
     return id;
   } catch (e) {
     console.error('notify:', e.message);

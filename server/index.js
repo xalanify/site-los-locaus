@@ -357,6 +357,18 @@ if (!IS_VERCEL) {
     console.log(`Servidor a correr em http://localhost:${PORT}`);
   });
 
+  // Aviso automático de nova versão — uma vez por deploy, só em produção.
+  setTimeout(() => {
+    require('./deployNotifier')
+      .avisarNovaVersao()
+      .then((r) => {
+        if (r && r.enviado) {
+          console.log(`Aviso de nova versão enviado (${r.versao}) a ${r.membros} membros.`);
+        }
+      })
+      .catch(() => {});
+  }, 12000);
+
   // Inventário CS2 automático: calcula os valores em background.
   setTimeout(() => {
     require('./cs2inventory').sincronizarValores().catch(() => {});

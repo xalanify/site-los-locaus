@@ -30,7 +30,7 @@ export default function AtualizarApp() {
         <Sparkles className="h-4 w-4" />
       </span>
       <span className="pwa-update-txt">
-        <strong>Nova versão disponível</strong>
+        <strong>Nova atualização disponível</strong>
         <small>Atualiza para receberes as últimas novidades.</small>
       </span>
       <button

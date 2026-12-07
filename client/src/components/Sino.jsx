@@ -17,6 +17,7 @@ const TIPOS = {
   like: { Icon: Heart, cor: 'text-[#e4cf9f]', fundo: 'bg-[#c9a86a]/15' },
   save: { Icon: Sparkles, cor: 'text-amber-300', fundo: 'bg-amber-400/15' },
   badge: { Icon: Award, cor: 'text-zinc-300', fundo: 'bg-zinc-400/15' },
+  sistema: { Icon: Sparkles, cor: 'text-[#e4cf9f]', fundo: 'bg-[#c9a86a]/15' },
 }
 const padrao = TIPOS.comment
 
