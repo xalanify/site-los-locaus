@@ -62,14 +62,15 @@ function recarregarComVersaoNova() {
   }
 }
 
-/* Quando o service worker novo assume o controlo, só recarrega se o
-   utilizador tiver carregado em "Atualizar". */
+/* Quando o service worker novo assume o controlo, recarrega
+   automaticamente para a versão nova. Sem card de "Atualizar" preso. */
 let ouvinteControlo = false
+let tinhaControloInicial = false
 function ouvirControlo() {
   if (ouvinteControlo) return
   ouvinteControlo = true
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!window.__locausSWReload) return
+    if (!tinhaControloInicial && !window.__locausSWReload) return
     recarregarComVersaoNova()
   })
 }
@@ -98,6 +99,7 @@ function esperarInstalar(worker) {
 export async function registarSW() {
   if (!temPWA()) return null
   try {
+    tinhaControloInicial = Boolean(navigator.serviceWorker.controller)
     ouvirControlo()
 
     const reg = await navigator.serviceWorker.register('/sw.js', {

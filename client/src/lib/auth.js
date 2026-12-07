@@ -7,6 +7,33 @@ export const authHeaders = () => {
 }
 
 const CHAVE_ULTIMO = 'locaus:ultimo-user'
+const CHAVE_LOGOUT = 'locaus:logout'
+
+/* Logout explícito: impede o login automático até o utilizador
+   clicar em "Entrar como" (ou escrever a palavra-passe). */
+export const logoutExplicito = () => {
+  try {
+    return localStorage.getItem(CHAVE_LOGOUT) === '1'
+  } catch {
+    return false
+  }
+}
+
+export const marcarLogoutExplicito = () => {
+  try {
+    localStorage.setItem(CHAVE_LOGOUT, '1')
+  } catch {
+    /* sem armazenamento */
+  }
+}
+
+export const limparLogoutExplicito = () => {
+  try {
+    localStorage.removeItem(CHAVE_LOGOUT)
+  } catch {
+    /* sem armazenamento */
+  }
+}
 
 /* Último utilizador que entrou neste dispositivo. Não é a sessão:
    serve só para o ecrã de login sugerir "Entrar como @nome". */

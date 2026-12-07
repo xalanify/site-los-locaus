@@ -14,7 +14,6 @@ import EnigmaHome from './components/EnigmaHome'
 import VideosModal from './components/VideosModal'
 import AvisosIniciais from './components/AvisosIniciais'
 import BonusNatalModal from './components/BonusNatalModal'
-import AtualizarApp from './components/AtualizarApp'
 import { SkeletonPagina } from './components/Skeleton'
 import Gta6Banner from './components/Gta6Banner'
 import DesafioSabino from './components/DesafioSabino'
@@ -32,7 +31,15 @@ import KovaTopbar from './components/KovaTopbar'
 import FundoVivo from './components/FundoVivo'
 import { modeDe } from './data/navegacao'
 import { Toasts, Dialogos } from './components/Feedback'
-import { authHeaders, clearUserSession, guardarUltimoUser, setUserSession } from './lib/auth'
+import {
+  authHeaders,
+  clearUserSession,
+  guardarUltimoUser,
+  limparLogoutExplicito,
+  logoutExplicito,
+  marcarLogoutExplicito,
+  setUserSession,
+} from './lib/auth'
 import { restaurarSessaoPorPush } from './lib/pwa'
 import { fechar as fecharSSE } from './lib/sse'
 import { enviarSpecs } from './lib/specs'
@@ -162,7 +169,10 @@ function App() {
   const [sessionChecked, setSessionChecked] = useState(() => {
     // Sem token: tenta primeiro o cookie de dispositivo (login
     // automático) e depois a subscrição push. Só depois mostra login.
-    if (!localStorage.getItem('userToken')) return false
+    // Se o utilizador clicou em Sair, não tenta automaticamente.
+    if (!localStorage.getItem('userToken')) {
+      return logoutExplicito()
+    }
     try {
       if (JSON.parse(localStorage.getItem('user') || 'null')) return true
     } catch {
@@ -212,6 +222,10 @@ function App() {
     if (!unlocked) return undefined
     const token = localStorage.getItem('userToken')
     if (!token) {
+      if (logoutExplicito()) {
+        setSessionChecked(true)
+        return undefined
+      }
       let vivo = true
       const tentarSessao = async () => {
         // 1) Cookie de dispositivo (login automático no mesmo browser/PC).
@@ -390,14 +404,16 @@ function App() {
 
   // Conta de utilizador (a sessão é obrigatória para entrar)
   const handleAuthed = (data) => {
+    limparLogoutExplicito()
     setUserSession(data.token, data.user)
     setUser(data.user)
     setShowAuth(false)
   }
   const handleUserLogout = () => {
-    // Logout explícito: apaga também o cookie de dispositivo para não
-    // voltar a entrar sozinho na próxima visita.
-    fetch('/api/users/device-logout', { method: 'POST' }).catch(() => {})
+    // O cookie de dispositivo fica guardado, mas o login automático
+    // fica bloqueado até o utilizador clicar em "Entrar como" ou
+    // escrever a palavra-passe.
+    marcarLogoutExplicito()
     clearUserSession()
     try {
       fecharSSE()
@@ -643,7 +659,6 @@ function App() {
       {/* Avisos do site (toasts) e diálogo de confirmação do site */}
       <Toasts />
       <Dialogos />
-      <AtualizarApp />
     </div>
   )
 }

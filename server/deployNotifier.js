@@ -93,6 +93,21 @@ async function marcarUmaVez(chave) {
 
 async function avisarNovaVersao() {
   if (!emProducao()) return { enviado: false, motivo: 'fora de producao' };
+
+  // Permite silenciar um deploy específico: se existir a chave, é
+  // consumida e este deploy não envia notificação. O seguinte volta
+  // ao normal.
+  try {
+    const silenciado = await getDb()
+      .prepare(
+        "DELETE FROM public.mercado_settings WHERE chave = 'deploy_silencioso' RETURNING chave",
+      )
+      .get();
+    if (silenciado) return { enviado: false, motivo: 'deploy silenciado' };
+  } catch {
+    /* sem tabela de settings */
+  }
+
   if (!pushAtivo()) return { enviado: false, motivo: 'push desligado' };
 
   const versao = lerVersao();
