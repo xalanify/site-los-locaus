@@ -59,6 +59,7 @@ const InfoAoVivoPage = lazy(() => import('./pages/InfoAoVivoPage'))
 const ChatPage = lazy(() => import('./pages/ChatPage'))
 const PrevisoesPage = lazy(() => import('./pages/PrevisoesPage'))
 const RecuperarPage = lazy(() => import('./pages/RecuperarPage'))
+const AprovarPage = lazy(() => import('./pages/AprovarPage'))
 const CosmeticosPage = lazy(() => import('./pages/CosmeticosPage'))
 const BuildLabPage = lazy(() => import('./pages/BuildLabPage'))
 const NoticiasBugPage = lazy(() => import('./pages/NoticiasBugPage'))
@@ -432,6 +433,23 @@ function App() {
 
   // Ver o perfil público de um membro — cada um tem página própria
   const openMember = (name) => navigate(`/perfil/${encodeURIComponent(name)}`)
+
+  // Link da notificação de autorização (abre no telemóvel).
+  // Esta página aprova o PC antes de qualquer pedido de login.
+  const aprovacao = location.pathname.match(/^\/aprovar\/([^/]+)\/?$/)
+  if (aprovacao) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-black">
+            <Loader2 className="h-7 w-7 animate-spin text-zinc-500" />
+          </div>
+        }
+      >
+        <AprovarPage token={decodeURIComponent(aprovacao[1])} />
+      </Suspense>
+    )
+  }
 
   return (
     <div className="min-h-screen">

@@ -805,7 +805,7 @@ router.post('/pair/start', async (req, res) => {
       userId,
       title: 'Entrar no Locaus no PC?',
       body: 'Toca para autorizar este computador.',
-      link: `${base}/api/users/pair/approve/${approveToken}`,
+      link: `${base}/aprovar/${approveToken}`,
       tag: `pair-${code.slice(0, 16)}`,
       tipo: 'login',
       icon: '/icon-192.png',
@@ -837,13 +837,60 @@ router.get('/pair/status/:code', async (req, res) => {
     }
     const user = await store.findById(row.user_id);
     if (!user) return res.status(404).json({ error: 'Conta não encontrada.' });
-    await db.prepare('DELETE FROM public.device_pair WHERE code = ?').run(code).catch(() => {});
+    // Marca como entregue em vez de apagar, para o telemóvel ainda poder
+    // recarregar a página de autorização sem ver "expirado".
+    await db
+      .prepare("UPDATE public.device_pair SET status = 'entregue' WHERE code = ?")
+      .run(code)
+      .catch(() => {});
     guardarCookieDispositivo(res, user);
     res.setHeader('Cache-Control', 'no-store');
     return res.json({ status: 'aprovado', token: signUser(user), user: await publicUser(user) });
   } catch (e) {
     console.error('pair/status:', e.message);
     return res.status(500).json({ error: 'Erro ao verificar o pedido.' });
+  }
+});
+
+router.post('/pair/approve', async (req, res) => {
+  try {
+    await garantirPair();
+    const token = String(req.body?.token || '').slice(0, 120);
+    if (!token) return res.status(400).json({ ok: false, error: 'Token inválido.' });
+    const db = getDb();
+    // Idempotente: se o telemóvel recarregar a página (ex.: atualização
+    // do PWA) o pedido continua válido em vez de aparecer como expirado.
+    const atual = await db
+      .prepare(
+        `SELECT status FROM public.device_pair
+          WHERE approve_token = ? AND expira_em > now()
+          LIMIT 1`,
+      )
+      .get(token);
+    if (!atual) {
+      return res
+        .status(410)
+        .json({ ok: false, error: 'Este pedido já expirou. Pede outra vez no PC.' });
+    }
+    if (atual.status === 'aprovado' || atual.status === 'entregue') {
+      return res.json({ ok: true, jaAprovado: true });
+    }
+    const row = await db
+      .prepare(
+        `UPDATE public.device_pair
+            SET status = 'aprovado'
+          WHERE approve_token = ? AND status = 'pendente' AND expira_em > now()
+          RETURNING code`,
+      )
+      .get(token);
+    if (!row) {
+      // Alguém aprovou ao mesmo tempo — o resultado é o mesmo.
+      return res.json({ ok: true, jaAprovado: true });
+    }
+    return res.json({ ok: true });
+  } catch (e) {
+    console.error('pair/approve POST:', e.message);
+    return res.status(500).json({ ok: false, error: 'Erro ao autorizar.' });
   }
 });
 
