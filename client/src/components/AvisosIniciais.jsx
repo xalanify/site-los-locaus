@@ -76,6 +76,9 @@ export default function AvisosIniciais({ user }) {
       setSituacao(true)
       window.__novidadesAberta = true
     } else {
+      // Não há novidades nem aviso de perfil: liberta o bloqueio para
+      // os outros avisos (ex.: bónus de Natal) poderem aparecer.
+      window.__novidadesAberta = false
       window.dispatchEvent(new Event('locaus:novidades-fechou'))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

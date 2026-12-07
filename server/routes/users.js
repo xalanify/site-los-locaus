@@ -5,6 +5,7 @@ const { getDb } = require('../database');
 const store = require('../usersStore');
 const storage = require('../storage');
 const cosmeticos = require('../cosmeticos');
+const { MOTIVO: MOTIVO_NATAL } = require('../bonusNatal');
 const { validateEmail } = require('../emailValidate');
 const { JWT_SECRET, attachAuth, requireUser, requireAdmin } = require('../middleware/auth');
 const { decorateClips } = require('./clips');
@@ -104,6 +105,55 @@ const signUser = (u) =>
     JWT_SECRET,
     { expiresIn: '30d' },
   );
+
+/* ------------------------------------------------------------------
+   Login automático por dispositivo
+   ------------------------------------------------------------------
+   Além do token da sessão (30 dias), guardamos um cookie HttpOnly de
+   longa duração. Se o localStorage for limpo numa atualização, este
+   cookie permite voltar a entrar sem pedir a palavra-passe.
+   O cookie só é apagado num logout explícito.
+   ------------------------------------------------------------------ */
+const DEVICE_COOKIE = 'locaus_device';
+const DEVICE_MAX_AGE = 365 * 24 * 60 * 60 * 1000;
+
+const signDevice = (u) =>
+  jwt.sign({ uid: u.id, device: true }, JWT_SECRET, { expiresIn: '365d' });
+
+const cookieDe = (req, nome) => {
+  const raw = String(req.headers.cookie || '');
+  for (const parte of raw.split(';')) {
+    const i = parte.indexOf('=');
+    if (i < 0) continue;
+    if (parte.slice(0, i).trim() === nome) {
+      return decodeURIComponent(parte.slice(i + 1));
+    }
+  }
+  return '';
+};
+
+const guardarCookieDispositivo = (res, user) => {
+  try {
+    if (!user || !user.id) return;
+    res.cookie(DEVICE_COOKIE, signDevice(user), {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: String(process.env.NODE_ENV || '').toLowerCase() === 'production',
+      maxAge: DEVICE_MAX_AGE,
+      path: '/',
+    });
+  } catch {
+    /* sem cookie */
+  }
+};
+
+const apagarCookieDispositivo = (res) => {
+  try {
+    res.clearCookie(DEVICE_COOKIE, { path: '/' });
+  } catch {
+    /* sem cookie */
+  }
+};
 
 /* Dados extras do perfil (foto + nick no CS2) — guardados no Supabase. */
 const parseSocials = (valor) => {
@@ -423,6 +473,7 @@ router.post('/register', async (req, res) => {
 
     const hash = bcrypt.hashSync(String(req.body.password), 10);
     const user = await store.createUser(name, hash, emailCheck.email);
+    guardarCookieDispositivo(res, user);
     res.json({ token: signUser(user), user: await publicUser(user) });
   } catch (error) {
     if (error.message === 'EMAIL_COLUMN_MISSING') {
@@ -515,6 +566,7 @@ router.post('/me/username', requireUser, async (req, res) => {
     }
 
     if (String(u.username) === novo) {
+      guardarCookieDispositivo(res, u);
       return res.json({ token: signUser(u), user: await publicUser(u) });
     }
 
@@ -525,6 +577,7 @@ router.post('/me/username', requireUser, async (req, res) => {
 
     await db.prepare('UPDATE users SET username = ? WHERE id = ?').run(novo, uid);
     const atual = await db.prepare('SELECT * FROM users WHERE id = ?').get(uid);
+    guardarCookieDispositivo(res, atual);
     res.json({ token: signUser(atual), user: await publicUser(atual) });
   } catch (e) {
     if (/duplicate|unique|23505/i.test(e.message || '')) {
@@ -543,6 +596,7 @@ router.post('/login', async (req, res) => {
     if (!user || !bcrypt.compareSync(String(req.body.password || ''), user.password_hash)) {
       return res.status(401).json({ error: 'Nome ou palavra-passe incorretos.' });
     }
+    guardarCookieDispositivo(res, user);
     res.json({ token: signUser(user), user: await publicUser(user) });
   } catch (error) {
     console.error('Erro users login:', error.message);
@@ -591,11 +645,73 @@ router.post('/restore-session', async (req, res) => {
       return res.status(404).json({ error: 'Conta não encontrada.' });
     }
     res.setHeader('Cache-Control', 'no-store');
+    guardarCookieDispositivo(res, user);
     return res.json({ token: signUser(user), user: await publicUser(user) });
   } catch (e) {
     console.error('restore-session:', e.message);
     return res.status(500).json({ error: 'Não foi possível restaurar a sessão.' });
   }
+});
+
+/* Dados mínimos e públicos para o "Entrar como" no ecrã de login. */
+router.get('/mini/:id', async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!id) return res.status(400).json({ error: 'ID inválido.' });
+    const user = await store.findById(id);
+    if (!user) return res.status(404).json({ error: 'Conta não encontrada.' });
+    const [displayId, prof] = await Promise.all([
+      displayIdOf(id).catch(() => null),
+      profileOf(id).catch(() => null),
+    ]);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({
+      id: user.id,
+      username: user.username,
+      display_id: displayId,
+      avatar_url: (prof && prof.avatar_url) || null,
+    });
+  } catch (e) {
+    console.error('users mini:', e.message);
+    return res.status(500).json({ error: 'Erro interno' });
+  }
+});
+
+/* Login automático pelo cookie de dispositivo (se existir). */
+router.post('/device-login', async (req, res) => {
+  try {
+    const token = cookieDe(req, DEVICE_COOKIE);
+    if (!token) return res.status(401).json({ error: 'Sem sessão de dispositivo.' });
+    let dados = null;
+    try {
+      dados = jwt.verify(token, JWT_SECRET);
+    } catch {
+      apagarCookieDispositivo(res);
+      return res.status(401).json({ error: 'Sessão de dispositivo expirada.' });
+    }
+    if (!dados || !dados.uid || !dados.device) {
+      apagarCookieDispositivo(res);
+      return res.status(401).json({ error: 'Sessão de dispositivo inválida.' });
+    }
+    const user = await store.findById(dados.uid);
+    if (!user || String(user.password_hash || '').startsWith('!')) {
+      apagarCookieDispositivo(res);
+      return res.status(401).json({ error: 'Conta não encontrada.' });
+    }
+    guardarCookieDispositivo(res, user);
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ token: signUser(user), user: await publicUser(user) });
+  } catch (e) {
+    console.error('device-login:', e.message);
+    return res.status(500).json({ error: 'Erro interno' });
+  }
+});
+
+/* Logout explícito: apaga o cookie de dispositivo para não voltar
+   a entrar sozinho depois de o utilizador sair. */
+router.post('/device-logout', (req, res) => {
+  apagarCookieDispositivo(res);
+  res.json({ ok: true });
 });
 
 // Quem sou eu (com token)
@@ -617,6 +733,22 @@ router.get('/me', attachAuth, async (req, res) => {
   } catch (error) {
     console.error('Erro users me:', error.message);
     res.status(500).json({ error: 'Erro interno' });
+  }
+});
+
+/* Confirma se este membro já recebeu o bónus de Natal. */
+router.get('/natal-bonus', requireUser, async (req, res) => {
+  try {
+    const row = await getDb()
+      .prepare(
+        'SELECT 1 AS ok FROM public.mercado_ledger WHERE user_id = ? AND motivo = ? LIMIT 1',
+      )
+      .get(req.auth.uid, MOTIVO_NATAL);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ recebido: Boolean(row), valor: 10 });
+  } catch (e) {
+    console.error('natal-bonus:', e.message);
+    res.status(500).json({ error: 'Não foi possível verificar o bónus.' });
   }
 });
 
@@ -1217,6 +1349,7 @@ router.post('/reset', async (req, res) => {
       .run(row.id);
 
     const fresh = (await store.findById(row.uid)) || { ...row, recovery: false };
+    guardarCookieDispositivo(res, fresh);
     res.json({ token: signUser(fresh), user: await publicUser(fresh) });
   } catch (error) {
     console.error('Erro reset POST:', error.message);

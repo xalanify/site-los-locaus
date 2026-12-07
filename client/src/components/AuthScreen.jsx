@@ -9,7 +9,14 @@ import {
   KeyRound,
   Eye,
   EyeOff,
+  X,
 } from 'lucide-react'
+import AvatarImg from './AvatarImg'
+import {
+  guardarUltimoUser,
+  inferirUltimoUserId,
+  lerUltimoUser,
+} from '../lib/auth'
 
 /* ============================================================
    Ecrã de entrada obrigatório — para entrar no site é preciso
@@ -38,6 +45,64 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
 
   const [showExists, setShowExists] = useState(false)
   const existsTimer = useRef(null)
+  const passRef = useRef(null)
+  const [ultimo, setUltimo] = useState(() => lerUltimoUser())
+  const [floatFechado, setFloatFechado] = useState(false)
+  const [aviso, setAviso] = useState('')
+
+  // Descobre o último utilizador deste dispositivo. Primeiro pela chave
+  // própria; se não existir, tenta as chaves antigas por conta.
+  useEffect(() => {
+    if (forceReset) return undefined
+    let vivo = true
+    const local = lerUltimoUser()
+    if (local?.username) {
+      setUltimo(local)
+      return undefined
+    }
+    const id = inferirUltimoUserId()
+    if (!id) return undefined
+    fetch(`/api/users/mini/${id}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (vivo && d?.username) {
+          setUltimo(d)
+          guardarUltimoUser(d)
+        }
+      })
+      .catch(() => {})
+    return () => {
+      vivo = false
+    }
+  }, [forceReset])
+
+  const entrarComo = async () => {
+    if (!ultimo?.username || busy) return
+    setBusy(true)
+    setError('')
+    setAviso('')
+    try {
+      const r = await fetch('/api/users/device-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      })
+      if (r.ok) {
+        const d = await r.json().catch(() => null)
+        if (d?.token && d?.user) {
+          setBusy(false)
+          if (onAuthed) onAuthed(d)
+          return
+        }
+      }
+    } catch {
+      /* segue para a palavra-passe */
+    }
+    setMode('login')
+    setUsername(ultimo.username)
+    setAviso('Conta reconhecida neste dispositivo. Escreve a palavra-passe para entrar.')
+    setTimeout(() => passRef.current?.focus(), 60)
+    setBusy(false)
+  }
 
   // Só mostra "Esqueci a pass" se o nome escrito existir na BD.
   // Se a conta estiver em modo recuperação, salta logo ao ecrã de nova pass.
@@ -203,6 +268,38 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
         className="relative z-10 mx-auto flex min-h-full w-full max-w-md flex-col justify-center"
       >
+        {ultimo && mode === 'login' && !floatFechado && (
+          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-[#c9a86a]/30 bg-[#14110c]/92 p-3 shadow-2xl backdrop-blur-xl">
+            <AvatarImg
+              src={ultimo.avatar_url}
+              name={ultimo.username}
+              className="h-10 w-10"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-[9px] font-black uppercase tracking-[0.18em] text-[#e4cf9f]">
+                Entrar como
+              </p>
+              <p className="truncate text-sm font-bold text-white">@{ultimo.username}</p>
+            </div>
+            <button
+              type="button"
+              onClick={entrarComo}
+              disabled={busy}
+              className="rounded-full border border-[#c9a86a]/35 bg-[#c9a86a]/15 px-3 py-1.5 text-[11px] font-bold text-[#ffe9b8]"
+            >
+              Entrar
+            </button>
+            <button
+              type="button"
+              onClick={() => setFloatFechado(true)}
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-zinc-400 hover:bg-white/10"
+              aria-label="Fechar sugestão"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
         {/* Marca */}
         <div className="mb-6 text-center">
           <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-500/20 ring-1 ring-zinc-400/40 shadow-[0_0_34px_rgba(255,255,255,0.1)]">
@@ -420,6 +517,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
 
                 <div className="relative">
                   <input
+                    ref={passRef}
                     type={verPass ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -452,6 +550,12 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                   </p>
                 )}
 
+                {aviso && (
+                  <p className="rounded-lg bg-white/[0.06] px-3 py-2 text-xs font-semibold text-zinc-300">
+                    {aviso}
+                  </p>
+                )}
+
                 {error && (
                   <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-400">
                     {error}
@@ -480,6 +584,22 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                     </>
                   )}
                 </button>
+
+                {mode === 'login' && ultimo && (
+                  <button
+                    type="button"
+                    onClick={entrarComo}
+                    disabled={busy}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-semibold text-zinc-200 transition-colors hover:bg-white/[0.08]"
+                  >
+                    <AvatarImg
+                      src={ultimo.avatar_url}
+                      name={ultimo.username}
+                      className="h-6 w-6"
+                    />
+                    Entrar como @{ultimo.username}
+                  </button>
+                )}
               </form>
 
               <p className="mt-4 text-center text-xs leading-relaxed text-gray-500">

@@ -6,9 +6,78 @@ export const authHeaders = () => {
   return t ? { Authorization: `Bearer ${t}` } : {}
 }
 
+const CHAVE_ULTIMO = 'locaus:ultimo-user'
+
+/* Último utilizador que entrou neste dispositivo. Não é a sessão:
+   serve só para o ecrã de login sugerir "Entrar como @nome". */
+export const lerUltimoUser = () => {
+  try {
+    const raw = localStorage.getItem(CHAVE_ULTIMO)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+export const guardarUltimoUser = (user) => {
+  try {
+    if (!user || !user.username) return
+    localStorage.setItem(
+      CHAVE_ULTIMO,
+      JSON.stringify({
+        id: user.id || user.uid || null,
+        username: user.username,
+        display_id: user.display_id ?? null,
+        avatar_url: user.avatar_url || null,
+      }),
+    )
+  } catch {
+    /* sem armazenamento */
+  }
+}
+
+/* Tenta descobrir o último user id a partir de chaves antigas que
+   ficaram no browser por conta (novidades, bónus, etc.). */
+export const inferirUltimoUserId = () => {
+  try {
+    const padroes = [
+      /^locaus:bonus5:v\d+:(\d+)$/,
+      /^locaus:bonusbug:v\d+:(\d+)$/,
+      /^locaus:novidades:.+:(\d+)$/,
+      /^locaus:enigma-vitoria:v\d+:(\d+)(?::|$)/,
+      /^locaus:natal-2026-10-moedas:(\d+)$/,
+    ]
+    const contagem = new Map()
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const chave = localStorage.key(i)
+      if (!chave) continue
+      for (const re of padroes) {
+        const m = chave.match(re)
+        if (m) {
+          const id = Number(m[1])
+          if (id) contagem.set(id, (contagem.get(id) || 0) + 1)
+          break
+        }
+      }
+    }
+    let melhor = null
+    let melhorN = 0
+    for (const [id, n] of contagem) {
+      if (n > melhorN) {
+        melhor = id
+        melhorN = n
+      }
+    }
+    return melhor
+  } catch {
+    return null
+  }
+}
+
 export const setUserSession = (token, user) => {
   localStorage.setItem('userToken', token)
   localStorage.setItem('user', JSON.stringify(user))
+  guardarUltimoUser(user)
 }
 
 export const clearUserSession = () => {

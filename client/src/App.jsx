@@ -13,6 +13,7 @@ import TorneiosHome from './components/TorneiosHome'
 import EnigmaHome from './components/EnigmaHome'
 import VideosModal from './components/VideosModal'
 import AvisosIniciais from './components/AvisosIniciais'
+import BonusNatalModal from './components/BonusNatalModal'
 import AtualizarApp from './components/AtualizarApp'
 import { SkeletonPagina } from './components/Skeleton'
 import Gta6Banner from './components/Gta6Banner'
@@ -31,7 +32,7 @@ import KovaTopbar from './components/KovaTopbar'
 import FundoVivo from './components/FundoVivo'
 import { modeDe } from './data/navegacao'
 import { Toasts, Dialogos } from './components/Feedback'
-import { authHeaders, clearUserSession, setUserSession } from './lib/auth'
+import { authHeaders, clearUserSession, guardarUltimoUser, setUserSession } from './lib/auth'
 import { restaurarSessaoPorPush } from './lib/pwa'
 import { fechar as fecharSSE } from './lib/sse'
 import { enviarSpecs } from './lib/specs'
@@ -159,19 +160,9 @@ function App() {
   // Se já há token + utilizador guardados, entra logo com a sessão local
   // e valida no servidor em segundo plano.
   const [sessionChecked, setSessionChecked] = useState(() => {
-    if (!localStorage.getItem('userToken')) {
-      // Sem token: se este dispositivo tem notificações ativas, pode
-      // recuperar a sessão pela subscrição push (após o deploy).
-      try {
-        return !(
-          'serviceWorker' in navigator &&
-          typeof Notification !== 'undefined' &&
-          Notification.permission === 'granted'
-        )
-      } catch {
-        return true
-      }
-    }
+    // Sem token: tenta primeiro o cookie de dispositivo (login
+    // automático) e depois a subscrição push. Só depois mostra login.
+    if (!localStorage.getItem('userToken')) return false
     try {
       if (JSON.parse(localStorage.getItem('user') || 'null')) return true
     } catch {
@@ -222,15 +213,39 @@ function App() {
     const token = localStorage.getItem('userToken')
     if (!token) {
       let vivo = true
-      const podeRestaurar =
-        'serviceWorker' in navigator &&
-        typeof Notification !== 'undefined' &&
-        Notification.permission === 'granted'
-      if (!podeRestaurar) {
-        setSessionChecked(true)
-        return undefined
+      const tentarSessao = async () => {
+        // 1) Cookie de dispositivo (login automático no mesmo browser/PC).
+        try {
+          const ctrl = new AbortController()
+          const timer = setTimeout(() => ctrl.abort(), 3000)
+          try {
+            const r = await fetch('/api/users/device-login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: ctrl.signal,
+            })
+            if (r.ok) {
+              const d = await r.json().catch(() => null)
+              if (d?.token && d?.user) return d
+            }
+          } finally {
+            clearTimeout(timer)
+          }
+        } catch {
+          /* sem cookie/offline */
+        }
+
+        // 2) Subscrição push do dispositivo (telemóvel/PWA).
+        try {
+          const d = await restaurarSessaoPorPush()
+          if (d?.token && d?.user) return d
+        } catch {
+          /* sem push */
+        }
+        return null
       }
-      restaurarSessaoPorPush()
+
+      tentarSessao()
         .then((d) => {
           if (!vivo || !d?.token || !d?.user) return
           setUserSession(d.token, d.user)
@@ -246,6 +261,8 @@ function App() {
     }
 
     let vivo = true
+    const doToken = utilizadorDoToken()
+    if (doToken) guardarUltimoUser(doToken)
     const lerGuardado = () => {
       try {
         const raw = localStorage.getItem('user')
@@ -262,6 +279,8 @@ function App() {
       .then(async (res) => {
         if (res.ok) return res.json()
         if (res.status === 401 || res.status === 403) {
+          const anterior = utilizadorDoToken()
+          if (anterior) guardarUltimoUser(anterior)
           clearUserSession()
           return { __logout: true }
         }
@@ -280,6 +299,7 @@ function App() {
         }
         if (data) {
           setUser(data)
+          guardarUltimoUser(data)
           try {
             localStorage.setItem('user', JSON.stringify(data))
           } catch {
@@ -375,6 +395,9 @@ function App() {
     setShowAuth(false)
   }
   const handleUserLogout = () => {
+    // Logout explícito: apaga também o cookie de dispositivo para não
+    // voltar a entrar sozinho na próxima visita.
+    fetch('/api/users/device-logout', { method: 'POST' }).catch(() => {})
     clearUserSession()
     try {
       fecharSSE()
@@ -590,6 +613,7 @@ function App() {
                 <BackToTop />
                 <VideosModal open={showVideos} onClose={() => setShowVideos(false)} />
                 <AvisosIniciais user={user} />
+                <BonusNatalModal user={user} />
                 <DesafioSabino />
                 <AvisoVitoriaEnigma user={user} />
                 <DiarioModal user={user} />

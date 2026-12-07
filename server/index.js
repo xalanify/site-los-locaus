@@ -357,6 +357,11 @@ if (!IS_VERCEL) {
     console.log(`Servidor a correr em http://localhost:${PORT}`);
   });
 
+  // Bónus de Natal: 10 moedas por membro, uma única vez.
+  setTimeout(() => {
+    require('./bonusNatal').darMoedasNatal().catch(() => {});
+  }, 7000);
+
   // Aviso automático de nova versão — uma vez por deploy, só em produção.
   setTimeout(() => {
     require('./deployNotifier')

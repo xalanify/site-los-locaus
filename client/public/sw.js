@@ -7,7 +7,7 @@
    • recebe os pushes do servidor e mostra a notificação
    ============================================================ */
 
-const CACHE = 'locaus-v35';
+const CACHE = 'locaus-v36';
 const SHELL = [
   '/',
   '/index.html',
