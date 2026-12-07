@@ -800,12 +800,14 @@ router.post('/pair/start', async (req, res) => {
       )
       .run(code, userId, approveToken);
 
-    const base = (process.env.SITE_URL || 'https://www.locaus.fun').replace(/\/+$/, '');
+    // Link relativo de propósito: abre no domínio que recebeu a
+    // notificação (o PWA/site instalado), nunca num domínio interno.
+    const linkAprovar = `/aprovar/${approveToken}`;
     await enviarPush({
       userId,
       title: 'Entrar no Locaus no PC?',
       body: 'Toca para autorizar este computador.',
-      link: `${base}/aprovar/${approveToken}`,
+      link: linkAprovar,
       tag: `pair-${code.slice(0, 16)}`,
       tipo: 'login',
       icon: '/icon-192.png',

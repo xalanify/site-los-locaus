@@ -318,6 +318,21 @@ app.use('/uploads/avatars', (req, res) => {
   res.status(404).end();
 });
 
+// Domínios internos (Railway/Vercel) não são o site público. Links de
+// autorização já enviados por push podem apontar para lá — redireciona
+// sempre para o domínio oficial, para o login funcionar no sítio/PWA.
+app.use((req, res, next) => {
+  if (req.method !== 'GET') return next();
+  const host = String(req.hostname || '').toLowerCase();
+  const interno =
+    host.endsWith('.up.railway.app') ||
+    host.endsWith('.railway.app') ||
+    host.endsWith('.vercel.app');
+  if (!interno) return next();
+  if (!req.path.startsWith('/aprovar/')) return next();
+  return res.redirect(302, `https://www.locaus.fun${req.originalUrl}`);
+});
+
 // Localmente servimos o build do React; na Vercel isso é tratado
 // pelo próprio Vercel (outputDirectory = client/dist).
 if (!IS_VERCEL) {

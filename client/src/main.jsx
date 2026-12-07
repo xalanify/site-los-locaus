@@ -12,6 +12,26 @@ import './mobile.css'
 import { registarSW } from './lib/pwa'
 import { initLiquidSite } from './lib/liquidSite'
 
+/* Links de autorização antigos (Railway/Vercel) ainda podem circular
+   em notificações já enviadas: manda sempre para o domínio oficial.
+   O token de autorização é válido em qualquer domínio. */
+;(() => {
+  try {
+    const host = window.location.hostname.toLowerCase()
+    const interno =
+      host.endsWith('.vercel.app') ||
+      host.endsWith('.railway.app') ||
+      host.endsWith('.up.railway.app')
+    if (interno && window.location.pathname.startsWith('/aprovar/')) {
+      window.location.replace(
+        `https://www.locaus.fun${window.location.pathname}${window.location.search}${window.location.hash}`,
+      )
+    }
+  } catch {
+    /* sem window */
+  }
+})()
+
 // Tema experimental (localhost) — tira as classes para voltar ao anterior.
 document.body.classList.add('kova')
 document.body.classList.add('editorial')
