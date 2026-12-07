@@ -550,6 +550,54 @@ router.post('/login', async (req, res) => {
   }
 });
 
+/* Recuperação temporária de sessão depois de uma atualização que
+   apagou o localStorage. Usa a subscrição push (endpoint + chaves)
+   como prova de que é o mesmo dispositivo/conta. */
+const RESTORE_DEVICE_ATE = new Date(
+  process.env.RESTORE_DEVICE_ATE || '2026-12-31T23:59:59Z',
+).getTime();
+const ultimosRestauros = new Map();
+
+router.post('/restore-session', async (req, res) => {
+  try {
+    if (Date.now() > RESTORE_DEVICE_ATE) {
+      return res.status(410).json({ error: 'Recuperação de sessão expirada.' });
+    }
+    const b = req.body || {};
+    const endpoint = String(b.endpoint || '').slice(0, 2000);
+    const p256dh = String(b.keys?.p256dh || b.p256dh || '').slice(0, 300);
+    const auth = String(b.keys?.auth || b.auth || '').slice(0, 300);
+    if (!endpoint || !p256dh || !auth) {
+      return res.status(400).json({ error: 'Subscrição inválida.' });
+    }
+    const agora = Date.now();
+    if (agora - (ultimosRestauros.get(endpoint) || 0) < 30000) {
+      return res.status(429).json({ error: 'Tenta novamente daqui a pouco.' });
+    }
+    ultimosRestauros.set(endpoint, agora);
+
+    const row = await getDb()
+      .prepare(
+        `SELECT user_id FROM public.push_subs
+          WHERE endpoint = ? AND p256dh = ? AND auth = ?
+          LIMIT 1`,
+      )
+      .get(endpoint, p256dh, auth);
+    if (!row || !row.user_id) {
+      return res.status(404).json({ error: 'Dispositivo não reconhecido.' });
+    }
+    const user = await store.findById(row.user_id);
+    if (!user || String(user.password_hash || '').startsWith('!')) {
+      return res.status(404).json({ error: 'Conta não encontrada.' });
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ token: signUser(user), user: await publicUser(user) });
+  } catch (e) {
+    console.error('restore-session:', e.message);
+    return res.status(500).json({ error: 'Não foi possível restaurar a sessão.' });
+  }
+});
+
 // Quem sou eu (com token)
 router.get('/me', attachAuth, async (req, res) => {
   if (!req.auth || !req.auth.uid) {

@@ -192,6 +192,38 @@ export async function pushLigado() {
   }
 }
 
+/** Recupera a sessão perdida usando a subscrição push deste dispositivo.
+ *  Só funciona se as notificações estiverem ativas e a subscrição ainda
+ *  existir no servidor. É uma recuperação temporária pós-atualização. */
+export async function restaurarSessaoPorPush() {
+  if (!temPWA()) return null
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return null
+  try {
+    let reg = await navigator.serviceWorker.getRegistration()
+    if (!reg) {
+      reg = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise((resolve) => setTimeout(() => resolve(null), 2500)),
+      ])
+    }
+    const sub = await reg?.pushManager?.getSubscription()
+    if (!sub) return null
+    const json = sub.toJSON()
+    if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return null
+    const r = await fetch('/api/users/restore-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint: json.endpoint, keys: json.keys }),
+    })
+    if (!r.ok) return null
+    const d = await r.json().catch(() => null)
+    if (!d?.token || !d?.user) return null
+    return d
+  } catch {
+    return null
+  }
+}
+
 /** Pede permissão, subscreve o dispositivo e avisa o servidor. */
 export async function ativarPush() {
   if (!temPWA()) return { ok: false, erro: 'Este browser não suporta notificações.' }

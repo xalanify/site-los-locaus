@@ -7,7 +7,7 @@
    • recebe os pushes do servidor e mostra a notificação
    ============================================================ */
 
-const CACHE = 'locaus-v34';
+const CACHE = 'locaus-v35';
 const SHELL = [
   '/',
   '/index.html',
@@ -22,23 +22,43 @@ self.addEventListener('install', (e) => {
     caches
       .open(CACHE)
       .then((c) => c.addAll(SHELL).catch(() => {}))
-      // Na primeira instalação assume já o controlo. Nas atualizações
-      // fica à espera do botão "Atualizar" para não recarregar do nada.
-      .then(() => (self.registration.active ? undefined : self.skipWaiting())),
+      // Assume sempre o controlo assim que estiver pronto. O activate
+      // trata de recarregar as páginas abertas para a versão nova.
+      .then(() => self.skipWaiting()),
   );
 });
 
-/* O site pede a atualização quando o utilizador carrega em "Atualizar". */
 self.addEventListener('message', (e) => {
   if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
+    (async () => {
+      const keys = await caches.keys();
+      const antigas = keys.filter((k) => k !== CACHE);
+      await Promise.all(antigas.map((k) => caches.delete(k)));
+      await self.clients.claim();
+
+      // Se veio de uma versão anterior, força as páginas abertas a
+      // carregar o build novo. Isto evita ficarem presas no aviso
+      // "Atualizar" quando o service worker antigo está teimoso.
+      if (antigas.some((k) => String(k).startsWith('locaus-'))) {
+        const lista = await self.clients.matchAll({
+          type: 'window',
+          includeUncontrolled: true,
+        });
+        for (const c of lista) {
+          try {
+            const url = new URL(c.url);
+            url.searchParams.set('atualizado', String(Date.now()));
+            c.navigate(url.href);
+          } catch {
+            /* sem navigate */
+          }
+        }
+      }
+    })(),
   );
 });
 

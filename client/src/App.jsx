@@ -32,6 +32,7 @@ import FundoVivo from './components/FundoVivo'
 import { modeDe } from './data/navegacao'
 import { Toasts, Dialogos } from './components/Feedback'
 import { authHeaders, clearUserSession, setUserSession } from './lib/auth'
+import { restaurarSessaoPorPush } from './lib/pwa'
 import { fechar as fecharSSE } from './lib/sse'
 import { enviarSpecs } from './lib/specs'
 
@@ -158,7 +159,19 @@ function App() {
   // Se já há token + utilizador guardados, entra logo com a sessão local
   // e valida no servidor em segundo plano.
   const [sessionChecked, setSessionChecked] = useState(() => {
-    if (!localStorage.getItem('userToken')) return true
+    if (!localStorage.getItem('userToken')) {
+      // Sem token: se este dispositivo tem notificações ativas, pode
+      // recuperar a sessão pela subscrição push (após o deploy).
+      try {
+        return !(
+          'serviceWorker' in navigator &&
+          typeof Notification !== 'undefined' &&
+          Notification.permission === 'granted'
+        )
+      } catch {
+        return true
+      }
+    }
     try {
       if (JSON.parse(localStorage.getItem('user') || 'null')) return true
     } catch {
@@ -208,8 +221,28 @@ function App() {
     if (!unlocked) return undefined
     const token = localStorage.getItem('userToken')
     if (!token) {
-      setSessionChecked(true)
-      return undefined
+      let vivo = true
+      const podeRestaurar =
+        'serviceWorker' in navigator &&
+        typeof Notification !== 'undefined' &&
+        Notification.permission === 'granted'
+      if (!podeRestaurar) {
+        setSessionChecked(true)
+        return undefined
+      }
+      restaurarSessaoPorPush()
+        .then((d) => {
+          if (!vivo || !d?.token || !d?.user) return
+          setUserSession(d.token, d.user)
+          setUser(d.user)
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (vivo) setSessionChecked(true)
+        })
+      return () => {
+        vivo = false
+      }
     }
 
     let vivo = true
