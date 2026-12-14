@@ -16,7 +16,7 @@ const fmt = (s) => {
   return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`
 }
 
-function EditorMusica({ variante, meta, onGuardado }) {
+function EditorMusica({ variante, meta, onGuardado, nome }) {
   const def = MUSICAS_CARTAS[variante]
   const [q, setQ] = useState('')
   const [resultados, setResultados] = useState([])
@@ -182,7 +182,7 @@ function EditorMusica({ variante, meta, onGuardado }) {
     <div className="glass rounded-2xl p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="w-full text-xs font-bold uppercase tracking-[0.14em] text-[#e4cf9f] sm:w-28">
-          {def?.titulo || variante}
+          {def?.titulo || nome || variante}
         </span>
         <form onSubmit={procurar} className="flex min-w-[200px] flex-1 items-center gap-2">
           <div className="relative flex-1">
@@ -270,7 +270,7 @@ function EditorMusica({ variante, meta, onGuardado }) {
         <span>
           {meta?.url
             ? `Atual: ${meta.titulo || 'música personalizada'} (${meta.inicio || 0}s–${meta.fim || 14}s)`
-            : 'Sem música personalizada — usa a padrão'}
+            : def?.musica ? 'Sem música personalizada — usa a padrão' : 'Sem música'}
         </span>
         {erro && <span className="text-[#e4cf9f]">{erro}</span>}
         {msg && <span className="text-emerald-400">{msg}</span>}
@@ -314,22 +314,28 @@ export default function AdminCartas() {
         é o mesmo da música dos perfis.
       </p>
 
-      <section className="mb-6 space-y-3">
+      <section className="mb-6 max-h-[640px] space-y-3 overflow-y-auto pr-1">
         <h3 className="flex items-center gap-2 text-sm font-bold text-white">
           <Music2 className="h-4 w-4 text-[#d8b98a]" /> Música das cartas
         </h3>
 
-        {MUSICAIS.map((v) => (
-          <EditorMusica
-            key={`${v}-${versao}`}
-            variante={v}
-            meta={musicas[v]}
-            onGuardado={() => {
-              carregarMusicas()
-              setVersao((x) => x + 1)
-            }}
-          />
-        ))}
+        {[...new Set([...MUSICAIS, ...((itens || []).map((x) => x.valor))])]
+          .filter(Boolean)
+          .map((v) => {
+            const item = (itens || []).find((x) => x.valor === v)
+            return (
+              <EditorMusica
+                key={`${v}-${versao}`}
+                variante={v}
+                nome={item?.nome || MUSICAS_CARTAS[v]?.titulo || v}
+                meta={musicas[v]}
+                onGuardado={() => {
+                  carregarMusicas()
+                  setVersao((x) => x + 1)
+                }}
+              />
+            )
+          })}
       </section>
 
       {erro && <p className="mb-3 text-xs text-red-400">{erro}</p>}
@@ -351,10 +357,12 @@ export default function AdminCartas() {
                   <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
                     {item.raridade} · base {item.base}
                   </p>
-                  {MUSICAS_CARTAS[item.valor] && (
+                  {(musicas[item.valor]?.url || MUSICAS_CARTAS[item.valor]?.musica) && (
                     <p className="mt-1 flex items-center gap-1 text-[10px] text-[#e4cf9f]">
                       <Music2 className="h-3 w-3" />{' '}
-                      {musicas[item.valor]?.titulo || MUSICAS_CARTAS[item.valor].cancao}
+                      {musicas[item.valor]?.titulo ||
+                        MUSICAS_CARTAS[item.valor]?.cancao ||
+                        'Música'}
                     </p>
                   )}
                 </div>

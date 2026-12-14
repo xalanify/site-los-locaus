@@ -5,6 +5,7 @@ import PokemonCard from './PokemonCard'
 import OlhosCard from './OlhosCard'
 import CartaEnigma from './CartaEnigma'
 import CartaMusical, { MUSICAS_CARTAS } from './CartaMusical'
+import MusicaCartaOpcional from './MusicaCartaOpcional'
 import { BadgeGem, badgesDe, distincoesOverclock } from './BadgeGem'
 import GameLogo from './GameLogo'
 import { classesNome } from '../data/nomeEfeitos'
@@ -113,6 +114,9 @@ const VARIANT_LABEL = {
   gta5g: 'GTA V CARD',
   brilho: 'BRILHO CARD',
   ferrari: 'FERRARI CARD',
+  g6vigia: 'VIGIA CARD',
+  g6pixel: 'PIXEL CARD',
+  g6verao: 'VERÃO CARD',
 }
 
 const VARIANT_ACCENT = {
@@ -173,6 +177,9 @@ const VARIANT_ACCENT = {
   gta5g: '#e0b25a',
   brilho: '#ffe9a8',
   ferrari: '#ef4444',
+  g6vigia: '#d9b36a',
+  g6pixel: '#ff2448',
+  g6verao: '#ff9a5c',
 }
 
 const ano = (iso) => {
@@ -316,6 +323,7 @@ export default function ProfileCard({
       <span className="pc-ripple" aria-hidden="true" />
 
       <div className={`pc-body relative z-10 flex h-full flex-col ${v === 'sleepin' || v === 'dev' || v === 'river' || v === 'cromada' || MUSICAS_CARTAS[v] || v.startsWith('foto-') ? 'p-0' : 'p-4 sm:p-5'}`}>
+        {!MUSICAS_CARTAS[v] && v !== 'cromada' && <MusicaCartaOpcional variant={v} />}
         {OLHOS_CARDS.has(v) ? (
           <OlhosCard perfil={perfil} username={username} id={id} />
         ) : v === 'cromada' ? (

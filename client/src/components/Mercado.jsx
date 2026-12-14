@@ -61,9 +61,10 @@ const NOME_RARIDADE = {
   lendario: 'Lendário',
 }
 
-const cartaComMusica = (valor) => {
+const cartaComMusica = (valor, itens) => {
+  if (itens?.[valor]?.url) return true
   const cfg = MUSICAS_CARTAS[valor]
-  return Boolean(cfg && (cfg.musica || cfg.cancao !== 'Sem música'))
+  return Boolean(cfg && cfg.musica)
 }
 
 function Linha({ serie, cor, w = 92, h = 30 }) {
@@ -157,7 +158,7 @@ function Previsao({ item, me }) {
 function CartaoMercado({ item, me, flash, musicasCartas, onAbrir }) {
   const sobe = item.variacao >= 0
   const cor = CORES_RARIDADE[item.raridade] || '#a1a1aa'
-  const musica = cartaComMusica(item.valor) ? MUSICAS_CARTAS[item.valor] : null
+  const musica = cartaComMusica(item.valor, musicasCartas)
 
   const aoMover = (e) => {
     if (e.pointerType !== 'mouse') return
@@ -225,7 +226,7 @@ function CartaoMercado({ item, me, flash, musicasCartas, onAbrir }) {
         {musica && (
           <Music2
             className="h-3 w-3 shrink-0 text-[#e4cf9f]"
-            title={musicasCartas[item.valor]?.titulo || musica.cancao}
+            title={musicasCartas[item.valor]?.titulo || MUSICAS_CARTAS[item.valor]?.cancao || 'Música'}
           />
         )}
       </span>
@@ -626,10 +627,10 @@ export default function Mercado({ onSaldo }) {
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 truncate text-base font-black text-white">
                     {detalhe.nome}
-                    {cartaComMusica(detalhe.valor) && (
+                    {cartaComMusica(detalhe.valor, musicasCartas) && (
                       <Music2
                         className="h-4 w-4 shrink-0 text-[#e4cf9f]"
-                        title={musicasCartas[detalhe.valor]?.titulo || MUSICAS_CARTAS[detalhe.valor].cancao}
+                        title={musicasCartas[detalhe.valor]?.titulo || MUSICAS_CARTAS[detalhe.valor]?.cancao || 'Música'}
                       />
                     )}
                     {CARTAS_NOVAS.has(detalhe.valor) && <span className="novo-tag">Novo</span>}
@@ -738,10 +739,10 @@ export default function Mercado({ onSaldo }) {
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 truncate text-base font-black text-white">
                   {detalhe.nome}
-                  {cartaComMusica(detalhe.valor) && (
+                  {cartaComMusica(detalhe.valor, musicasCartas) && (
                     <Music2
                       className="h-4 w-4 shrink-0 text-[#e4cf9f]"
-                      title={musicasCartas[detalhe.valor]?.titulo || MUSICAS_CARTAS[detalhe.valor].cancao}
+                      title={musicasCartas[detalhe.valor]?.titulo || MUSICAS_CARTAS[detalhe.valor]?.cancao || 'Música'}
                     />
                   )}
                   {CARTAS_NOVAS.has(detalhe.valor) && <span className="novo-tag">Novo</span>}

@@ -9,6 +9,7 @@ import './noir.css'
 import './editorial.css'
 import './liquid.css'
 import './mobile.css'
+import './gta6.css'
 import { registarSW } from './lib/pwa'
 import { initLiquidSite } from './lib/liquidSite'
 

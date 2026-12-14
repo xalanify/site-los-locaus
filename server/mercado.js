@@ -25,9 +25,9 @@ const RARIDADE_INFO = {
 
 const raridadeDe = (custo) => {
   const v = Number(custo) || 0;
-  if (v < 20) return 'comum';
-  if (v < 45) return 'raro';
-  if (v < 75) return 'epico';
+  if (v < 12) return 'comum';
+  if (v < 22) return 'raro';
+  if (v < 34) return 'epico';
   return 'lendario';
 };
 
@@ -58,8 +58,8 @@ async function tesouroAjustar(db, delta) {
 
 /* Moedas são sempre inteiras — sem cêntimos em lado nenhum. */
 const arred = (n) => Math.max(0, Math.round(Number(n) || 0));
-const precoCompra = (preco) => Math.min(100, Math.max(1, Math.round(Number(preco) * (1 + SPREAD))));
-const precoVenda = (preco) => Math.max(1, Math.round(Number(preco) * (1 - SPREAD)));
+const precoCompra = (preco) => Math.min(50, Math.max(1, Math.round(Number(preco) * (1 + SPREAD))));
+const precoVenda = (preco) => Math.min(50, Math.max(1, Math.round(Number(preco) * (1 - SPREAD))));
 
 /* Se o item vendido estava equipado, limpa o campo do perfil. */
 async function limparEquipado(db, uid, item) {
@@ -188,7 +188,7 @@ async function semear() {
 
     // preços base (atualiza se o catálogo mudou de valores)
     for (const item of CATALOGO) {
-      const base = Math.min(100, Number(item.custo) || 10);
+      const base = Math.min(50, Number(item.custo) || 10);
       await db
         .prepare(
           `INSERT INTO public.mercado_precos (item_id, base, preco)
@@ -206,7 +206,7 @@ async function semear() {
 
     // Quando os preços base mudam (ex.: cores especiais mais caras),
     // limpa o histórico antigo para os gráficos não mentirem.
-    const VERSAO = '7';
+    const VERSAO = '8';
     const ver = await db
       .prepare("SELECT valor FROM public.mercado_settings WHERE chave = 'versao'")
       .get()
@@ -214,7 +214,7 @@ async function semear() {
     if (!ver || ver.valor !== VERSAO) {
       await db.prepare('DELETE FROM public.mercado_historico').run().catch(() => {});
       await db
-        .prepare('UPDATE public.mercado_precos SET preco = LEAST(base, 100), atualizado_em = now()')
+        .prepare('UPDATE public.mercado_precos SET preco = LEAST(base, 50), atualizado_em = now()')
         .run()
         .catch(() => {});
       await db
@@ -232,7 +232,15 @@ async function semear() {
       .prepare(
         `INSERT INTO public.mercado_historico (item_id, preco, em)
          SELECT p.item_id,
-                ROUND(GREATEST(p.base * 0.6, LEAST(p.base * 1.8, p.base * (0.88 + random() * 0.24)))::numeric),
+                ROUND(
+                  CASE
+                    WHEN p.item_id IN ('carta-g6-vigia', 'carta-g6-pixel', 'carta-g6-verao')
+                      THEN LEAST(50, GREATEST(49, p.base * (0.96 + random() * 0.08)))
+                    WHEN p.item_id LIKE 'carta-%'
+                      THEN LEAST(46, GREATEST(34, p.base * (0.88 + random() * 0.24)))
+                    ELSE LEAST(30, GREATEST(1, p.base * (0.88 + random() * 0.24)))
+                  END::numeric
+                ),
                 now() - (g || ' hours')::interval
          FROM public.mercado_precos p
          CROSS JOIN generate_series(1, 24) g
@@ -268,15 +276,19 @@ async function tick() {
        UPDATE public.mercado_precos p
        SET tendencia = n.nova,
            preco = ROUND(
-             GREATEST(
-               1,
-               LEAST(
-                 100,
-                 p.preco * (1 + n.nova)
-                   + (LEAST(p.base, 100) - p.preco) * 0.03
-                   + (CASE WHEN random() < 0.5 THEN -1 ELSE 1 END)
-               )
-             )::numeric
+             CASE
+               WHEN p.item_id IN ('carta-g6-vigia', 'carta-g6-pixel', 'carta-g6-verao')
+                 THEN LEAST(50, GREATEST(49,
+                   p.preco * (1 + n.nova) + (50 - p.preco) * 0.03
+                   + (CASE WHEN random() < 0.5 THEN -1 ELSE 1 END)))
+               WHEN p.item_id LIKE 'carta-%'
+                 THEN LEAST(46, GREATEST(34,
+                   p.preco * (1 + n.nova) + (LEAST(p.base, 46) - p.preco) * 0.03
+                   + (CASE WHEN random() < 0.5 THEN -1 ELSE 1 END)))
+               ELSE LEAST(30, GREATEST(1,
+                 p.preco * (1 + n.nova) + (LEAST(p.base, 30) - p.preco) * 0.03
+                 + (CASE WHEN random() < 0.5 THEN -1 ELSE 1 END)))
+             END::numeric
            ),
            atualizado_em = now()
        FROM novos n
@@ -336,22 +348,26 @@ async function simularNegocios(db, atualizados) {
     const fator = compra ? 0.008 : -0.008;
     const r = await db
       .prepare(
-        `UPDATE public.mercado_precos
+        `WITH f AS (SELECT ?::numeric AS v)
+         UPDATE public.mercado_precos p
          SET preco = ROUND(
-               GREATEST(
-                 1,
-                 LEAST(
-                   100,
-                   preco * (1 + ?::numeric)
-                     + (CASE WHEN ?::numeric >= 0 THEN 1 ELSE -1 END)
-                 )
-               )::numeric
+               CASE
+                 WHEN p.item_id IN ('carta-g6-vigia', 'carta-g6-pixel', 'carta-g6-verao')
+                   THEN LEAST(50, GREATEST(49,
+                     p.preco * (1 + f.v) + (CASE WHEN f.v >= 0 THEN 1 ELSE -1 END)))
+                 WHEN p.item_id LIKE 'carta-%'
+                   THEN LEAST(46, GREATEST(34,
+                     p.preco * (1 + f.v) + (CASE WHEN f.v >= 0 THEN 1 ELSE -1 END)))
+                 ELSE LEAST(30, GREATEST(1,
+                   p.preco * (1 + f.v) + (CASE WHEN f.v >= 0 THEN 1 ELSE -1 END)))
+               END::numeric
              ),
              atualizado_em = now()
-         WHERE item_id = ?
-         RETURNING preco`,
+         FROM f
+         WHERE p.item_id = ?
+         RETURNING p.preco`,
       )
-      .get(fator, fator, item.item_id)
+      .get(fator, item.item_id)
       .catch(() => null);
     if (!r) continue;
     const preco = Number(r.preco);
@@ -486,21 +502,26 @@ async function ajustarPreco(itemId, fator) {
   const db = getDb();
   const r = await db
     .prepare(
-      `UPDATE public.mercado_precos
+      `WITH f AS (SELECT ?::numeric AS v)
+       UPDATE public.mercado_precos p
        SET preco = ROUND(
-             GREATEST(
-               1,
-               LEAST(
-                 100,
-                 preco * (1 + ?::numeric) + (CASE WHEN ?::numeric >= 0 THEN 1 ELSE -1 END)
-               )
-             )::numeric
+             CASE
+               WHEN p.item_id IN ('carta-g6-vigia', 'carta-g6-pixel', 'carta-g6-verao')
+                 THEN LEAST(50, GREATEST(49,
+                   p.preco * (1 + f.v) + (CASE WHEN f.v >= 0 THEN 1 ELSE -1 END)))
+               WHEN p.item_id LIKE 'carta-%'
+                 THEN LEAST(46, GREATEST(34,
+                   p.preco * (1 + f.v) + (CASE WHEN f.v >= 0 THEN 1 ELSE -1 END)))
+               ELSE LEAST(30, GREATEST(1,
+                 p.preco * (1 + f.v) + (CASE WHEN f.v >= 0 THEN 1 ELSE -1 END)))
+             END::numeric
            ),
            atualizado_em = now()
-       WHERE item_id = ?
-       RETURNING preco`,
+       FROM f
+       WHERE p.item_id = ?
+       RETURNING p.preco`,
     )
-    .get(fator, fator, itemId)
+    .get(fator, itemId)
     .catch(() => null);
   if (r) {
     await db

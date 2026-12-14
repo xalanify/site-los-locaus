@@ -552,7 +552,9 @@ function App() {
                           />
                         ) : (
                           <div className="home-dash">
-                            <Gta6Banner />
+                            <div className="home-topo">
+                              <Gta6Banner />
+                            </div>
                             <EnigmaHome />
                             <MercadoHome isAdmin={isAdmin} />
                             <TorneiosHome />

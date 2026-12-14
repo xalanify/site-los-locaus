@@ -218,9 +218,16 @@ const CARTAS_FOTO = [
   },
 ];
 
+const CARTAS_G6 = [
+  { id: 'carta-g6-vigia', nome: 'Carta Vigia', valor: 'g6vigia', custo: 430, cor: '#d9b36a' },
+  { id: 'carta-g6-pixel', nome: 'Carta Pixel', valor: 'g6pixel', custo: 435, cor: '#ff2448' },
+  { id: 'carta-g6-verao', nome: 'Carta Verão', valor: 'g6verao', custo: 445, cor: '#ff9a5c' },
+];
+
 const CARTAS = [
   ...CARTAS_TODAS.filter((c) => !CARTAS_REMOVER.has(normNome(c.nome))),
   ...CARTAS_FOTO,
+  ...CARTAS_G6,
 ];
 
 /* Estilos de perfil — mudam o design da página de perfil.
@@ -341,10 +348,15 @@ const PRECOS_FOTO = {
   'carta-gta5g': 101,
   'carta-brilho': 100,
   'carta-ferrari': 100,
+  'carta-g6-vigia': 50,
+  'carta-g6-pixel': 50,
+  'carta-g6-verao': 50,
 };
 
 
-const ITENS = [
+const NOVAS_CARTAS_G6 = new Set(['g6vigia', 'g6pixel', 'g6verao']);
+
+const ITENS_BRUTOS = [
   ...CORES_PRECO.map((x) => ({ ...x, tipo: 'cor', campo: 'name_color' })),
   ...CAMOS_PRECO.map((x) => ({ ...x, tipo: 'cor', campo: 'name_color' })),
   ...CARTAS_PRECO.map((x) => ({ ...x, tipo: 'carta', campo: 'card_style' })),
@@ -352,6 +364,29 @@ const ITENS = [
   ...x,
   custo: PRECOS_FOTO[x.id] ?? escalaPreco(x.custo),
 }));
+
+/* Teto do mercado: 50. As cartas ficam sempre acima do resto:
+   - cores/nomes: 1..30
+   - cartas existentes: 34..46
+   - cartas novas G6: 50 (fixo, com pequena oscilação no mercado) */
+const _cartasBase = ITENS_BRUTOS.filter(
+  (x) => x.tipo === 'carta' && !NOVAS_CARTAS_G6.has(x.valor),
+);
+const _minCarta = Math.min(..._cartasBase.map((x) => Number(x.custo) || 0));
+const _maxCarta = Math.max(..._cartasBase.map((x) => Number(x.custo) || 0));
+const _coresBase = ITENS_BRUTOS.filter((x) => x.tipo !== 'carta');
+const _minCor = Math.min(..._coresBase.map((x) => Number(x.custo) || 0));
+const _maxCor = Math.max(..._coresBase.map((x) => Number(x.custo) || 0));
+
+const ITENS = ITENS_BRUTOS.map((x) => {
+  if (NOVAS_CARTAS_G6.has(x.valor)) return { ...x, custo: 50 };
+  if (x.tipo === 'carta') {
+    const t = _maxCarta === _minCarta ? 0.5 : (Number(x.custo) - _minCarta) / (_maxCarta - _minCarta);
+    return { ...x, custo: Math.round(34 + t * 12) };
+  }
+  const t = _maxCor === _minCor ? 0.5 : (Number(x.custo) - _minCor) / (_maxCor - _minCor);
+  return { ...x, custo: Math.max(1, Math.round(1 + t * 29)) };
+});
 
 const POR_ID = new Map(ITENS.map((x) => [x.id, x]));
 

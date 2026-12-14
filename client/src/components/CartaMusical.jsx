@@ -129,6 +129,30 @@ export const MUSICAS_CARTAS = {
     kicker: 'SCUDERIA',
     rodape: 'MARANELLO',
   },
+  g6vigia: {
+    imagem: '/gta6/vigia.webp',
+    musica: '',
+    cancao: '',
+    titulo: 'VIGIA',
+    kicker: 'O VIGIA',
+    rodape: 'PARTE FINAL',
+  },
+  g6pixel: {
+    imagem: '/gta6/pixel.webp',
+    musica: '',
+    cancao: '',
+    titulo: 'PIXEL',
+    kicker: 'PIXEL',
+    rodape: 'PARTE FINAL',
+  },
+  g6verao: {
+    imagem: '/gta6/verao.webp',
+    musica: '',
+    cancao: '',
+    titulo: 'VERÃO',
+    kicker: 'VERÃO',
+    rodape: 'FINAL',
+  },
 }
 
 let audioAtual = null
@@ -169,6 +193,9 @@ export default function CartaMusical({ variant = 'supra', perfil = {}, username 
       gta5g: '#e0b25a',
       brilho: '#ffe9a8',
       ferrari: '#ef4444',
+      g6vigia: '#d9b36a',
+      g6pixel: '#ff2448',
+      g6verao: '#ff9a5c',
     }[variant] || '#ffffff'
   const [semImg, setSemImg] = useState(false)
   const [localForcado, setLocalForcado] = useState(false)
@@ -194,9 +221,42 @@ export default function CartaMusical({ variant = 'supra', perfil = {}, username 
       const a = audioRef.current
       if (a) a.pause()
       if (a && audioAtual === a) audioAtual = null
+      window.dispatchEvent(
+        new CustomEvent('locaus:carta-estado', { detail: { variant, tocando: false } }),
+      )
     },
     [],
   )
+  /* Só pode haver uma música de cada vez: quando outra carta começa,
+     esta pára automaticamente. */
+  useEffect(() => {
+    const aoOutro = (e) => {
+      if (e.type === 'locaus:carta-audio' && e.detail === raizRef.current) return
+      setATocar(false)
+      setLegenda(null)
+      const a = audioRef.current
+      if (a) {
+        try {
+          a.pause()
+        } catch {
+          /* ignora */
+        }
+        if (audioAtual === a) audioAtual = null
+      }
+      window.dispatchEvent(
+        new CustomEvent('locaus:carta-estado', { detail: { variant, tocando: false } }),
+      )
+    }
+    window.addEventListener('locaus:carta-audio', aoOutro)
+    window.addEventListener('locaus:yt-stop', aoOutro)
+    window.addEventListener('locaus:cartas-parar', aoOutro)
+    return () => {
+      window.removeEventListener('locaus:carta-audio', aoOutro)
+      window.removeEventListener('locaus:yt-stop', aoOutro)
+      window.removeEventListener('locaus:cartas-parar', aoOutro)
+    }
+  }, [])
+
   const [legenda, setLegenda] = useState(null)
   const [botao, setBotao] = useState(null)
   const [meta, setMeta] = useState(() => ({
@@ -283,7 +343,9 @@ export default function CartaMusical({ variant = 'supra', perfil = {}, username 
     const x = clamp(r.left + r.width / 2, 120, window.innerWidth - 120)
     const y = Math.min(window.innerHeight - 46, r.bottom + 8)
     if (movel) {
-      if (r.width >= 160 && temMusica) {
+      if (raizRef.current?.closest('.aviso-sheet')) {
+        setBotao((prev) => (prev === null ? prev : null))
+      } else if (r.width >= 160 && temMusica) {
         setBotao((prev) => (prev && prev.x === x && prev.y === y ? prev : { x, y }))
       } else {
         setBotao((prev) => (prev === null ? prev : null))
@@ -316,13 +378,27 @@ export default function CartaMusical({ variant = 'supra', perfil = {}, username 
 
   const tocar = () => {
     if (usaYt) {
+      if (audioAtual) {
+        try {
+          audioAtual.pause()
+          audioAtual.currentTime = 0
+        } catch {
+          /* ignora */
+        }
+        audioAtual = null
+      }
       tocarYoutube(ytId, { inicio: meta.inicio, fim: meta.fim, volume: 0.12 }).then((ok) => {
         if (!ok) return
         setATocar(true)
         atualizarPosicoes()
+        window.dispatchEvent(new CustomEvent('locaus:carta-audio', { detail: raizRef.current }))
+        window.dispatchEvent(
+          new CustomEvent('locaus:carta-estado', { detail: { variant, tocando: true } }),
+        )
       })
       return
     }
+    pararYoutube()
     const a = audioRef.current
     if (!a) return
     if (audioAtual && audioAtual !== a) {
@@ -339,11 +415,18 @@ export default function CartaMusical({ variant = 'supra', perfil = {}, username 
       .then(() => {
         setATocar(true)
         atualizarPosicoes()
+        window.dispatchEvent(new CustomEvent('locaus:carta-audio', { detail: raizRef.current }))
+        window.dispatchEvent(
+          new CustomEvent('locaus:carta-estado', { detail: { variant, tocando: true } }),
+        )
       })
       .catch(() => {})
   }
 
   const parar = () => {
+    window.dispatchEvent(
+      new CustomEvent('locaus:carta-estado', { detail: { variant, tocando: false } }),
+    )
     if (usaYt) {
       pararYoutube()
       setATocar(false)
@@ -358,6 +441,18 @@ export default function CartaMusical({ variant = 'supra', perfil = {}, username 
     setATocar(false)
     setLegenda(null)
   }
+
+  const controloRef = useRef({})
+  controloRef.current = { tocar, parar }
+  useEffect(() => {
+    const aoComando = (e) => {
+      if (e?.detail?.variant !== variant) return
+      if (e.detail.toggle && aTocarRef.current) controloRef.current.parar()
+      else controloRef.current.tocar()
+    }
+    window.addEventListener('locaus:carta-tocar', aoComando)
+    return () => window.removeEventListener('locaus:carta-tocar', aoComando)
+  }, [variant])
 
   const aoEntrar = () => {
     if (movel) return
@@ -460,11 +555,13 @@ export default function CartaMusical({ variant = 'supra', perfil = {}, username 
         </span>
       </span>
 
-      <span className="cm-som" aria-hidden="true">
-        {[0, 1, 2, 3].map((i) => (
-          <i key={i} />
-        ))}
-      </span>
+      {temMusica && (
+        <span className="cm-som" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <i key={i} />
+          ))}
+        </span>
+      )}
 
       {!movel && aTocar && legenda && temMusica &&
         createPortal(

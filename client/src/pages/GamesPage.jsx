@@ -3561,7 +3561,6 @@ export default function GamesPage() {
           eyebrow="Jogos"
           subtitle="Consulta as estatísticas por jogo — CS2, Rainbow Six, Fortnite e Battlefield — e compara com o resto da comunidade."
         />
-
         {tab === null ? (
           <>
             <GameChooser onPick={setTab} />
