@@ -8,7 +8,7 @@
    As URLs do googlevideo estão presas ao IP de quem as pede, por
    isso o áudio é sempre servido pelo nosso proxy (/api/musica/stream).
    ============================================================ */
-const { execFile, execFileSync } = require('child_process');
+const { execFile, execFileSync, spawn } = require('child_process');
 const { promisify } = require('util');
 
 const execFileAsync = promisify(execFile);
@@ -109,6 +109,110 @@ async function pesquisar(texto, limite = 12) {
 }
 
 /* ---------- áudio ---------- */
+function lancarYtDlp(bin, vid, cliente) {
+  const args = [
+    '-f',
+    'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio',
+    '-g',
+    '--no-playlist',
+    '--no-warnings',
+    '--socket-timeout',
+    '8',
+  ];
+  if (cliente) args.push('--extractor-args', `youtube:player_client=${cliente}`);
+  args.push(`https://www.youtube.com/watch?v=${vid}`);
+
+  let child = null;
+  let acabou = false;
+  let timer = null;
+
+  const matar = () => {
+    try {
+      if (child && !child.killed) child.kill();
+    } catch {
+      /* ignora */
+    }
+  };
+
+  const promessa = new Promise((resolve, reject) => {
+    let saida = '';
+    let erroTxt = '';
+    const acharUrl = () =>
+      saida
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .find((s) => /^https?:\/\//.test(s)) || '';
+
+    const terminar = (fn, valor) => {
+      if (acabou) return;
+      acabou = true;
+      if (timer) clearTimeout(timer);
+      matar();
+      fn(valor);
+    };
+
+    try {
+      child = spawn(bin, args, {
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    } catch (e) {
+      reject(e);
+      return;
+    }
+
+    /* Limite por processo: devolve erro depressa em vez de deixar
+       processos pendurados a concorrer com o resto do servidor. */
+    timer = setTimeout(() => {
+      terminar(reject, new Error(`yt-dlp demorou demasiado (${cliente || 'auto'})`));
+    }, 15000);
+
+    child.stdout.on('data', (d) => {
+      saida += d.toString();
+      const url = acharUrl();
+      if (url) terminar(resolve, url);
+    });
+    child.stderr.on('data', (d) => {
+      erroTxt = (erroTxt + d.toString()).slice(-2000);
+    });
+    child.on('error', (e) => terminar(reject, e));
+    child.on('close', (code) => {
+      const url = acharUrl();
+      if (url) terminar(resolve, url);
+      else {
+        terminar(
+          reject,
+          new Error((erroTxt || `yt-dlp saiu com ${code}`).trim().slice(-300)),
+        );
+      }
+    });
+  });
+
+  return { promessa, matar };
+}
+
+async function extrairUrlYoutube(bin, vid) {
+  /* Em paralelo: o cliente automático é rápido numas redes; noutras
+     (ex.: IP do servidor) quem responde primeiro é outro cliente. */
+  const clientes = ['', 'android_vr', 'tv', 'web_safari'];
+  const tarefas = clientes.map((cliente) => ({
+    cliente,
+    ...lancarYtDlp(bin, vid, cliente),
+  }));
+  try {
+    const res = await Promise.any(
+      tarefas.map((t) => t.promessa.then((url) => ({ url, cliente: t.cliente }))),
+    );
+    for (const t of tarefas) t.matar();
+    return res;
+  } catch (e) {
+    for (const t of tarefas) t.matar();
+    const erros = e && Array.isArray(e.errors) ? e.errors : [e];
+    const ultimo = erros[erros.length - 1];
+    throw ultimo || new Error('O YouTube não devolveu áudio para esta música.');
+  }
+}
+
 async function resolverAudio(id) {
   const vid = String(id || '');
   if (!ID_RE.test(vid)) throw new Error('Música inválida.');
@@ -125,42 +229,14 @@ async function resolverAudio(id) {
       erro.codigo = 'SEM_YTDLP';
       throw erro;
     }
-    /* O cliente automático do yt-dlp é o que se mantém atualizado.
-       Se falhar, tentamos clientes alternativos (úteis quando o IP
-       do servidor leva com o bloqueio "Sign in to confirm..."). */
-    const clientes = ['', 'tv', 'web_safari', 'android_vr', 'web'];
-    let url = '';
-    let ultimoErro = null;
-    for (const cliente of clientes) {
-      try {
-        const args = [
-          '-f',
-          'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio',
-          '-g',
-          '--no-playlist',
-          '--no-warnings',
-          '--socket-timeout',
-          '20',
-        ];
-        if (cliente) args.push('--extractor-args', `youtube:player_client=${cliente}`);
-        args.push(`https://www.youtube.com/watch?v=${vid}`);
-        const { stdout } = await execFileAsync(bin, args, {
-          timeout: 45000,
-          maxBuffer: 8 * 1024 * 1024,
-          windowsHide: true,
-        });
-        url =
-          String(stdout || '')
-            .split(/\r?\n/)
-            .map((s) => s.trim())
-            .find((s) => /^https?:\/\//.test(s)) || '';
-        if (url) break;
-      } catch (e) {
-        ultimoErro = e;
-      }
-    }
-    if (!url) {
-      throw ultimoErro || new Error('O YouTube não devolveu áudio para esta música.');
+    const t0 = Date.now();
+    const { url, cliente } = await extrairUrlYoutube(bin, vid);
+    if (!url) throw new Error('O YouTube não devolveu áudio para esta música.');
+    const ms = Date.now() - t0;
+    if (ms > 5000) {
+      console.warn(
+        `Música ${vid}: resolvida em ${ms}ms (${cliente || 'cliente automático'})`,
+      );
     }
     const item = { t: Date.now(), url };
     cacheAudio.set(vid, item);
