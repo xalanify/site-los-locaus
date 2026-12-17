@@ -31,7 +31,7 @@ export default function EnigmaHome() {
   }, [zoom])
 
   return (
-    <section className="enigma-home relative mb-4 overflow-hidden rounded-2xl border border-[#e6e0d5]/9 bg-[#08090d]/60 p-4 sm:p-5">
+    <section className="enigma-home home-card relative mb-4 overflow-hidden rounded-2xl border border-[#e6e0d5]/9 bg-[#08090d]/60 p-4 sm:p-5">
       <div className="flex items-center gap-4">
         <div className="min-w-0 flex-1">
           <p className="text-[9px] font-medium uppercase tracking-[0.32em] text-[#e4cf9f]/80">

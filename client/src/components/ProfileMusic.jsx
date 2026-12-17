@@ -44,6 +44,12 @@ export default function ProfileMusic({
     audio.volume = volume
     audio.loop = !comInicio
     setBloqueado(false)
+    // Se a Rádio Locaus já estiver a tocar, não arrancar música do perfil por cima
+    if (typeof window !== 'undefined' && window.__locausRadioTocando) {
+      setATocar(false)
+      setBloqueado(true)
+      return
+    }
     const tentar = audio.play()
     if (tentar && tentar.catch) {
       tentar
@@ -218,6 +224,9 @@ export default function ProfileMusic({
   if (!musica && !ytId) return null
 
   const alternar = () => {
+    if (!aTocar && typeof window !== 'undefined' && window.__locausRadioTocando) {
+      window.dispatchEvent(new Event('locaus:radio-pausar'))
+    }
     if (modo === 'youtube') {
       try {
         if (!ytPronto) {

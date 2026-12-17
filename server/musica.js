@@ -125,29 +125,30 @@ async function resolverAudio(id) {
       erro.codigo = 'SEM_YTDLP';
       throw erro;
     }
-    /* O YouTube bloqueia IPs de datacenter com o cliente "web". Tentamos
-       clientes alternativos (android/tv) antes de desistir. */
-    const clientes = ['android', 'tv', 'web_safari', 'web'];
+    /* O cliente automático do yt-dlp é o que se mantém atualizado.
+       Se falhar, tentamos clientes alternativos (úteis quando o IP
+       do servidor leva com o bloqueio "Sign in to confirm..."). */
+    const clientes = ['', 'tv', 'web_safari', 'android_vr', 'web'];
     let url = '';
     let ultimoErro = null;
     for (const cliente of clientes) {
       try {
-        const { stdout } = await execFileAsync(
-          bin,
-          [
-            '-f',
-            'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio',
-            '-g',
-            '--no-playlist',
-            '--no-warnings',
-            '--socket-timeout',
-            '15',
-            '--extractor-args',
-            `youtube:player_client=${cliente}`,
-            `https://www.youtube.com/watch?v=${vid}`,
-          ],
-          { timeout: 45000, maxBuffer: 8 * 1024 * 1024, windowsHide: true },
-        );
+        const args = [
+          '-f',
+          'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio',
+          '-g',
+          '--no-playlist',
+          '--no-warnings',
+          '--socket-timeout',
+          '20',
+        ];
+        if (cliente) args.push('--extractor-args', `youtube:player_client=${cliente}`);
+        args.push(`https://www.youtube.com/watch?v=${vid}`);
+        const { stdout } = await execFileAsync(bin, args, {
+          timeout: 45000,
+          maxBuffer: 8 * 1024 * 1024,
+          windowsHide: true,
+        });
         url =
           String(stdout || '')
             .split(/\r?\n/)

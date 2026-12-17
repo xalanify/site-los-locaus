@@ -6,7 +6,7 @@ import { ArrowRight } from 'lucide-react'
    ============================================================ */
 export default function Gta6Card() {
   return (
-    <Link to="/gta6" className="g6n-card" aria-label="GTA6 — novas informações importantes. Ler.">
+    <Link to="/gta6" className="g6n-card home-card" aria-label="GTA6 — novas informações importantes. Ler.">
       <span className="g6n-card-img" aria-hidden="true" />
       <span className="g6n-card-overlay" aria-hidden="true" />
       <span className="g6n-card-txt">

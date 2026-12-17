@@ -12,6 +12,17 @@
   overflow: hidden !important;
 }
 
+/* Motor de som nativo (mantém a rádio viva em segundo plano) */
+.radio-audio-engine {
+  position: fixed !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
 .radio-locaus {
   --radio-cor: #e5322d;
   --radio-cor2: #3457b2;
@@ -257,17 +268,18 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   min-width: 0;
   margin-bottom: 12px;
 }
 
 .radio-locaus-estacoes {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--radio-total-estacoes, 5), minmax(0, 1fr));
   gap: 8px;
   flex: 1 1 0%;
-  width: 100%;
+  width: auto;
   min-width: 0;
 }
 
@@ -310,15 +322,19 @@
 
 .radio-locaus-estacao {
   min-width: 0;
+  min-height: 58px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: 3px;
-  padding: 9px 11px;
+  padding: 8px 10px;
   border-radius: 13px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.035);
-  color: #b7b7c2;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(9, 9, 14, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #d0d0d9;
   text-align: left;
   cursor: pointer;
   transition:
@@ -328,8 +344,8 @@
 }
 
 .radio-locaus-estacao:hover {
-  background: rgba(255, 255, 255, 0.075);
-  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(18, 18, 25, 0.86);
+  border-color: rgba(255, 255, 255, 0.2);
   transform: translateY(-1px);
 }
 
@@ -338,10 +354,10 @@
   background:
     linear-gradient(
       135deg,
-      color-mix(in srgb, var(--estacao-cor) 34%, transparent),
-      color-mix(in srgb, var(--estacao-cor2) 24%, transparent)
+      color-mix(in srgb, var(--estacao-cor) 38%, transparent),
+      color-mix(in srgb, var(--estacao-cor2) 26%, transparent)
     ),
-    rgba(255, 255, 255, 0.055);
+    rgba(9, 9, 14, 0.84);
   color: #fff;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--estacao-cor) 20%, transparent),
@@ -351,7 +367,8 @@
 .radio-locaus-estacao-top {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 8px;
   width: 100%;
   min-width: 0;
 }
@@ -368,25 +385,62 @@
   letter-spacing: 0.01em;
 }
 
-/* Logótipo do GTA (IV ou VI) ao lado do nome de cada estação */
+/* Caixa igual para o logótipo de todas as estações */
+.radio-locaus-estacao-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.055);
+  overflow: hidden;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease;
+}
+
+.radio-locaus-estacao.is-activa .radio-locaus-estacao-logo,
+.radio-locaus-estacao:hover .radio-locaus-estacao-logo {
+  border-color: color-mix(in srgb, var(--estacao-cor) 42%, rgba(255, 255, 255, 0.12));
+  background: color-mix(in srgb, var(--estacao-cor) 12%, rgba(255, 255, 255, 0.06));
+}
+
+.radio-locaus-estacao-logo.is-foto {
+  padding: 0;
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Logótipo do GTA (IV/V/VI) ou foto da estação, todos no mesmo caixa */
 .radio-locaus-estacao-gta {
   display: block;
   flex: 0 0 auto;
   width: auto;
-  height: 22px;
-  max-width: 52px;
+  height: auto;
+  max-width: 100%;
+  max-height: 24px;
   object-fit: contain;
   opacity: 0.94;
-  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
   transition:
     opacity 0.18s ease,
     transform 0.18s ease;
 }
 
+.radio-locaus-estacao-logo.is-foto .radio-locaus-estacao-gta {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+}
+
 .radio-locaus-estacao:hover .radio-locaus-estacao-gta,
 .radio-locaus-estacao.is-activa .radio-locaus-estacao-gta {
   opacity: 1;
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .radio-locaus-gta-actual {
@@ -628,6 +682,29 @@
 }
 
 /* ---------- Telemóvel ---------- */
+/* Logótipo fotográfico da Rádio Locaus (cantos arredondados) */
+.radio-locaus-art img[src*="locaus.png"] {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.radio-locaus-gta-actual[src*="locaus.png"] {
+  border-radius: 4px;
+  object-fit: cover;
+}
+.radio-lista-logo[src*="locaus.png"] {
+  border-radius: 12px;
+  padding: 0;
+  object-fit: cover;
+}
+.radio-island-gta[src*="locaus.png"] {
+  border-radius: 3px;
+  object-fit: cover;
+}
+
 @media (max-width: 1023px) {
   .radio-locaus {
     padding: 13px;
@@ -722,21 +799,26 @@
     display: none;
   }
   .radio-locaus-estacao {
-    flex: 1 0 auto;
-    min-width: 142px;
-    padding: 8px 9px;
+    flex: 0 0 168px;
+    width: 168px;
+    min-height: 56px;
+    padding: 7px 9px;
     border-radius: 12px;
     scroll-snap-align: start;
   }
   .radio-locaus-estacao-top {
-    gap: 5px;
+    gap: 6px;
   }
   .radio-locaus-estacao-nome {
     font-size: 10.5px;
   }
+  .radio-locaus-estacao-logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
   .radio-locaus-estacao-gta {
-    height: 19px;
-    max-width: 44px;
+    max-height: 22px;
   }
   .radio-locaus-gta-actual {
     height: 17px;
@@ -1295,3 +1377,178 @@ body.kova.editorial.radio-island-visivel main.lv-main {
 }
 
 
+
+/* ============================================================
+   HOME — cartões principais uniformes
+   Rádio Locaus, GTA6 e Enigma 2 usam a mesma "casca":
+   - mesmo raio de canto (22px no PC / 19px no telemóvel)
+   - mesma linha/borda neutra, mesmo fundo escuro e mesma sombra
+   - mesma linha de destaque no topo (champanhe)
+   - mesmo espaçamento interno
+   ============================================================ */
+.home-card {
+  --home-card-surface: #0d0d11;
+  --home-card-line: rgba(236, 229, 216, 0.14);
+  --home-card-grad: linear-gradient(135deg, rgba(228, 207, 159, 0.08), rgba(10, 10, 14, 0.96));
+  position: relative !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  border: 1px solid var(--home-card-line) !important;
+  background-color: var(--home-card-surface) !important;
+  background-image: var(--home-card-grad) !important;
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  isolation: isolate;
+}
+
+.home-card::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 auto auto 0 !important;
+  z-index: 4 !important;
+  width: 100% !important;
+  height: 2px !important;
+  background: linear-gradient(
+    90deg,
+    #e4cf9f 0%,
+    rgba(228, 207, 159, 0.45) 55%,
+    rgba(228, 207, 159, 0) 88%
+  ) !important;
+  opacity: 0.95 !important;
+  pointer-events: none !important;
+}
+
+/* Radio Locaus: mesma casca dos outros cartões; a cor da estação fica
+   apenas nos detalhes internos (ícone, botão, chips e progresso). */
+.home-card.radio-locaus .radio-locaus-fundo {
+  background-color: #0d0d11 !important;
+  background-image:
+    linear-gradient(
+      100deg,
+      rgba(8, 8, 12, 0.97) 0%,
+      rgba(8, 8, 12, 0.93) 34%,
+      rgba(8, 8, 12, 0.58) 58%,
+      rgba(8, 8, 12, 0.22) 78%,
+      rgba(8, 8, 12, 0.72) 100%
+    ),
+    var(--radio-logo),
+    linear-gradient(135deg, rgba(228, 207, 159, 0.08), rgba(10, 10, 14, 0.96)) !important;
+  background-position:
+    0 0,
+    right -20px center,
+    0 0 !important;
+  background-size:
+    auto,
+    auto 72%,
+    auto !important;
+  background-repeat: no-repeat !important;
+  background-blend-mode: normal !important;
+}
+
+/* GTA6: mantém a imagem do jogo à direita, mas dentro da mesma casca */
+.home-card.g6n-card .g6n-card-overlay {
+  background: linear-gradient(
+    90deg,
+    rgba(8, 8, 12, 0.97) 0%,
+    rgba(8, 8, 12, 0.92) 52%,
+    rgba(8, 8, 12, 0.48) 100%
+  ) !important;
+}
+
+.home-card.g6n-card .g6n-card-img {
+  opacity: 0.64 !important;
+}
+
+/* Enigma 2 (PC): anula o vidro/raio antigo dos temas */
+body.kova.editorial .home-card.enigma-home {
+  border-radius: 22px !important;
+  border: 1px solid rgba(236, 229, 216, 0.14) !important;
+  background-color: #0d0d11 !important;
+  background-image: linear-gradient(
+    135deg,
+    rgba(228, 207, 159, 0.08),
+    rgba(10, 10, 14, 0.96)
+  ) !important;
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Espaçamento interno igual nos três cartões (PC) */
+@media (min-width: 1024px) {
+  .home-card.radio-locaus {
+    padding: 18px !important;
+  }
+  body.kova .home-dash > .home-card.enigma-home {
+    padding: 18px !important;
+  }
+  .home-card.g6n-card .g6n-card-txt {
+    padding: 18px !important;
+  }
+  .home-card {
+    margin: 0 0 16px !important;
+  }
+}
+
+/* O wrapper do GTA6 deixa de ser mais estreito que os outros cartões */
+body.kova .home-dash > .home-topo {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+/* Telemóvel: mesmo raio, mesma borda, mesmo espaçamento */
+@media (max-width: 1023px) {
+  .home-card {
+    border-radius: 19px !important;
+    margin: 0 0 14px !important;
+  }
+  .home-card.radio-locaus {
+    padding: 14px !important;
+  }
+  .home-card.radio-locaus .radio-locaus-fundo {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(8, 8, 12, 0.97) 0%,
+        rgba(8, 8, 12, 0.9) 52%,
+        rgba(8, 8, 12, 0.72) 100%
+      ),
+      var(--radio-logo),
+      linear-gradient(135deg, rgba(228, 207, 159, 0.08), rgba(10, 10, 14, 0.96)) !important;
+    background-position:
+      0 0,
+      right -16px center,
+      0 0 !important;
+    background-size:
+      auto,
+      auto 48%,
+      auto !important;
+  }
+  .home-card.g6n-card .g6n-card-txt {
+    padding: 14px !important;
+  }
+  .home-card.m-promo {
+    padding: 14px !important;
+  }
+}
+
+/* PC largo: grelha com gap; cartões sem margens extra */
+@media (min-width: 1280px) {
+  body.kova .home-dash > .home-card,
+  body.kova .home-dash > .home-topo {
+    grid-column: 1 / -1;
+    margin: 0 !important;
+  }
+  body.kova .home-dash > .home-card.enigma-home {
+    margin: 0 !important;
+  }
+  .home-card.g6n-card {
+    margin: 0 !important;
+  }
+}

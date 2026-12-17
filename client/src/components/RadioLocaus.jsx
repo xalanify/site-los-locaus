@@ -137,7 +137,7 @@ export default function RadioLocaus({ variante = 'desktop' }) {
   return (
     <>
       <div
-        className={`radio-locaus radio-locaus--${variante}${aTocar ? ' is-playing' : ''}`}
+        className={`radio-locaus home-card radio-locaus--${variante}${aTocar ? ' is-playing' : ''}`}
         style={modalVars}
         data-estacao={est.id}
         data-tocando={aTocar ? '1' : '0'}
@@ -180,6 +180,7 @@ export default function RadioLocaus({ variante = 'desktop' }) {
           <div
             ref={estacoesRef}
             className="radio-locaus-estacoes"
+            style={{ '--radio-total-estacoes': RADIO_ESTACOES.length }}
             role="tablist"
             aria-label="Estações da Rádio Locaus"
           >
@@ -201,13 +202,15 @@ export default function RadioLocaus({ variante = 'desktop' }) {
               >
                 <span className="radio-locaus-estacao-top">
                   <span className="radio-locaus-estacao-nome">{e.nome}</span>
-                  <img
-                    className="radio-locaus-estacao-gta"
-                    src={e.logoGta}
-                    alt={`Logótipo ${e.origem}`}
-                    title={e.origem}
-                    draggable="false"
-                  />
+                  <span className={`radio-locaus-estacao-logo${e.id === 'locaus' ? ' is-foto' : ''}`}>
+                    <img
+                      className="radio-locaus-estacao-gta"
+                      src={e.logoGta}
+                      alt={`Logótipo ${e.origem}`}
+                      title={e.origem}
+                      draggable="false"
+                    />
+                  </span>
                 </span>
                 <small>
                   {e.freq} · {e.origem}

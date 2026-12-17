@@ -247,7 +247,7 @@ export default function MobileHome({ user, onMenu }) {
 
       {/* destaque */}
       <motion.div variants={item}>
-        <Link to="/enigmas" className="m-promo">
+        <Link to="/enigmas" className="m-promo home-card">
           <span className="m-promo-ico">
             <Trophy className="h-[22px] w-[22px]" />
           </span>
