@@ -110,14 +110,15 @@ async function pesquisar(texto, limite = 12) {
 
 /* ---------- áudio ---------- */
 function lancarYtDlp(bin, vid, cliente) {
+  const nomeCliente = cliente || 'auto';
   const args = [
     '-f',
-    'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio',
+    'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio/best[ext=mp4]/best',
     '-g',
     '--no-playlist',
     '--no-warnings',
     '--socket-timeout',
-    '8',
+    '10',
   ];
   if (cliente) args.push('--extractor-args', `youtube:player_client=${cliente}`);
   args.push(`https://www.youtube.com/watch?v=${vid}`);
@@ -142,6 +143,12 @@ function lancarYtDlp(bin, vid, cliente) {
         .split(/\r?\n/)
         .map((s) => s.trim())
         .find((s) => /^https?:\/\//.test(s)) || '';
+    const criarErro = (texto) => {
+      const limpo = String(texto || 'yt-dlp falhou').replace(/\s+/g, ' ').trim().slice(0, 240);
+      const erro = new Error(limpo || 'yt-dlp falhou');
+      erro.cliente = nomeCliente;
+      return erro;
+    };
 
     const terminar = (fn, valor) => {
       if (acabou) return;
@@ -157,14 +164,14 @@ function lancarYtDlp(bin, vid, cliente) {
         stdio: ['ignore', 'pipe', 'pipe'],
       });
     } catch (e) {
-      reject(e);
+      reject(criarErro(e && e.message));
       return;
     }
 
     /* Limite por processo: devolve erro depressa em vez de deixar
        processos pendurados a concorrer com o resto do servidor. */
     timer = setTimeout(() => {
-      terminar(reject, new Error(`yt-dlp demorou demasiado (${cliente || 'auto'})`));
+      terminar(reject, criarErro(`tempo esgotado (${nomeCliente})`));
     }, 15000);
 
     child.stdout.on('data', (d) => {
@@ -173,17 +180,21 @@ function lancarYtDlp(bin, vid, cliente) {
       if (url) terminar(resolve, url);
     });
     child.stderr.on('data', (d) => {
-      erroTxt = (erroTxt + d.toString()).slice(-2000);
+      erroTxt = (erroTxt + d.toString()).slice(0, 4000);
     });
-    child.on('error', (e) => terminar(reject, e));
+    child.on('error', (e) => terminar(reject, criarErro(e && e.message)));
     child.on('close', (code) => {
       const url = acharUrl();
       if (url) terminar(resolve, url);
       else {
-        terminar(
-          reject,
-          new Error((erroTxt || `yt-dlp saiu com ${code}`).trim().slice(-300)),
-        );
+        const primeiraLinha =
+          erroTxt
+            .split(/\r?\n/)
+            .map((s) => s.trim())
+            .find((s) => /ERROR|error|Sign in|bot|format|DRM/i.test(s)) ||
+          erroTxt ||
+          `yt-dlp saiu com ${code}`;
+        terminar(reject, criarErro(primeiraLinha));
       }
     });
   });
@@ -192,9 +203,9 @@ function lancarYtDlp(bin, vid, cliente) {
 }
 
 async function extrairUrlYoutube(bin, vid) {
-  /* Em paralelo: o cliente automático é rápido numas redes; noutras
-     (ex.: IP do servidor) quem responde primeiro é outro cliente. */
-  const clientes = ['', 'android_vr', 'tv', 'web_safari'];
+  /* Em paralelo: estes clientes devolvem áudio M4A direto e são os que
+     continuam a funcionar sem cookies em IPs de servidor. */
+  const clientes = ['visionos', 'android_producer', 'android_testsuite'];
   const tarefas = clientes.map((cliente) => ({
     cliente,
     ...lancarYtDlp(bin, vid, cliente),
@@ -208,8 +219,11 @@ async function extrairUrlYoutube(bin, vid) {
   } catch (e) {
     for (const t of tarefas) t.matar();
     const erros = e && Array.isArray(e.errors) ? e.errors : [e];
-    const ultimo = erros[erros.length - 1];
-    throw ultimo || new Error('O YouTube não devolveu áudio para esta música.');
+    const detalhes = erros
+      .map((err) => `[${(err && err.cliente) || '?'}] ${String((err && err.message) || err).slice(0, 180)}`)
+      .join(' | ');
+    const ultimo = new Error(detalhes || 'O YouTube não devolveu áudio para esta música.');
+    throw ultimo;
   }
 }
 
@@ -240,9 +254,11 @@ async function resolverAudio(id) {
     const { url, cliente } = resultado;
     if (!url) throw new Error('O YouTube não devolveu áudio para esta música.');
     const ms = Date.now() - t0;
-    console.warn(
-      `Música ${vid}: resolvida em ${ms}ms (${cliente || 'cliente automático'})`,
-    );
+    if (ms > 4000) {
+      console.warn(
+        `Música ${vid}: resolvida em ${ms}ms (${cliente || 'cliente automático'})`,
+      );
+    }
     const item = { t: Date.now(), url };
     cacheAudio.set(vid, item);
     return item;

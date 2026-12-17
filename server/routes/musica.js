@@ -67,9 +67,7 @@ router.get('/stream/:id', async (req, res) => {
     let origem;
     try {
       const { url } = await resolverAudio(id);
-      console.log(`Stream ${id}: url resolvida, a pedir áudio ao YouTube`);
       origem = await buscar(url);
-      console.log(`Stream ${id}: origem respondeu ${origem.status}`);
     } catch (e) {
       console.warn(`Stream ${id}: falha ao resolver/abrir — ${e.message || e}`);
       origem = null;

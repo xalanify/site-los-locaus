@@ -1404,21 +1404,12 @@ body.kova.editorial.radio-island-visivel main.lv-main {
   isolation: isolate;
 }
 
-.home-card::before {
-  content: '' !important;
-  position: absolute !important;
-  inset: 0 auto auto 0 !important;
-  z-index: 4 !important;
-  width: 100% !important;
-  height: 2px !important;
-  background: linear-gradient(
-    90deg,
-    #e4cf9f 0%,
-    rgba(228, 207, 159, 0.45) 55%,
-    rgba(228, 207, 159, 0) 88%
-  ) !important;
-  opacity: 0.95 !important;
-  pointer-events: none !important;
+/* Sem linhas/riscos por cima dos cartões */
+.home-card::before,
+.radio-locaus::before {
+  content: none !important;
+  display: none !important;
+  background: none !important;
 }
 
 /* Radio Locaus: mesma casca dos outros cartões; a cor da estação fica
