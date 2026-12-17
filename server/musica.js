@@ -230,14 +230,19 @@ async function resolverAudio(id) {
       throw erro;
     }
     const t0 = Date.now();
-    const { url, cliente } = await extrairUrlYoutube(bin, vid);
+    let resultado;
+    try {
+      resultado = await extrairUrlYoutube(bin, vid);
+    } catch (e) {
+      console.warn(`Música ${vid}: falhou em ${Date.now() - t0}ms — ${e.message || e}`);
+      throw e;
+    }
+    const { url, cliente } = resultado;
     if (!url) throw new Error('O YouTube não devolveu áudio para esta música.');
     const ms = Date.now() - t0;
-    if (ms > 5000) {
-      console.warn(
-        `Música ${vid}: resolvida em ${ms}ms (${cliente || 'cliente automático'})`,
-      );
-    }
+    console.warn(
+      `Música ${vid}: resolvida em ${ms}ms (${cliente || 'cliente automático'})`,
+    );
     const item = { t: Date.now(), url };
     cacheAudio.set(vid, item);
     return item;

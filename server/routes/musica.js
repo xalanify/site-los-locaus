@@ -67,13 +67,17 @@ router.get('/stream/:id', async (req, res) => {
     let origem;
     try {
       const { url } = await resolverAudio(id);
+      console.log(`Stream ${id}: url resolvida, a pedir áudio ao YouTube`);
       origem = await buscar(url);
-    } catch {
+      console.log(`Stream ${id}: origem respondeu ${origem.status}`);
+    } catch (e) {
+      console.warn(`Stream ${id}: falha ao resolver/abrir — ${e.message || e}`);
       origem = null;
     }
 
     // URL expirada / recusada: limpa a cache e tenta uma vez com URL nova
     if (!origem || (origem.status !== 200 && origem.status !== 206)) {
+      console.warn(`Stream ${id}: origem inválida (${origem ? origem.status : 'sem resposta'}), a repetir`);
       const { limparCaches } = require('../musica');
       limparCaches();
       const { url } = await resolverAudio(id);
@@ -81,6 +85,7 @@ router.get('/stream/:id', async (req, res) => {
     }
 
     if (!origem || (origem.status !== 200 && origem.status !== 206)) {
+      console.warn(`Stream ${id}: resposta final 502 (origem ${origem ? origem.status : 'sem resposta'})`);
       return res.status(502).json({ error: 'Não foi possível abrir o áudio desta música.' });
     }
 
