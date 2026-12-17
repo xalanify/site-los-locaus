@@ -1067,17 +1067,23 @@
 /* ============================================================
    ISLAND GLOBAL DA RÁDIO (nalguma página que não a inicial)
    ============================================================ */
+/* O island fica logo abaixo da barra de navegação; o conteúdo da página
+   desce o suficiente para nunca ficar tapado por ele. */
+body.kova.editorial.radio-island-visivel main.lv-main {
+  padding-top: calc(var(--nv-header, 64px) + 22px + 62px) !important;
+}
+
 .radio-island {
   position: fixed;
-  top: max(9px, env(safe-area-inset-top));
+  top: calc(var(--nv-header, 64px) + 8px);
   left: 50%;
   z-index: 95;
   display: flex;
   align-items: center;
   gap: 9px;
-  width: min(430px, calc(100vw - 130px));
+  width: min(430px, calc(100vw - 24px));
   min-width: 0;
-  padding: 7px 8px;
+  padding: 6px 8px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--radio-cor) 58%, rgba(255, 255, 255, 0.18));
   background: #0b0b0f;
@@ -1262,9 +1268,12 @@
 }
 
 @media (max-width: 1023px) {
+  body.kova.editorial.radio-island-visivel main.lv-main {
+    padding-top: calc(78px + env(safe-area-inset-top) + 62px) !important;
+  }
   .radio-island {
-    top: max(7px, env(safe-area-inset-top));
-    width: min(430px, calc(100vw - 128px));
+    top: calc(env(safe-area-inset-top) + 72px);
+    width: min(430px, calc(100vw - 24px));
     max-width: none;
     gap: 7px;
     padding: 6px 7px;
@@ -1285,12 +1294,4 @@
   }
 }
 
-@media (max-width: 420px) {
-  .radio-island-freq,
-  .radio-island-gta {
-    display: none;
-  }
-  .radio-island-controlos .radio-island-btn:first-child {
-    display: none;
-  }
-}
+

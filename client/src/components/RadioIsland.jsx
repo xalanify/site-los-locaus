@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { Play, Pause, Loader2, Volume2, VolumeX, X } from 'lucide-react'
 import { useRadio } from './RadioProvider'
@@ -21,7 +22,16 @@ export default function RadioIsland() {
     desligar,
   } = useRadio()
 
-  if (!iniciada || location.pathname === '/' || !estado) return null
+  const visivel = Boolean(iniciada && location.pathname !== '/' && estado)
+
+  /* reserva espaço no topo da página para o island não tapar cabeçalho/textos */
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined
+    document.body.classList.toggle('radio-island-visivel', visivel)
+    return () => document.body.classList.remove('radio-island-visivel')
+  }, [visivel])
+
+  if (!visivel) return null
 
   const est = estado.estacao
   const faixa = estado.faixa
