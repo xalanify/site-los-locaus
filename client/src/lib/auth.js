@@ -6,6 +6,16 @@ export const authHeaders = () => {
   return t ? { Authorization: `Bearer ${t}` } : {}
 }
 
+/* O elemento <video> não envia cabeçalhos; os clips privados usam
+   /api/clips/:id/stream e recebem o token pela query. */
+export const clipVideoUrl = (url) => {
+  const u = String(url || '')
+  if (!u || !/\/api\/clips\/\d+\/stream(?:\?|$)/.test(u)) return u
+  const t = userToken()
+  if (!t) return u
+  return `${u}${u.includes('?') ? '&' : '?'}token=${encodeURIComponent(t)}`
+}
+
 const CHAVE_ULTIMO = 'locaus:ultimo-user'
 const CHAVE_LOGOUT = 'locaus:logout'
 

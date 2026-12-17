@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, ListVideo, Music } from 'lucide-react'
 import { videoComecou, videoParou } from '../lib/musicaPerfil'
+import { clipVideoUrl } from '../lib/auth'
 
 const mmss = (s) => {
   const n = Math.max(0, Number(s) || 0)
@@ -92,7 +93,7 @@ export default function ClipPlaylistPlayer({ items, musicUrl, volume = 0.25, onP
         <video
           key={`${atual.id || idx}-${idx}`}
           ref={videoRef}
-          src={atual.url || undefined}
+          src={atual.url ? clipVideoUrl(atual.url) : undefined}
           controls
           playsInline
           preload="metadata"

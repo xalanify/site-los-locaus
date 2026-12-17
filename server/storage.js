@@ -144,7 +144,14 @@ async function remove(bucket, path) {
     }
   }
   const db = await dbRemove(bucket, path);
-  return feito || db;
+  if (db) feito = true;
+  // Uploads diretos assinados ainda podem estar no Supabase (legado).
+  try {
+    if (await removeSupabase(bucket, path)) feito = true;
+  } catch {
+    /* melhor esforço */
+  }
+  return feito;
 }
 
 /** Apagar no Supabase antigo (best-effort). */

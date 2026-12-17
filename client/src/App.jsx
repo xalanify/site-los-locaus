@@ -16,6 +16,7 @@ import AvisosIniciais from './components/AvisosIniciais'
 import BonusNatalModal from './components/BonusNatalModal'
 import { SkeletonPagina } from './components/Skeleton'
 import Gta6Banner from './components/Gta6Banner'
+import RadioLocaus from './components/RadioLocaus'
 import DesafioSabino from './components/DesafioSabino'
 import AvisoVitoriaEnigma from './components/AvisoVitoriaEnigma'
 import DiarioModal from './components/DiarioModal'
@@ -552,6 +553,7 @@ function App() {
                           />
                         ) : (
                           <div className="home-dash">
+                            <RadioLocaus />
                             <div className="home-topo">
                               <Gta6Banner />
                             </div>

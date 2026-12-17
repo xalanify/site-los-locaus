@@ -1,0 +1,1296 @@
+/* ============================================================
+   RÁDIO LOCAUS — player sincronizado no topo da página inicial
+   ============================================================ */
+.radio-yt-host {
+  position: fixed !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 2px !important;
+  height: 2px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+
+.radio-locaus {
+  --radio-cor: #e5322d;
+  --radio-cor2: #3457b2;
+  --radio-tinta: #ffffff;
+  --radio-logo: none;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 42%, rgba(255, 255, 255, 0.16));
+  background: #0d0d11;
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.32),
+    0 0 0 1px color-mix(in srgb, var(--radio-cor) 9%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+
+/* Fundo do cartão = logótipo da estação + cores do logótipo.
+   A chave muda com a estação para entrar de imediato uma transição suave. */
+.radio-locaus-fundo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: #0d0d11;
+  background-image:
+    linear-gradient(
+      100deg,
+      rgba(8, 8, 12, 0.97) 0%,
+      rgba(8, 8, 12, 0.93) 34%,
+      rgba(8, 8, 12, 0.55) 56%,
+      rgba(8, 8, 12, 0.12) 78%,
+      rgba(8, 8, 12, 0.6) 100%
+    ),
+    var(--radio-logo),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--radio-cor) 44%, #09090c),
+      color-mix(in srgb, var(--radio-cor2) 36%, #09090c)
+    );
+  background-position:
+    0 0,
+    right -20px center,
+    0 0;
+  background-size:
+    auto,
+    auto 72%,
+    auto;
+  background-repeat: no-repeat;
+  /* O logótipo tem fundo preto: "screen" deixa só as cores/letras
+     por cima da cor da estação, como uma marca de água grande. */
+  background-blend-mode: normal, screen, normal;
+  animation: radio-fundo-entra 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Logótipo bem visível, num painel próprio à direita (PC) */
+.radio-locaus-art {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  right: 18px;
+  width: 176px;
+  height: 146px;
+  display: grid;
+  place-items: center;
+  padding: 9px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 45%, rgba(255, 255, 255, 0.16));
+  background: #050507;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transform: translateY(-50%);
+  overflow: hidden;
+  pointer-events: none;
+  animation: radio-logo-entra 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.radio-locaus-art img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  user-select: none;
+}
+
+@keyframes radio-logo-entra {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+@keyframes radio-fundo-entra {
+  from {
+    opacity: 0.35;
+    transform: scale(1.025);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.radio-locaus::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 2;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--radio-cor), var(--radio-cor2) 55%, transparent 85%);
+  opacity: 0.95;
+}
+
+.radio-locaus-top,
+.radio-locaus-estacoes-wrap,
+.radio-locaus-player,
+.radio-locaus-erro {
+  position: relative;
+  z-index: 1;
+}
+
+.radio-locaus-top,
+.radio-locaus-estacoes-wrap,
+.radio-locaus-player,
+.radio-locaus-erro {
+  margin-right: 0;
+}
+
+/* Só em ecrãs largos o card reserva espaço para o painel do logótipo */
+@media (min-width: 1024px) {
+  .radio-locaus-top,
+  .radio-locaus-estacoes-wrap,
+  .radio-locaus-player,
+  .radio-locaus-erro {
+    margin-right: 196px;
+  }
+}
+
+/* Na grelha da home ocupa sempre as duas colunas, logo no início */
+@media (min-width: 1280px) {
+  body.kova .home-dash > .radio-locaus {
+    grid-column: 1 / -1;
+    margin: 0 0 4px;
+  }
+}
+
+.radio-locaus-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.radio-locaus-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.radio-locaus-icone {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  color: var(--radio-tinta);
+  background: linear-gradient(135deg, var(--radio-cor), var(--radio-cor2));
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--radio-cor) 32%, transparent);
+}
+
+.radio-locaus-titulo {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.radio-locaus-titulo strong {
+  color: #fff;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+
+.radio-locaus-titulo small {
+  margin-top: 3px;
+  color: #8f8f99;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.radio-locaus-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 48%, transparent);
+  background: color-mix(in srgb, var(--radio-cor) 14%, rgba(0, 0, 0, 0.25));
+  color: color-mix(in srgb, var(--radio-cor) 72%, #ffffff);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.radio-locaus.is-playing .radio-locaus-live {
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--radio-cor) 36%, transparent);
+  animation: radio-pulso 2.2s ease-out infinite;
+}
+
+@keyframes radio-pulso {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--radio-cor) 34%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--radio-cor) 0%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--radio-cor) 0%, transparent);
+  }
+}
+
+.radio-locaus-estacoes-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 12px;
+}
+
+.radio-locaus-estacoes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  flex: 1 1 0%;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Setas do carrossel de estações (aparecem só quando alguma fica escondida) */
+.radio-locaus-seta {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 34%, rgba(255, 255, 255, 0.12));
+  background: rgba(8, 8, 12, 0.85);
+  color: color-mix(in srgb, var(--radio-cor) 58%, #ffffff);
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+
+.radio-locaus-seta:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--radio-cor) 20%, rgba(8, 8, 12, 0.9));
+  border-color: color-mix(in srgb, var(--radio-cor) 58%, transparent);
+  transform: scale(1.06);
+}
+
+.radio-locaus-seta:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.radio-locaus-seta:disabled {
+  opacity: 0.24;
+  cursor: default;
+  pointer-events: none;
+}
+
+.radio-locaus-estacao {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  color: #b7b7c2;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    transform 0.18s ease;
+}
+
+.radio-locaus-estacao:hover {
+  background: rgba(255, 255, 255, 0.075);
+  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-1px);
+}
+
+.radio-locaus-estacao.is-activa {
+  border-color: color-mix(in srgb, var(--estacao-cor) 72%, rgba(255, 255, 255, 0.25));
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--estacao-cor) 34%, transparent),
+      color-mix(in srgb, var(--estacao-cor2) 24%, transparent)
+    ),
+    rgba(255, 255, 255, 0.055);
+  color: #fff;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--estacao-cor) 20%, transparent),
+    0 6px 18px color-mix(in srgb, var(--estacao-cor) 12%, transparent);
+}
+
+.radio-locaus-estacao-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.radio-locaus-estacao-nome {
+  display: block;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 850;
+  letter-spacing: 0.01em;
+}
+
+/* Logótipo do GTA (IV ou VI) ao lado do nome de cada estação */
+.radio-locaus-estacao-gta {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  height: 22px;
+  max-width: 52px;
+  object-fit: contain;
+  opacity: 0.94;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.radio-locaus-estacao:hover .radio-locaus-estacao-gta,
+.radio-locaus-estacao.is-activa .radio-locaus-estacao-gta {
+  opacity: 1;
+  transform: scale(1.05);
+}
+
+.radio-locaus-gta-actual {
+  display: block;
+  flex: 0 0 auto;
+  width: auto;
+  height: 20px;
+  max-width: 46px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.58));
+}
+
+.radio-locaus-estacao small {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #858591;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.radio-locaus-estacao.is-activa small {
+  color: color-mix(in srgb, var(--estacao-cor) 75%, #fff 25%);
+}
+
+.radio-locaus-player {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 12px 13px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 22%, rgba(255, 255, 255, 0.1));
+  background: rgba(0, 0, 0, 0.34);
+}
+
+.radio-locaus-play {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 72%, rgba(255, 255, 255, 0.35));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--radio-cor) 72%, #ffffff),
+    var(--radio-cor) 52%,
+    var(--radio-cor2)
+  );
+  color: var(--radio-tinta);
+  cursor: pointer;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--radio-cor) 32%, transparent);
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease;
+}
+
+.radio-locaus-play:hover {
+  transform: scale(1.045);
+  filter: brightness(1.05);
+}
+
+.radio-locaus-play:active {
+  transform: scale(0.97);
+}
+
+.radio-locaus-agora {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.radio-locaus-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin-bottom: 3px;
+}
+
+.radio-locaus-nome-estacao {
+  color: var(--radio-cor);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8.5px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-locaus-genero {
+  color: #777782;
+  font-size: 9.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-locaus-faixa {
+  color: #fff;
+  font-size: 14.5px;
+  font-weight: 850;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-locaus-artista {
+  margin-top: 1px;
+  color: #a3a3ae;
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-locaus-barra {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.radio-locaus-barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--radio-cor), var(--radio-cor2));
+  transition: width 0.9s linear;
+}
+
+.radio-locaus-tempos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 5px;
+  color: #777782;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+}
+
+.radio-locaus-seguinte {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #676772;
+  letter-spacing: 0.01em;
+}
+
+.radio-locaus-controlos {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+
+.radio-locaus-lista-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 33px;
+  padding: 0 10px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 34%, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.055);
+  color: #f2f2f5;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.radio-locaus-lista-btn:hover {
+  background: color-mix(in srgb, var(--radio-cor) 20%, rgba(255, 255, 255, 0.06));
+  border-color: color-mix(in srgb, var(--radio-cor) 55%, transparent);
+}
+
+.radio-locaus-lista-btn svg {
+  color: color-mix(in srgb, var(--radio-cor) 60%, #ffffff);
+}
+
+.radio-locaus-som {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 28%, rgba(255, 255, 255, 0.12));
+  background: rgba(255, 255, 255, 0.055);
+  color: color-mix(in srgb, var(--radio-cor) 45%, #ffffff);
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.radio-locaus-som:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.radio-locaus-volume {
+  width: 82px;
+  height: 4px;
+  accent-color: var(--radio-cor);
+  cursor: pointer;
+}
+
+.radio-locaus-erro {
+  margin: 9px 2px 0;
+  color: #fca5a5;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ---------- Telemóvel ---------- */
+@media (max-width: 1023px) {
+  .radio-locaus {
+    padding: 13px;
+    border-radius: 19px;
+    margin-bottom: 14px;
+  }
+  .radio-locaus-fundo {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(8, 8, 12, 0.96) 0%,
+        rgba(8, 8, 12, 0.88) 52%,
+        rgba(8, 8, 12, 0.7) 100%
+      ),
+      var(--radio-logo),
+      linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--radio-cor) 44%, #09090c),
+        color-mix(in srgb, var(--radio-cor2) 36%, #09090c)
+      );
+    background-position:
+      0 0,
+      right -16px center,
+      0 0;
+    background-size:
+      auto,
+      auto 48%,
+      auto;
+  }
+  .radio-locaus-top,
+  .radio-locaus-estacoes-wrap,
+  .radio-locaus-player,
+  .radio-locaus-erro {
+    margin-right: 0 !important;
+  }
+  .radio-locaus-estacoes-wrap {
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .radio-locaus-seta {
+    width: 29px;
+    height: 29px;
+  }
+  .radio-locaus-top {
+    padding-right: 82px;
+  }
+  .radio-locaus-live {
+    display: none;
+  }
+  .radio-locaus-art {
+    top: 11px;
+    right: 10px;
+    width: 74px;
+    height: 46px;
+    padding: 4px;
+    border-radius: 11px;
+    transform: none;
+    animation: radio-logo-entra-mobile 0.3s ease;
+  }
+  @keyframes radio-logo-entra-mobile {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  .radio-locaus-top {
+    margin-bottom: 10px;
+  }
+  .radio-locaus-titulo small {
+    display: none;
+  }
+  .radio-locaus-live {
+    padding: 4px 7px;
+    font-size: 7.5px;
+    letter-spacing: 0.06em;
+  }
+  .radio-locaus-estacoes {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin: 0;
+    padding: 1px 2px 4px;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .radio-locaus-estacoes::-webkit-scrollbar {
+    display: none;
+  }
+  .radio-locaus-estacao {
+    flex: 1 0 auto;
+    min-width: 142px;
+    padding: 8px 9px;
+    border-radius: 12px;
+    scroll-snap-align: start;
+  }
+  .radio-locaus-estacao-top {
+    gap: 5px;
+  }
+  .radio-locaus-estacao-nome {
+    font-size: 10.5px;
+  }
+  .radio-locaus-estacao-gta {
+    height: 19px;
+    max-width: 44px;
+  }
+  .radio-locaus-gta-actual {
+    height: 17px;
+    max-width: 38px;
+  }
+  .radio-locaus-estacao small {
+    font-size: 7px;
+  }
+  .radio-locaus-player {
+    gap: 10px;
+    padding: 10px;
+    border-radius: 14px;
+  }
+  .radio-locaus-play {
+    width: 44px;
+    height: 44px;
+  }
+  .radio-locaus-faixa {
+    font-size: 13px;
+  }
+  .radio-locaus-artista {
+    font-size: 10.5px;
+  }
+  .radio-locaus-seguinte {
+    display: none;
+  }
+  .radio-locaus-volume {
+    display: none;
+  }
+  .radio-locaus-lista-btn {
+    height: 36px;
+    padding: 0 8px;
+    font-size: 8px;
+  }
+  .radio-locaus-som {
+    width: 36px;
+    height: 36px;
+  }
+  .mobile-radio-holder {
+    width: 100%;
+  }
+}
+
+/* ============================================================
+   LISTA DA ESTAÇÃO (modal apenas para visualizar)
+   ============================================================ */
+.radio-lista-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(4, 4, 7, 0.78);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  animation: radio-lista-overlay-in 0.2s ease;
+}
+
+@keyframes radio-lista-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.radio-lista-modal {
+  width: min(540px, 100%);
+  max-height: min(82vh, 720px);
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 46%, rgba(255, 255, 255, 0.16));
+  background:
+    radial-gradient(110% 70% at 100% 0%, color-mix(in srgb, var(--radio-cor) 20%, transparent), transparent 60%),
+    linear-gradient(150deg, color-mix(in srgb, var(--radio-cor2) 16%, #0d0d12), #09090d 60%);
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  animation: radio-lista-modal-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes radio-lista-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.radio-lista-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.radio-lista-head-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.radio-lista-logo {
+  width: 72px;
+  height: 56px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  padding: 4px;
+  border-radius: 12px;
+  background: #050507;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 38%, rgba(255, 255, 255, 0.12));
+}
+
+.radio-lista-titulos {
+  min-width: 0;
+}
+
+.radio-lista-titulos small {
+  display: block;
+  color: color-mix(in srgb, var(--radio-cor) 72%, #ffffff);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-lista-titulos h3 {
+  margin: 3px 0 0;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.radio-lista-titulos p {
+  margin: 3px 0 0;
+  color: #8e8e9a;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.radio-lista-fechar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #dcdce4;
+  cursor: pointer;
+}
+
+.radio-lista-fechar:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.radio-lista-aviso {
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(0, 0, 0, 0.2);
+  color: #8f8f9b;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.radio-lista-faixas {
+  margin: 0;
+  padding: 6px 8px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.radio-lista-faixas::-webkit-scrollbar {
+  width: 6px;
+}
+
+.radio-lista-faixas::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--radio-cor) 35%, rgba(255, 255, 255, 0.16));
+}
+
+.radio-lista-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+.radio-lista-item + .radio-lista-item {
+  margin-top: 2px;
+}
+
+.radio-lista-item.is-atual {
+  border-color: color-mix(in srgb, var(--radio-cor) 42%, transparent);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--radio-cor) 20%, transparent), transparent),
+    rgba(255, 255, 255, 0.04);
+}
+
+.radio-lista-num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #a4a4ae;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.radio-lista-item.is-atual .radio-lista-num {
+  background: var(--radio-cor);
+  color: var(--radio-tinta);
+}
+
+.radio-lista-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.radio-lista-info strong {
+  color: #f1f1f5;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-lista-info small {
+  margin-top: 1px;
+  color: #8d8d98;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-lista-item.is-atual .radio-lista-info strong {
+  color: #fff;
+}
+
+.radio-lista-dur {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: 0 0 auto;
+  color: #858591;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.radio-lista-dur em {
+  font-style: normal;
+  color: color-mix(in srgb, var(--radio-cor) 72%, #ffffff);
+  font-size: 7px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.radio-lista-foot {
+  padding: 10px 16px 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  color: #7e7e8a;
+  font-size: 9.5px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+@media (max-width: 1023px) {
+  .radio-lista-overlay {
+    align-items: flex-end;
+    padding: 8px;
+  }
+  .radio-lista-modal {
+    width: 100%;
+    max-height: 88vh;
+    border-radius: 22px 22px 18px 18px;
+  }
+  .radio-lista-head {
+    padding: 14px 13px 10px;
+  }
+  .radio-lista-logo {
+    width: 58px;
+    height: 46px;
+  }
+  .radio-lista-titulos h3 {
+    font-size: 17px;
+  }
+  .radio-lista-faixas {
+    padding: 5px 6px;
+  }
+  .radio-lista-item {
+    padding: 8px 8px;
+  }
+}
+
+/* ============================================================
+   ISLAND GLOBAL DA RÁDIO (nalguma página que não a inicial)
+   ============================================================ */
+.radio-island {
+  position: fixed;
+  top: max(9px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: min(430px, calc(100vw - 130px));
+  min-width: 0;
+  padding: 7px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 58%, rgba(255, 255, 255, 0.18));
+  background: #0b0b0f;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.55),
+    0 0 0 1px color-mix(in srgb, var(--radio-cor) 10%, transparent);
+  transform: translateX(-50%);
+  overflow: hidden;
+  animation: radio-island-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes radio-island-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+.radio-island-fundo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: #0b0b0f;
+  background-image:
+    linear-gradient(100deg, rgba(7, 7, 11, 0.97) 0%, rgba(7, 7, 11, 0.9) 48%, rgba(7, 7, 11, 0.68) 100%),
+    var(--radio-logo),
+    linear-gradient(135deg, color-mix(in srgb, var(--radio-cor) 42%, #09090c), color-mix(in srgb, var(--radio-cor2) 34%, #09090c));
+  background-position:
+    0 0,
+    right -30px center,
+    0 0;
+  background-size:
+    auto,
+    auto 185%,
+    auto;
+  background-repeat: no-repeat;
+  background-blend-mode: normal, screen, normal;
+}
+
+.radio-island > :not(.radio-island-fundo) {
+  position: relative;
+  z-index: 1;
+}
+
+.radio-island-play {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--radio-cor) 72%, rgba(255, 255, 255, 0.35));
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--radio-cor) 72%, #ffffff),
+    var(--radio-cor) 52%,
+    var(--radio-cor2)
+  );
+  color: var(--radio-tinta);
+  cursor: pointer;
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--radio-cor) 34%, transparent);
+}
+
+.radio-island-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.radio-island-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.radio-island-estacao {
+  color: var(--radio-cor);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-island-gta {
+  display: block;
+  width: auto;
+  height: 12px;
+  max-width: 26px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.radio-island-freq {
+  color: #8d8d98;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.radio-island-faixa {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 850;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-island-artista {
+  color: #a1a1ac;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.radio-island-barra {
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.radio-island-barra > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--radio-cor), var(--radio-cor2));
+  transition: width 0.9s linear;
+}
+
+.radio-island-controlos {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+
+.radio-island-btn {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.055);
+  color: #d7d7df;
+  cursor: pointer;
+}
+
+.radio-island-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.radio-island-btn.is-fechar {
+  color: #fca5a5;
+}
+
+@media (max-width: 1023px) {
+  .radio-island {
+    top: max(7px, env(safe-area-inset-top));
+    width: min(430px, calc(100vw - 128px));
+    max-width: none;
+    gap: 7px;
+    padding: 6px 7px;
+  }
+  .radio-island-play {
+    width: 36px;
+    height: 36px;
+  }
+  .radio-island-faixa {
+    font-size: 11.5px;
+  }
+  .radio-island-artista {
+    font-size: 9px;
+  }
+  .radio-island-btn {
+    width: 29px;
+    height: 29px;
+  }
+}
+
+@media (max-width: 420px) {
+  .radio-island-freq,
+  .radio-island-gta {
+    display: none;
+  }
+  .radio-island-controlos .radio-island-btn:first-child {
+    display: none;
+  }
+}

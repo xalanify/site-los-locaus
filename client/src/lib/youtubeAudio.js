@@ -126,3 +126,6 @@ export function pararYoutube() {
 export function youtubePronto() {
   return Boolean(player)
 }
+
+/** Carrega a IFrame API uma única vez (partilhado com a Rádio Locaus). */
+export const carregarYoutubeApi = carregarApi

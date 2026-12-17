@@ -673,8 +673,10 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
     setProgress(0)
     setEnvio({ total: file ? file.size : 0, enviado: 0, inicio: Date.now(), fase: 'enviar' })
     // 1) publicação automática no YouTube (sem limite de tamanho)
-    if (await enviarParaYouTube(qs)) return
-    // 2) tenta subir direto ao Supabase (o vídeo não passa pelo site)
+    //    Se estiver indisponível e o vídeo couber no limite direto, cai
+    //    automaticamente para a subida direta ao Storage.
+    if (vaiParaYT && (await enviarParaYouTube(qs))) return
+    // 2) tenta subir direto ao Storage (o vídeo não passa pelo site)
     if (await enviarDireto(qs)) return
     // 3) fallback: envio pelo servidor (servidor local ou vídeos pequenos)
     enviarPeloServidor(qs)
@@ -717,9 +719,11 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
     return /quota|rate.?limit|upload.?limit|daily.?limit/i.test(s)
   }
 
+  const podeCairNoDireto = () => !!(file && file.size <= maxMB * 1048576)
+
   const enviarParaYouTube = async (qs) => {
-    // sem YouTube configurado -> continua pelo Supabase (como dantes)
-    if (!ytEstado || !ytEstado.configurado) return false
+    // sem YouTube configurado ou indisponível -> continua pelo Storage
+    if (!ytEstado || !ytEstado.configurado || !ytEstado.disponivel) return false
     if (canceladoRef.current) return false
 
     try {
@@ -731,13 +735,37 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
       })
       const td = await t.json().catch(() => null)
       if (!t.ok) {
+        const msg = (td && (td.aviso || td.error)) || 'Não consegui autorizar a publicação.'
+        const podeDireto = podeCairNoDireto()
+        if (podeDireto && (t.status === 429 || t.status === 502 || t.status === 503 || t.status === 401)) {
+          setYtEstado((s) => ({
+            ...(s || {}),
+            disponivel: false,
+            aviso:
+              (td && td.aviso) ||
+              'A publicação automática no YouTube está indisponível de momento.',
+          }))
+          return false
+        }
         if (t.status === 429) {
-          await avisoQuota((td && (td.aviso || td.error)) || 'Publicações esgotadas por hoje.', null)
+          await avisoQuota(msg, null)
           return true
         }
-        if (t.status === 503) return false // não configurado -> Supabase
+        if (t.status === 503) return false // não configurado -> Storage
+        if (t.status === 502 || t.status === 401) {
+          setYtEstado((s) => ({
+            ...(s || {}),
+            disponivel: false,
+            aviso: 'A publicação automática no YouTube está indisponível de momento.',
+          }))
+          setProgress(-1)
+          setError(
+            `A publicação automática no YouTube está indisponível de momento e o vídeo tem mais de ${maxMB} MB — corta o vídeo para ficar abaixo de ${maxMB} MB.`,
+          )
+          return true
+        }
         setProgress(-1)
-        setError((td && td.error) || 'Não consegui autorizar a publicação.')
+        setError(msg)
         return true
       }
       if (td && td.estado) setYtEstado(td.estado)
@@ -773,7 +801,28 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
       )
       if (!ini.ok) {
         const e = await ini.json().catch(() => null)
-        if (eQuota(ini.status, e)) {
+        const quota = eQuota(ini.status, e)
+        if (podeCairNoDireto()) {
+          setYtEstado((s) => ({
+            ...(s || {}),
+            disponivel: false,
+            aviso: quota
+              ? 'As publicações automáticas esgotaram por hoje.'
+              : 'A publicação automática no YouTube está indisponível de momento.',
+          }))
+          if (quota) {
+            fetch('/api/clips/pub/esgotado', {
+              method: 'POST',
+              headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+              body: JSON.stringify({ contador: td.contador, motivo: 'quota esgotada no YouTube' }),
+            })
+              .then((r) => r.json())
+              .then((d) => d && setYtEstado(d))
+              .catch(() => {})
+          }
+          return false
+        }
+        if (quota) {
           await avisoQuota('As publicações automáticas esgotaram por hoje.', td.contador)
           return true
         }
@@ -1622,9 +1671,10 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-yellow-400" />
                     <p>
                       <span className="font-black text-white">
-                        {ytEstado.aviso || 'Publicações esgotadas por hoje.'}
+                        {ytEstado.aviso || 'Publicação automática no YouTube indisponível.'}
                       </span>{' '}
-                      Podes guardar o clip e voltar a publicar quando o aviso desaparecer.
+                      Podes publicar na mesma — o clip é enviado diretamente para o site (máx.{' '}
+                      {maxMB} MB).
                     </p>
                   </div>
                 )

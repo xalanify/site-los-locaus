@@ -1,7 +1,8 @@
 const express = require('express');
 const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
 const { getDb } = require('../database');
-const { requireUser, requireUserOrAdmin, attachAuth } = require('../middleware/auth');
+const { requireUser, requireUserOrAdmin, attachAuth, JWT_SECRET } = require('../middleware/auth');
 const storage = require('../storage');
 const { CLIP_GAME_IDS } = require('../clipGames');
 const { notify, notifyTodos } = require('../notify');
@@ -23,6 +24,34 @@ const EXT_BY_TYPE = {
   'video/quicktime': '.mov',
   'video/x-m4v': '.m4v',
 };
+
+/* Os ficheiros são servidos pelo próprio site em /api/files/...;
+   para os conferir a partir do servidor (HEAD/GET) precisamos do
+   endereço absoluto do pedido atual (local ou produção). */
+function origemPedido(req) {
+  try {
+    const proto =
+      String((req.headers && req.headers['x-forwarded-proto']) || req.protocol || 'https')
+        .split(',')[0]
+        .trim() || 'https';
+    const host = String((req.headers && req.headers['x-forwarded-host']) || req.get('host') || '')
+      .split(',')[0]
+      .trim();
+    if (host) return `${proto}://${host}`;
+  } catch {
+    /* usa o fallback abaixo */
+  }
+  const base = String(process.env.SITE_URL || '').replace(/\/+$/, '');
+  if (base) return base;
+  return `http://localhost:${process.env.PORT || 3001}`;
+}
+
+function urlAbsoluta(base, url) {
+  const u = String(url || '');
+  if (/^https?:\/\//i.test(u)) return u;
+  const b = String(base || '').replace(/\/+$/, '');
+  return b + (u.startsWith('/') ? u : '/' + u);
+}
 
 // Um clip privado só é visível ao dono (e ao admin)
 function canSee(clip, auth) {
@@ -67,11 +96,11 @@ function lerPlaylist(valor) {
    mesmo caminho. Se falhar (ou não houver ffmpeg) fica tudo como
    estava — nunca é bloqueio.
    ============================================================ */
-function otimizarClip(file) {
+function otimizarClip(file, base) {
   if (!disponivel() || !file) return;
   setImmediate(async () => {
     try {
-      const r = await fetch(storage.publicUrl(BUCKET, file));
+      const r = await fetch(urlAbsoluta(base, storage.publicUrl(BUCKET, file)));
       if (!r.ok) return;
       const original = Buffer.from(await r.arrayBuffer());
       const novo = await transcodificar(original);
@@ -414,7 +443,8 @@ router.post('/confirm', requireUserOrAdmin, async (req, res) => {
     }
 
     // o vídeo tem mesmo de estar no Storage (e dentro do limite)
-    const url = storage.publicUrl(BUCKET, file);
+    const base = origemPedido(req);
+    const url = urlAbsoluta(base, storage.publicUrl(BUCKET, file));
     const head = await fetch(url, { method: 'HEAD' });
     if (!head.ok) {
       return res.status(400).json({ error: 'O vídeo não chegou ao Supabase — tenta outra vez.' });
@@ -437,7 +467,7 @@ router.post('/confirm', requireUserOrAdmin, async (req, res) => {
         if (!/^[a-f0-9]{32}\.[a-z0-9]{2,5}$/i.test(f)) {
           return res.status(400).json({ error: 'Um dos clips da sequência é inválido.' });
         }
-        const u = storage.publicUrl(BUCKET, f);
+        const u = urlAbsoluta(base, storage.publicUrl(BUCKET, f));
         const h = await fetch(u, { method: 'HEAD' });
         if (!h.ok) {
           return res.status(400).json({ error: 'Um dos clips não chegou ao Supabase — tenta outra vez.' });
@@ -505,8 +535,8 @@ router.post('/confirm', requireUserOrAdmin, async (req, res) => {
       .catch(() => {});
     res.json((await decorate(db, [row], req.auth))[0]);
     // em segundo plano: passa a 720p H.264 (pesa menos no telemóvel)
-    if (playlist.length) for (const item of playlist) otimizarClip(item.file);
-    else otimizarClip(file);
+    if (playlist.length) for (const item of playlist) otimizarClip(item.file, base);
+    else otimizarClip(file, base);
   } catch (error) {
     console.error('Erro clips confirm:', error.message);
     res.status(500).json({ error: 'Erro ao guardar o clip.' });
@@ -845,7 +875,25 @@ router.get('/:id/stream', attachAuth, async (req, res) => {
     const id = Number(req.params.id);
     const clip = await db.prepare('SELECT * FROM clips WHERE id = ?').get(id);
     if (!clip) return res.status(404).json({ error: 'Clip não encontrado' });
-    if (!canSee(clip, req.auth)) return res.status(403).json({ error: 'Clip privado' });
+    // A tag <video> não consegue enviar o cabeçalho Authorization;
+    // para clips privados aceitamos também o token na query (?token=).
+    let auth = req.auth;
+    if (!auth) {
+      const qt = String(req.query.token || req.query.t || '');
+      if (qt) {
+        try {
+          const payload = jwt.verify(qt, JWT_SECRET);
+          if (payload.uid || payload.admin) {
+            auth = {};
+            if (payload.admin) auth.admin = true;
+            if (payload.uid) auth.uid = Number(payload.uid);
+          }
+        } catch {
+          /* token inválido -> 403 abaixo */
+        }
+      }
+    }
+    if (!canSee(clip, auth)) return res.status(403).json({ error: 'Clip privado' });
     // vídeo remoto: não tem ficheiro nosso para servir
     if (clip.youtube_id) return res.status(404).json({ error: 'Sem ficheiro para transferir' });
     res.redirect(storage.publicUrl(BUCKET, clip.file));
@@ -920,7 +968,7 @@ router.post(
       if (!row) return res.status(500).json({ error: 'Erro ao guardar o clip' });
       res.json((await decorate(db, [row], req.auth))[0]);
       // em segundo plano: passa a 720p H.264 (pesa menos no telemóvel)
-      otimizarClip(file);
+      otimizarClip(file, origemPedido(req));
     } catch (error) {
       console.error('Erro clips POST:', error.message);
       if (/413|EntityTooLarge|maximum allowed|Payload too large/i.test(error.message || '')) {

@@ -30,7 +30,7 @@ import AvatarImg from './AvatarImg'
 import LiveBadge from './LiveBadge'
 import Estado from './Estado'
 import ClipPlaylistPlayer from './ClipPlaylistPlayer'
-import { authHeaders, mmss } from '../lib/auth'
+import { authHeaders, mmss, clipVideoUrl } from '../lib/auth'
 import { CLIP_GAMES, gameLabel } from '../data/clipGames'
 import { confirmar, toast } from './Feedback'
 import { videoComecou, videoParou } from '../lib/musicaPerfil'
@@ -1473,7 +1473,7 @@ export default function ClipCard({
         ) : (
           <video
             ref={videoRef}
-            src={c.url}
+            src={clipVideoUrl(c.url)}
             controls
             preload="metadata"
             playsInline

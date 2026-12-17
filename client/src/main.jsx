@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { LiveProvider } from './lib/live'
+import { RadioProvider } from './components/RadioProvider'
+import RadioIsland from './components/RadioIsland'
 import './index.css'
 import './kova.css'
 import './noir.css'
@@ -10,6 +12,7 @@ import './editorial.css'
 import './liquid.css'
 import './mobile.css'
 import './gta6.css'
+import './radio.css'
 import { registarSW } from './lib/pwa'
 import { initLiquidSite } from './lib/liquidSite'
 
@@ -112,9 +115,12 @@ if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
-      <LiveProvider>
-        <App />
-      </LiveProvider>
+      <RadioProvider>
+        <LiveProvider>
+          <App />
+          <RadioIsland />
+        </LiveProvider>
+      </RadioProvider>
     </BrowserRouter>
   </React.StrictMode>,
 )

@@ -24,6 +24,7 @@ import MoedaLocaus from './MoedaLocaus'
 import MobileTournaments from './MobileTournaments'
 import InstalarApp from './InstalarApp'
 import Gta6MobileCard from './Gta6MobileCard'
+import RadioLocaus from './RadioLocaus'
 import { authHeaders } from '../lib/auth'
 
 /* ============================================================
@@ -150,6 +151,11 @@ export default function MobileHome({ user, onMenu }) {
       initial="hidden"
       animate="show"
     >
+      {/* Rádio Locaus — logo no início da página inicial */}
+      <motion.div variants={item} className="mobile-radio-holder">
+        <RadioLocaus variante="mobile" />
+      </motion.div>
+
       {/* GTA 6 — primeiro card da home */}
       <motion.div variants={item}>
         <Gta6MobileCard />

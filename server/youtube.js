@@ -90,7 +90,16 @@ function msAteReset() {
 const estado = [];
 
 function slot(i) {
-  if (!estado[i]) estado[i] = { contados: 0, esgotadoAte: 0, motivo: null, token: null, tokenExpira: 0 };
+  if (!estado[i]) {
+    estado[i] = {
+      contados: 0,
+      esgotadoAte: 0,
+      motivo: null,
+      motivoTipo: null,
+      token: null,
+      tokenExpira: 0,
+    };
+  }
   return estado[i];
 }
 
@@ -105,6 +114,7 @@ function garantirDia() {
       if (s.esgotadoAte && agora >= s.esgotadoAte) {
         s.esgotadoAte = 0;
         s.motivo = null;
+        s.motivoTipo = null;
       }
     }
   }
@@ -115,6 +125,7 @@ function esgotado(i) {
   if (s.esgotadoAte && Date.now() >= s.esgotadoAte) {
     s.esgotadoAte = 0;
     s.motivo = null;
+    s.motivoTipo = null;
   }
   return !!s.esgotadoAte;
 }
@@ -159,6 +170,7 @@ async function tokenDe(i) {
     if (d.error === 'invalid_grant') {
       s.esgotadoAte = Date.now() + msAteReset();
       s.motivo = 'refresh token inválido — renova as credenciais';
+      s.motivoTipo = 'token';
     }
     throw Object.assign(
       new Error(
@@ -189,6 +201,7 @@ function proximo() {
     if (slot(i).contados >= LIMITE) {
       slot(i).esgotadoAte = Date.now() + msAteReset();
       slot(i).motivo = 'limite diário atingido';
+      slot(i).motivoTipo = 'limite';
       continue;
     }
     return i;
@@ -203,6 +216,7 @@ function registarUpload(i) {
   if (s.contados >= LIMITE) {
     s.esgotadoAte = Date.now() + msAteReset();
     s.motivo = 'limite diário atingido';
+    s.motivoTipo = 'limite';
   }
 }
 
@@ -211,6 +225,7 @@ function marcarEsgotado(i, motivo) {
   const s = slot(i);
   s.esgotadoAte = Date.now() + msAteReset();
   s.motivo = motivo || 'quota esgotada';
+  s.motivoTipo = 'quota';
 }
 
 /* ---------------------------------------------------------------
@@ -248,6 +263,10 @@ function estadoPublico() {
   });
 
   const disponivel = restantes > 0;
+  const falhaToken =
+    !disponivel &&
+    pubs.length > 0 &&
+    pubs.every((_, i) => esgotado(i) && slot(i).motivoTipo === 'token');
   return {
     configurado: true,
     disponivel,
@@ -257,9 +276,11 @@ function estadoPublico() {
     contadores,
     aviso: disponivel
       ? null
-      : 'As publicações automáticas esgotaram por hoje. Novas publicações ' +
-        formatarReset(resetEm) +
-        '.',
+      : falhaToken
+        ? 'A publicação automática no YouTube está indisponível de momento.'
+        : 'As publicações automáticas esgotaram por hoje. Novas publicações ' +
+          formatarReset(resetEm) +
+          '.',
   };
 }
 
