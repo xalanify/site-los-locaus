@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Sparkles, X, Pencil, ArrowRight } from 'lucide-react'
+import { X, Pencil } from 'lucide-react'
 import { authHeaders } from '../lib/auth'
 import { BANNERS_REMOVIDOS, FUNDOS_REMOVIDOS } from '../data/temasPerfil'
-
-const CHAVE = 'locaus:novidades:2026-12-18-gta6-disponivel'
 
 const NOMES_BANNER = {
   g02: 'Banner 02',
@@ -24,18 +22,12 @@ export default function AvisosIniciais({ user }) {
   const navigate = useNavigate()
   const [perfil, setPerfil] = useState(user)
   const [carregado, setCarregado] = useState(false)
-  const [novidades, setNovidades] = useState(false)
   const [situacao, setSituacao] = useState(false)
-
-  useEffect(() => {
-    document.body.classList.toggle('aviso-novidades', novidades)
-    return () => document.body.classList.remove('aviso-novidades')
-  }, [novidades])
   const decidido = useRef(false)
 
   useEffect(() => {
     if (!user?.id) return undefined
-    // Bloqueia a moeda diária até este aviso decidir se abre.
+    // Mantém os outros avisos à espera enquanto verificamos o perfil.
     window.__novidadesAberta = true
     return () => {
       window.__novidadesAberta = false
@@ -65,44 +57,15 @@ export default function AvisosIniciais({ user }) {
   useEffect(() => {
     if (!carregado || !user?.id || decidido.current) return
     decidido.current = true
-    const chave = `${CHAVE}:${user.id}`
-    let visto = false
-    try {
-      visto = localStorage.getItem(chave) === '1'
-    } catch {
-      visto = false
-    }
-    if (!visto) {
-      setNovidades(true)
-      window.__novidadesAberta = true
-    } else if (temRemovido) {
+    if (temRemovido) {
       setSituacao(true)
       window.__novidadesAberta = true
     } else {
-      // Não há novidades nem aviso de perfil: liberta o bloqueio para
-      // os outros avisos (ex.: bónus de Natal) poderem aparecer.
       window.__novidadesAberta = false
       window.dispatchEvent(new Event('locaus:novidades-fechou'))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregado, user?.id])
-
-  const fecharNovidades = (naoMostrar = false) => {
-    if (naoMostrar === true) {
-      try {
-        localStorage.setItem(`${CHAVE}:${user.id}`, '1')
-      } catch {
-        /* nada */
-      }
-    }
-    setNovidades(false)
-    if (temRemovido) {
-      window.setTimeout(() => setSituacao(true), 220)
-    } else {
-      window.__novidadesAberta = false
-      window.dispatchEvent(new Event('locaus:novidades-fechou'))
-    }
-  }
 
   const fecharSituacao = () => {
     setSituacao(false)
@@ -115,124 +78,88 @@ export default function AvisosIniciais({ user }) {
     navigate('/perfil/editar')
   }
 
-  const instalarGta6 = () => {
-    fecharNovidades(true)
-    navigate('/gta6')
-  }
-
   if (!user?.id) return null
-
-  const modal = (conteudo, onFechar, largura = 'max-w-3xl') =>
-    createPortal(
-      <div
-        className="aviso-overlay fixed inset-0 z-[125] flex items-center justify-center bg-black/80 p-3 sm:p-5"
-        onClick={onFechar}
-        role="presentation"
-      >
-        <div
-          className={`aviso-sheet flex max-h-[92dvh] w-full ${largura} flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#14110c] shadow-2xl`}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {conteudo}
-        </div>
-      </div>,
-      document.body,
-    )
 
   return (
     <>
-      {novidades &&
-        modal(
-          <>
-            <header className="border-b border-white/10 px-5 py-4">
-              <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#e4cf9f]">
-                <Sparkles className="h-3 w-3" /> Novidades
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-black text-white">
-                GTA 6 já está disponível!
-              </h2>
-            </header>
-
-            <div className="px-5 py-5">
-              <button
-                type="button"
-                onClick={instalarGta6}
-                className="ui-btn ui-btn-primary ui-btn-sm w-full justify-center"
-                title="Ir para a página de instalação do GTA 6"
-              >
-                Instalar <ArrowRight className="h-3.5 w-3.5" />
-              </button>
-            </div>
-
-            <footer className="flex shrink-0 border-t border-white/10 px-5 py-3.5">
-              <button
-                type="button"
-                onClick={() => fecharNovidades(true)}
-                className="ui-btn ui-btn-ghost ui-btn-sm w-full justify-center"
-              >
-                Não mostrar novamente
-              </button>
-            </footer>
-          </>,
-          () => fecharNovidades(false),
-          'max-w-md',
-        )}
-
       {situacao &&
-        modal(
-          <>
-            <header className="flex items-start justify-between gap-3 border-b border-amber-400/20 bg-amber-500/[0.07] px-5 py-4">
-              <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">
-                  Atualização do perfil
+        createPortal(
+          <div
+            className="aviso-overlay fixed inset-0 z-[125] flex items-center justify-center bg-black/80 p-3 sm:p-5"
+            onClick={fecharSituacao}
+            role="presentation"
+          >
+            <div
+              className="aviso-sheet flex max-h-[92dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#14110c] shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <header className="flex items-start justify-between gap-3 border-b border-amber-400/20 bg-amber-500/[0.07] px-5 py-4">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">
+                    Atualização do perfil
+                  </p>
+                  <h2 className="mt-1 font-display text-2xl font-black text-white">
+                    {bannerRemovido && fundoRemovido
+                      ? 'O teu banner e fundo foram removidos'
+                      : bannerRemovido
+                        ? 'O teu banner foi removido'
+                        : 'O teu fundo foi removido'}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={fecharSituacao}
+                  className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/5 text-zinc-300 hover:bg-white/10"
+                  aria-label="Fechar"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </header>
+
+              <div className="space-y-3 px-5 py-5 text-sm leading-relaxed text-zinc-400">
+                {bannerRemovido && (
+                  <p>
+                    O banner{' '}
+                    <b className="text-white">
+                      {NOMES_BANNER[perfil.banner_id] || perfil.banner_id}
+                    </b>{' '}
+                    já não existe. O teu perfil está a usar o banner padrão.
+                  </p>
+                )}
+                {fundoRemovido && (
+                  <p>
+                    O fundo{' '}
+                    <b className="text-white">
+                      {NOMES_FUNDO[perfil.background_id] || perfil.background_id}
+                    </b>{' '}
+                    já não existe. O teu perfil está a usar o fundo padrão.
+                  </p>
+                )}
+                <p>
+                  Escolhe um novo visual no editor do perfil para ficares com o teu estilo outra
+                  vez.
                 </p>
-                <h2 className="mt-1 font-display text-2xl font-black text-white">
-                  {bannerRemovido && fundoRemovido
-                    ? 'O teu banner e fundo foram removidos'
-                    : bannerRemovido
-                      ? 'O teu banner foi removido'
-                      : 'O teu fundo foi removido'}
-                </h2>
               </div>
-              <button
-                type="button"
-                onClick={fecharSituacao}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/5 text-zinc-300 hover:bg-white/10"
-                aria-label="Fechar"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </header>
 
-            <div className="space-y-3 px-5 py-5 text-sm leading-relaxed text-zinc-400">
-              {bannerRemovido && (
-                <p>
-                  O banner <b className="text-white">{NOMES_BANNER[perfil.banner_id] || perfil.banner_id}</b>{' '}
-                  já não existe. O teu perfil está a usar o banner padrão.
-                </p>
-              )}
-              {fundoRemovido && (
-                <p>
-                  O fundo <b className="text-white">{NOMES_FUNDO[perfil.background_id] || perfil.background_id}</b>{' '}
-                  já não existe. O teu perfil está a usar o fundo padrão.
-                </p>
-              )}
-              <p>
-                Escolhe um novo visual no editor do perfil para ficares com o teu estilo outra vez.
-              </p>
+              <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-white/10 px-5 py-3.5">
+                <button
+                  type="button"
+                  onClick={fecharSituacao}
+                  className="ui-btn ui-btn-ghost ui-btn-sm"
+                >
+                  Agora não
+                </button>
+                <button
+                  type="button"
+                  onClick={editarPerfil}
+                  className="ui-btn ui-btn-primary ui-btn-sm"
+                >
+                  <Pencil className="h-3.5 w-3.5" /> Editar perfil
+                </button>
+              </footer>
             </div>
-
-            <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-white/10 px-5 py-3.5">
-              <button type="button" onClick={fecharSituacao} className="ui-btn ui-btn-ghost ui-btn-sm">
-                Agora não
-              </button>
-              <button type="button" onClick={editarPerfil} className="ui-btn ui-btn-primary ui-btn-sm">
-                <Pencil className="h-3.5 w-3.5" /> Editar perfil
-              </button>
-            </footer>
-          </>,
-          fecharSituacao,
-          'max-w-lg',
+          </div>,
+          document.body,
         )}
     </>
   )
