@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Ilustração: instalar os ports do Clancy e do Vodka com o Xalana Ports e aviso de compilação de pipelines e shaders">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0a08"/>
+      <stop offset="0.55" stop-color="#100d0a"/>
+      <stop offset="1" stop-color="#17110b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.05" r="0.65">
+      <stop offset="0" stop-color="#d9b37a" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#d9b37a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9b37a"/>
+      <stop offset="1" stop-color="#f0d9ab"/>
+    </linearGradient>
+    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#d9b37a" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect width="1200" height="675" fill="url(#glow)"/>
+
+  <text x="64" y="72" fill="#d9b37a" font-family="'Courier New', monospace" font-size="18" font-weight="700" letter-spacing="5">PASSO 04</text>
+  <text x="64" y="122" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="1">XALANA PORTS</text>
+
+  <!-- Janela Xalana Ports -->
+  <g filter="url(#shadow)">
+    <rect x="64" y="154" width="1072" height="330" rx="24" fill="#14110d" stroke="#3b3024" stroke-width="2"/>
+    <rect x="64" y="154" width="1072" height="52" rx="24" fill="#1a1611"/>
+    <rect x="64" y="180" width="1072" height="26" fill="#1a1611"/>
+  </g>
+  <circle cx="98" cy="180" r="7" fill="#d9b37a" opacity="0.85"/>
+  <circle cx="122" cy="180" r="7" fill="#8c8173" opacity="0.6"/>
+  <circle cx="146" cy="180" r="7" fill="#8c8173" opacity="0.4"/>
+  <text x="250" y="186" fill="#c8c0b3" font-family="'Courier New', monospace" font-size="15" letter-spacing="2">XALANAPORTS · INSTALAR PORTS</text>
+
+  <!-- Port Clancy -->
+  <rect x="100" y="236" width="478" height="210" rx="18" fill="#1a1510" stroke="#d9b37a" stroke-opacity="0.38" stroke-width="2"/>
+  <rect x="128" y="264" width="68" height="68" rx="16" fill="#d9b37a" fill-opacity="0.15" stroke="#d9b37a" stroke-opacity="0.4"/>
+  <text x="162" y="308" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="20" font-weight="700">C1</text>
+  <text x="220" y="290" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800">Clancy</text>
+  <text x="220" y="316" fill="#c8c0b3" font-family="Inter, Arial, sans-serif" font-size="14">Port disponível para instalar</text>
+  <rect x="128" y="364" width="422" height="52" rx="14" fill="#d9b37a" fill-opacity="0.16" stroke="#d9b37a" stroke-opacity="0.45"/>
+  <text x="339" y="396" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="14" font-weight="700" letter-spacing="2">INSTALAR PORT CLANCY</text>
+
+  <!-- Port Vodka -->
+  <rect x="618" y="236" width="478" height="210" rx="18" fill="#1a1510" stroke="#d9b37a" stroke-opacity="0.38" stroke-width="2"/>
+  <rect x="646" y="264" width="68" height="68" rx="16" fill="#d9b37a" fill-opacity="0.15" stroke="#d9b37a" stroke-opacity="0.4"/>
+  <text x="680" y="308" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="20" font-weight="700">V1</text>
+  <text x="738" y="290" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800">Vodka</text>
+  <text x="738" y="316" fill="#c8c0b3" font-family="Inter, Arial, sans-serif" font-size="14">Port disponível para instalar</text>
+  <rect x="646" y="364" width="422" height="52" rx="14" fill="#d9b37a" fill-opacity="0.16" stroke="#d9b37a" stroke-opacity="0.45"/>
+  <text x="857" y="396" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="14" font-weight="700" letter-spacing="2">INSTALAR PORT VODKA</text>
+
+  <!-- Aviso compilação pipelines/shards -->
+  <rect x="64" y="510" width="1072" height="112" rx="20" fill="#d9b37a" fill-opacity="0.09" stroke="#d9b37a" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="114" cy="566" r="24" fill="none" stroke="#d9b37a" stroke-width="4" stroke-dasharray="38 18"/>
+  <path d="M114 552v16l10 7" fill="none" stroke="#f0d9ab" stroke-width="3.5" stroke-linecap="round"/>
+  <text x="160" y="553" fill="#f0d9ab" font-family="Inter, Arial, sans-serif" font-size="19" font-weight="800">Primeira execução ou atualização</text>
+  <text x="160" y="582" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="16">Pode demorar mais de 20 minutos — está a compilar os pipelines e shaders todos.</text>
+  <text x="160" y="604" fill="#c8c0b3" font-family="Inter, Arial, sans-serif" font-size="14">É normal demorar. Aguarda sem fechar o jogo.</text>
+  <rect x="964" y="542" width="148" height="12" rx="6" fill="#241d15"/>
+  <rect x="964" y="542" width="92" height="12" rx="6" fill="url(#gold)"/>
+  <text x="1112" y="584" text-anchor="end" fill="#8c8173" font-family="'Courier New', monospace" font-size="12" letter-spacing="1">A COMPILAR…</text>
+</svg>

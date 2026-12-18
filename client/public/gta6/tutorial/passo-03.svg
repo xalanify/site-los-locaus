@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Ilustração: criar paginação num SSD com o programa Paginação by Xalana">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0a08"/>
+      <stop offset="0.55" stop-color="#100d0a"/>
+      <stop offset="1" stop-color="#17110b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.18" r="0.6">
+      <stop offset="0" stop-color="#d9b37a" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#d9b37a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9b37a"/>
+      <stop offset="1" stop-color="#f0d9ab"/>
+    </linearGradient>
+    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#d9b37a" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect width="1200" height="675" fill="url(#glow)"/>
+
+  <text x="64" y="72" fill="#d9b37a" font-family="'Courier New', monospace" font-size="18" font-weight="700" letter-spacing="5">PASSO 03</text>
+  <text x="64" y="122" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="1">PAGINAÇÃO NO SSD</text>
+
+  <!-- RAM -->
+  <g filter="url(#shadow)">
+    <rect x="64" y="186" width="312" height="330" rx="24" fill="#14110d" stroke="#3b3024" stroke-width="2"/>
+  </g>
+  <rect x="96" y="224" width="248" height="132" rx="16" fill="#1a1510" stroke="#d9b37a" stroke-opacity="0.35"/>
+  <rect x="118" y="246" width="44" height="88" rx="6" fill="#262019" stroke="#3b3024"/>
+  <rect x="174" y="246" width="44" height="88" rx="6" fill="#262019" stroke="#3b3024"/>
+  <rect x="230" y="246" width="44" height="88" rx="6" fill="#262019" stroke="#3b3024"/>
+  <rect x="286" y="246" width="28" height="88" rx="6" fill="#262019" stroke="#3b3024"/>
+  <path d="M110 360v20M134 360v20M158 360v20M182 360v20M206 360v20M230 360v20M254 360v20M278 360v20M302 360v20M326 360v20" stroke="#8c8173" stroke-width="3" stroke-linecap="round"/>
+
+  <text x="220" y="412" text-anchor="middle" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="31" font-weight="800">16 GB RAM</text>
+  <text x="220" y="442" text-anchor="middle" fill="#c8c0b3" font-family="Inter, Arial, sans-serif" font-size="15">Memória do sistema</text>
+  <rect x="110" y="470" width="220" height="10" rx="5" fill="#241d15"/>
+  <rect x="110" y="470" width="156" height="10" rx="5" fill="#d9b37a"/>
+
+  <!-- Seta -->
+  <path d="M400 352h96" stroke="#d9b37a" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 12"/>
+  <path d="M488 338l18 14-18 14" fill="none" stroke="#d9b37a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="448" y="330" text-anchor="middle" fill="#c8c0b3" font-family="'Courier New', monospace" font-size="13" letter-spacing="2">CRIAR</text>
+
+  <!-- Janela do programa -->
+  <g filter="url(#shadow)">
+    <rect x="524" y="148" width="612" height="390" rx="24" fill="#14110d" stroke="#3b3024" stroke-width="2"/>
+    <rect x="524" y="148" width="612" height="54" rx="24" fill="#1a1611"/>
+    <rect x="524" y="176" width="612" height="26" fill="#1a1611"/>
+  </g>
+  <circle cx="558" cy="175" r="7" fill="#d9b37a" opacity="0.85"/>
+  <circle cx="582" cy="175" r="7" fill="#8c8173" opacity="0.6"/>
+  <circle cx="606" cy="175" r="7" fill="#8c8173" opacity="0.4"/>
+  <text x="700" y="181" fill="#c8c0b3" font-family="'Courier New', monospace" font-size="15" letter-spacing="2">PAGINAÇÃO BY XALANA</text>
+
+  <text x="564" y="246" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="800">Paginação by Xalana</text>
+  <text x="564" y="276" fill="#c8c0b3" font-family="Inter, Arial, sans-serif" font-size="15">Escolhe o SSD e segue as instruções do programa.</text>
+
+  <!-- Cartões de discos -->
+  <rect x="562" y="304" width="252" height="104" rx="16" fill="#1a1510" stroke="#d9b37a" stroke-opacity="0.4" stroke-width="2"/>
+  <text x="586" y="338" fill="#d9b37a" font-family="'Courier New', monospace" font-size="13" letter-spacing="2">SSD DO JOGO</text>
+  <text x="586" y="367" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700">Paginação aqui</text>
+  <rect x="586" y="382" width="204" height="8" rx="4" fill="#241d15"/>
+  <rect x="586" y="382" width="142" height="8" rx="4" fill="url(#gold)"/>
+
+  <rect x="840" y="304" width="252" height="104" rx="16" fill="#15130f" stroke="#3b3024"/>
+  <text x="864" y="338" fill="#8c8173" font-family="'Courier New', monospace" font-size="13" letter-spacing="2">OUTRO SSD</text>
+  <text x="864" y="367" fill="#c8c0b3" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700">Também dá</text>
+  <rect x="864" y="382" width="204" height="8" rx="4" fill="#241d15"/>
+  <rect x="864" y="382" width="92" height="8" rx="4" fill="#8c8173"/>
+
+  <rect x="562" y="436" width="530" height="62" rx="16" fill="#d9b37a" fill-opacity="0.12" stroke="#d9b37a" stroke-opacity="0.35"/>
+  <text x="827" y="473" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="15" font-weight="700" letter-spacing="2">CRIAR PAGINAÇÃO NO SSD</text>
+
+  <!-- Nota -->
+  <rect x="64" y="550" width="476" height="64" rx="16" fill="#15120e" stroke="#3b3024" stroke-dasharray="6 6"/>
+  <text x="92" y="580" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="13" letter-spacing="2">32 GB / 64 GB?</text>
+  <text x="92" y="601" fill="#c8c0b3" font-family="Inter, Arial, sans-serif" font-size="14">Não precisas de paginação.</text>
+  <text x="1140" y="640" text-anchor="end" fill="#8c8173" font-family="'Courier New', monospace" font-size="12" letter-spacing="1">IMAGEM ILUSTRATIVA</text>
+</svg>

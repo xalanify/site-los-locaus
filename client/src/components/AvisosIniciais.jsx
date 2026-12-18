@@ -1,22 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
-import { Sparkles, X, Pencil, ArrowRight, Play, Pause, Music2 } from 'lucide-react'
+import { Sparkles, X, Pencil, ArrowRight } from 'lucide-react'
 import { authHeaders } from '../lib/auth'
-import BannerMedia from './BannerMedia'
-import ProfileCard from './ProfileCard'
-import { carregarMusicas } from './CartaMusical'
-import { pararYoutube } from '../lib/youtubeAudio'
-import { BANNERS, BANNERS_REMOVIDOS, FUNDOS_REMOVIDOS } from '../data/temasPerfil'
-import { BADGES, badgeDe, BadgeGem } from './BadgeGem'
+import { BANNERS_REMOVIDOS, FUNDOS_REMOVIDOS } from '../data/temasPerfil'
 
-const CHAVE = 'locaus:novidades:2026-12-14-gta6-novas-cartas'
-
-const CARTAS_NOVAS_G6 = [
-  { valor: 'g6vigia', nome: 'Carta Vigia' },
-  { valor: 'g6pixel', nome: 'Carta Pixel' },
-  { valor: 'g6verao', nome: 'Carta Verão' },
-]
+const CHAVE = 'locaus:novidades:2026-12-18-gta6-disponivel'
 
 const NOMES_BANNER = {
   g02: 'Banner 02',
@@ -37,33 +26,12 @@ export default function AvisosIniciais({ user }) {
   const [carregado, setCarregado] = useState(false)
   const [novidades, setNovidades] = useState(false)
   const [situacao, setSituacao] = useState(false)
-  const [musicas, setMusicas] = useState({})
-  const [tocando, setTocando] = useState({})
 
   useEffect(() => {
     document.body.classList.toggle('aviso-novidades', novidades)
     return () => document.body.classList.remove('aviso-novidades')
   }, [novidades])
   const decidido = useRef(false)
-
-  useEffect(() => {
-    let vivo = true
-    carregarMusicas().then((itens) => vivo && setMusicas(itens || {}))
-    const aoMudar = () =>
-      carregarMusicas(true).then((itens) => vivo && setMusicas(itens || {}))
-    const aoEstado = (e) => {
-      const d = e?.detail
-      if (!d?.variant) return
-      setTocando((t) => ({ ...t, [d.variant]: Boolean(d.tocando) }))
-    }
-    window.addEventListener('locaus:cartas-musica', aoMudar)
-    window.addEventListener('locaus:carta-estado', aoEstado)
-    return () => {
-      vivo = false
-      window.removeEventListener('locaus:cartas-musica', aoMudar)
-      window.removeEventListener('locaus:carta-estado', aoEstado)
-    }
-  }, [])
 
   useEffect(() => {
     if (!user?.id) return undefined
@@ -120,13 +88,6 @@ export default function AvisosIniciais({ user }) {
   }, [carregado, user?.id])
 
   const fecharNovidades = (naoMostrar = false) => {
-    pararYoutube()
-    setTocando({})
-    try {
-      window.dispatchEvent(new Event('locaus:cartas-parar'))
-    } catch {
-      /* ignora */
-    }
     if (naoMostrar === true) {
       try {
         localStorage.setItem(`${CHAVE}:${user.id}`, '1')
@@ -154,28 +115,10 @@ export default function AvisosIniciais({ user }) {
     navigate('/perfil/editar')
   }
 
-  const lerGta6 = () => {
+  const instalarGta6 = () => {
     fecharNovidades(true)
     navigate('/gta6')
   }
-
-  const verCartas = () => {
-    fecharNovidades(true)
-    navigate('/cosmeticos')
-  }
-
-  const novosBanners = ['g28', 'g29', 'g30']
-    .map((id) => BANNERS.find((b) => b.id === id))
-    .filter(Boolean)
-
-  const novosIcones = [
-    BADGES.find((b) => b.id === 'dev'),
-    BADGES.find((b) => b.id === 'top1'),
-    BADGES.find((b) => b.id === 'previsao1'),
-    BADGES.find((b) => b.id === 'fortnite-rank1'),
-    BADGES.find((b) => b.id === 'cs2-inventory'),
-    badgeDe('streak-5'),
-  ].filter(Boolean)
 
   if (!user?.id) return null
 
@@ -206,96 +149,33 @@ export default function AvisosIniciais({ user }) {
                 <Sparkles className="h-3 w-3" /> Novidades
               </p>
               <h2 className="mt-1 font-display text-2xl font-black text-white">
-                GTA 6 · Novas informações
+                GTA 6 já está disponível!
               </h2>
             </header>
 
-            <div className="overflow-y-auto px-5 py-5">
-              <div className="rounded-2xl border border-[#c9a86a]/35 bg-[#c9a86a]/[0.1] p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#e4cf9f]">
-                  GTA 6
-                </p>
-                <p className="mt-1 text-lg font-black leading-tight text-white">
-                  Há novas informações sobre o GTA 6. Vê já!
-                </p>
-                <button
-                  type="button"
-                  onClick={lerGta6}
-                  className="ui-btn ui-btn-primary ui-btn-sm mt-3"
-                >
-                  Ver <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <div className="mt-5">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#e4cf9f]">
-                  Cartas novas
-                </p>
-                <p className="mt-1 text-[11px] text-zinc-400">
-                  Já disponíveis no mercado de cartas.
-                </p>
-
-                <p className="mt-1.5 text-[11px] font-bold text-[#e4cf9f]">
-                  Todas as cartas custam agora 50 moedas ou menos.
-                </p>
-                <div className="aviso-cartas mt-3">
-                  {CARTAS_NOVAS_G6.map((c) => (
-                    <div key={c.valor} className="aviso-carta">
-                      <ProfileCard
-                        perfil={{ ...(perfil || user || {}), card_style: c.valor }}
-                        variant={c.valor}
-                        jogos={[]}
-                        className="w-full"
-                      />
-                      <p className="aviso-carta-nome">
-                        <Music2 className="h-3 w-3 text-[#e4cf9f]" /> {c.nome}
-                      </p>
-                      {musicas[c.valor]?.url && (
-                        <button
-                          type="button"
-                          className="aviso-carta-play"
-                          onClick={() =>
-                            window.dispatchEvent(
-                              new CustomEvent('locaus:carta-tocar', {
-                                detail: { variant: c.valor, toggle: true },
-                              }),
-                            )
-                          }
-                          aria-label={tocando[c.valor] ? `Parar ${c.nome}` : `Ouvir ${c.nome}`}
-                        >
-                          {tocando[c.valor] ? (
-                            <Pause className="h-3.5 w-3.5" />
-                          ) : (
-                            <Play className="h-3.5 w-3.5" />
-                          )}
-                          {tocando[c.valor] ? 'Parar' : 'Ouvir'}
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <footer className="flex shrink-0 flex-col gap-2 border-t border-white/10 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-end">
+            <div className="px-5 py-5">
               <button
                 type="button"
-                onClick={verCartas}
-                className="ui-btn ui-btn-ghost ui-btn-sm w-full justify-center sm:flex-1"
+                onClick={instalarGta6}
+                className="ui-btn ui-btn-primary ui-btn-sm w-full justify-center"
+                title="Ir para a página de instalação do GTA 6"
               >
-                Ver cartas
+                Instalar <ArrowRight className="h-3.5 w-3.5" />
               </button>
+            </div>
+
+            <footer className="flex shrink-0 border-t border-white/10 px-5 py-3.5">
               <button
                 type="button"
                 onClick={() => fecharNovidades(true)}
-                className="ui-btn ui-btn-ghost ui-btn-sm w-full justify-center sm:flex-1"
+                className="ui-btn ui-btn-ghost ui-btn-sm w-full justify-center"
               >
                 Não mostrar novamente
               </button>
             </footer>
           </>,
           () => fecharNovidades(false),
-          'max-w-xl',
+          'max-w-md',
         )}
 
       {situacao &&

@@ -239,6 +239,7 @@ app.use('/api', (req, res, next) => {
 
 app.use('/api/youtube', youtubeRouter);
 app.use('/api/musica', require('./routes/musica').musicaRouter);
+app.use('/api/gta6', require('./routes/gta6').gta6Router);
 app.use('/api/admin', adminRouter);
 app.use('/api/notifications', notificationsRouter);
 app.use('/api/posts', postsRouter);

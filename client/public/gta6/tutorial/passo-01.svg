@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Ilustração: descarregar a build GTA6 pelo cliente torrent para um SSD">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b0a08"/>
+      <stop offset="0.55" stop-color="#100d0a"/>
+      <stop offset="1" stop-color="#17110b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.86" cy="0.12" r="0.6">
+      <stop offset="0" stop-color="#d9b37a" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#d9b37a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#d9b37a"/>
+      <stop offset="1" stop-color="#f0d9ab"/>
+    </linearGradient>
+    <pattern id="grid" width="46" height="46" patternUnits="userSpaceOnUse">
+      <path d="M46 0H0V46" fill="none" stroke="#d9b37a" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#bg)"/>
+  <rect width="1200" height="675" fill="url(#grid)"/>
+  <rect width="1200" height="675" fill="url(#glow)"/>
+
+  <text x="64" y="72" fill="#d9b37a" font-family="'Courier New', monospace" font-size="18" font-weight="700" letter-spacing="5">PASSO 01</text>
+  <text x="64" y="122" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="1">TORRENT DA BUILD</text>
+
+  <!-- Janela do cliente torrent -->
+  <g filter="url(#shadow)">
+    <rect x="64" y="168" width="690" height="408" rx="24" fill="#14110d" stroke="#3b3024" stroke-width="2"/>
+    <rect x="64" y="168" width="690" height="54" rx="24" fill="#1a1611"/>
+    <rect x="64" y="196" width="690" height="26" fill="#1a1611"/>
+    <circle cx="98" cy="195" r="7" fill="#d9b37a" opacity="0.85"/>
+    <circle cx="122" cy="195" r="7" fill="#8c8173" opacity="0.6"/>
+    <circle cx="146" cy="195" r="7" fill="#8c8173" opacity="0.4"/>
+    <text x="230" y="201" fill="#c8c0b3" font-family="'Courier New', monospace" font-size="15" letter-spacing="2">CLIENTE TORRENT</text>
+  </g>
+
+  <!-- Ícone da build -->
+  <rect x="100" y="256" width="112" height="112" rx="24" fill="#211a13" stroke="#d9b37a" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M132 318a26 26 0 0 1 0-36l10-10 12 12-10 10a12 12 0 0 0 0 17l10 10-12 12-10-10Z" fill="none" stroke="#d9b37a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M180 280a26 26 0 0 1 0 36l-10 10-12-12 10-10a12 12 0 0 0 0-17l-10-10 12-12 10 10Z" fill="none" stroke="#f0d9ab" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M152 294l20 20" stroke="#d9b37a" stroke-width="4" stroke-linecap="round"/>
+
+  <text x="238" y="286" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="27" font-weight="800">GTA6.Xbox.v1.0.2.1</text>
+  <text x="238" y="316" fill="#c8c0b3" font-family="Inter, Arial, sans-serif" font-size="16">Versão completa · instalar no SSD</text>
+
+  <!-- Progresso -->
+  <rect x="100" y="408" width="614" height="20" rx="10" fill="#241d15" stroke="#3b3024" stroke-width="1.5"/>
+  <rect x="101" y="409" width="424" height="18" rx="9" fill="url(#gold)"/>
+  <text x="100" y="460" fill="#d9b37a" font-family="'Courier New', monospace" font-size="16" letter-spacing="1">68% · 141 GB DE 208 GB</text>
+  <text x="714" y="460" text-anchor="end" fill="#c8c0b3" font-family="'Courier New', monospace" font-size="15">A DESCARREGAR…</text>
+
+  <rect x="100" y="498" width="118" height="40" rx="12" fill="#d9b37a" fill-opacity="0.14" stroke="#d9b37a" stroke-opacity="0.35"/>
+  <text x="159" y="524" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="14" font-weight="700">TORRENT</text>
+  <rect x="232" y="498" width="150" height="40" rx="12" fill="#d9b37a" fill-opacity="0.08" stroke="#3b3024"/>
+  <text x="307" y="524" text-anchor="middle" fill="#c8c0b3" font-family="'Courier New', monospace" font-size="14">MAGNET LINK</text>
+
+  <!-- Seta -->
+  <path d="M780 360h78" stroke="#d9b37a" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 12"/>
+  <path d="M852 346l18 14-18 14" fill="none" stroke="#d9b37a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- SSD -->
+  <g filter="url(#shadow)">
+    <rect x="892" y="220" width="252" height="300" rx="24" fill="#14110d" stroke="#3b3024" stroke-width="2"/>
+  </g>
+  <rect x="930" y="262" width="176" height="112" rx="14" fill="#1b1610" stroke="#d9b37a" stroke-opacity="0.4" stroke-width="2"/>
+  <rect x="948" y="282" width="140" height="9" rx="4.5" fill="#2b2319"/>
+  <rect x="948" y="300" width="100" height="9" rx="4.5" fill="#2b2319"/>
+  <circle cx="1082" cy="352" r="6" fill="#d9b37a"/>
+  <text x="1018" y="420" text-anchor="middle" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="21" font-weight="800">SSD DO JOGO</text>
+  <text x="1018" y="447" text-anchor="middle" fill="#c8c0b3" font-family="Inter, Arial, sans-serif" font-size="15">208 GB livres</text>
+  <rect x="930" y="468" width="176" height="10" rx="5" fill="#241d15"/>
+  <rect x="930" y="468" width="128" height="10" rx="5" fill="#d9b37a"/>
+  <circle cx="1082" cy="492" r="15" fill="#d9b37a" fill-opacity="0.18" stroke="#d9b37a"/>
+  <path d="M1075 492l5 5 9-10" fill="none" stroke="#f0d9ab" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="1018" y="592" text-anchor="middle" fill="#8c8173" font-family="'Courier New', monospace" font-size="13" letter-spacing="2">DESTINO DA INSTALAÇÃO</text>
+</svg>

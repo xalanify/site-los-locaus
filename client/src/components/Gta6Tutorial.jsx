@@ -1,8 +1,17 @@
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { ZoomIn, ZoomOut, X } from 'lucide-react'
+
 /* ============================================================
    GTA6 — tutorial passo a passo.
    O conteúdo é o mesmo em todos os temas; a voz e o visual
    mudam com o tema escolhido.
    ============================================================ */
+
+const MAGNET_BUILD =
+  'magnet:?xt=urn:btih:465d6a0eac381e68ca77115f44f19f0c968b9590&tr=udp://open.tracker.cl:1337/announce'
+const EARLY_XMAS_PASSWORD = 'thankyoucyberleek'
+const DOWNLOAD_BASE = '/api/gta6/download'
 
 const PASSOS = {
   liberdade: [
@@ -10,26 +19,41 @@ const PASSOS = {
       titulo: 'Instalar a versão completa',
       texto: 'Descarrega a GTA6.Xbox.v1.0.2.1 com o cliente torrent e instala no SSD.',
       nota: 'SSD com pelo menos 208 GB livres.',
+      imagem: '/gta6/tutorial/passo-01.svg',
       botao: 'Torrent',
+      acao: { tipo: 'magnet', href: MAGNET_BUILD },
     },
     {
       titulo: 'Colocar o executável',
-      texto: 'Move o game_scarlett_master.exe para dentro da pasta do jogo criada no passo 1.',
+      texto:
+        'Descarrega o early_xmas.zip, extrai com a palavra-passe e coloca o game_scarlett_master.exe dentro da pasta do jogo criada no passo 1.',
       nota: 'Não abras o .exe a partir da pasta de transferências. Clicar nele sozinho não inicia o jogo.',
-      botao: 'Executável',
+      password: EARLY_XMAS_PASSWORD,
+      imagem: '/gta6/tutorial/passo-02.svg',
+      botao: 'Descarregar executável',
+      acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/early-xmas` },
     },
     {
       titulo: 'Preparar a memória',
       texto:
-        'Com 16 GB de RAM, cria uma paginação num SSD com o programa do xalana. Segue as instruções do programa.',
+        'Com 16 GB de RAM, descarrega o Paginação by Xalana e cria uma paginação num SSD. Segue as instruções do programa.',
       nota: 'Com 32 GB ou 64 GB não é necessário.',
-      botao: 'Instalar programa',
+      imagem: '/gta6/tutorial/passo-03.svg',
+      programaXalana: true,
+      botao: 'Descarregar Paginação',
+      acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/paginacao` },
     },
     {
-      titulo: 'Próximos passos',
-      texto: 'Em breve.',
-      nota: null,
-      botao: null,
+      titulo: 'Instalar o port ideal',
+      texto:
+        'Instala o Xalana Ports para instalar os ports do Clancy e do Vodka e deixar o GTA a funcionar.',
+      aviso:
+        'Quando iniciares o jogo pela primeira vez — ou depois de alguma atualização — vai demorar sim, mais de 20 minutos, porque irá compilar os pipelines e shaders todos. É normal demorar.',
+      nota: 'Instalação dos ports do Clancy e do Vodka.',
+      imagem: '/gta6/tutorial/passo-04.svg',
+      programaXalana: true,
+      botao: 'Descarregar Xalana Ports',
+      acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/ports` },
     },
   ],
   vigia: [
@@ -221,40 +245,100 @@ const DETALHES = [
   'Abre o torrent e escolhe o SSD onde tens espaço. A versão completa ocupa cerca de 208 GB; deixa a instalação terminar sem interromper.',
   'O executável não se abre a partir da pasta de transferências. Tem de ficar dentro da pasta do jogo, ao lado dos restantes ficheiros.',
   'A paginação dá memória extra ao sistema. Podes criá-la no SSD do jogo ou noutro SSD. O programa do xalana explica cada passo. Só é necessária com 16 GB de RAM.',
-  'Os próximos passos e as demonstrações visuais serão adicionados aqui em breve.',
 ]
+
+const AJUDA_WINDOWS = (
+  <details className="tut-ajuda">
+    <summary>O Windows bloqueou? Como permitir no Windows 10 e 11</summary>
+    <div className="tut-ajuda-corpo">
+      <p>
+        Estes programas foram criados pelo <b>Xalana</b> e <b>não têm assinatura digital</b>. Por
+        isso o Windows pode mostrar um aviso ou impedir a instalação na primeira vez — é normal.
+        No <b>Windows 11</b> isto acontece com mais frequência e os caminhos das definições são
+        diferentes do Windows 10.
+      </p>
+      <p>
+        <b>Nos dois Windows:</b> clica com o botão direito no ficheiro descarregado →{' '}
+        <b>Propriedades</b> → marca <b>Desbloquear</b> (se aparecer) → <b>Aplicar</b> → <b>OK</b>.
+        Se aparecer o ecrã azul “O Windows protegeu o seu PC”, clica em <b>Mais informações</b> e
+        depois em <b>Executar assim mesmo</b>.
+      </p>
+      <p>
+        <b>Windows 10:</b> abre <b>Segurança do Windows</b> →{' '}
+        <b>Aplicativos e controle de navegador</b> → <b>Proteção baseada em reputação</b> →{' '}
+        <b>Configurações de Proteção baseada em reputação</b> e desativa temporariamente{' '}
+        <b>Verificar aplicativos e arquivos</b>. Se o antivírus apagar o ficheiro, vai a{' '}
+        <b>Proteção contra vírus e ameaças</b> → <b>Gerenciar configurações</b> →{' '}
+        <b>Adicionar ou remover exclusões</b> e adiciona a pasta ou o ficheiro.
+      </p>
+      <p>
+        <b>Windows 11:</b> além do aviso do SmartScreen, pode aparecer o{' '}
+        <b>Controle de aplicativos inteligentes</b> (Smart App Control), que bloqueia mais apps sem
+        assinatura. Abre <b>Segurança do Windows</b> → <b>Aplicativos e controle de navegador</b> →{' '}
+        <b>Configurações do Controle de aplicativos inteligentes</b> → <b>Desativar</b>. Se essa
+        opção não aparecer no teu PC, vai a <b>Proteção baseada em reputação</b> →{' '}
+        <b>Configurações de Proteção baseada em reputação</b> e desativa temporariamente{' '}
+        <b>Verificar aplicativos e arquivos</b>. Se o Defender apagar o ficheiro, usa{' '}
+        <b>Proteção contra vírus e ameaças</b> → <b>Gerenciar configurações</b> →{' '}
+        <b>Adicionar ou remover exclusões</b>.
+      </p>
+      <p>
+        Depois de instalados, podes voltar a ligar essas proteções. Só instala estes ficheiros se os
+        descarregaste desta página.
+      </p>
+    </div>
+  </details>
+)
 
 export default function Gta6Tutorial({ tema }) {
   const passos = PASSOS[tema] || PASSOS.liberdade
+  const [imagemZoom, setImagemZoom] = useState(null)
+  const [zoom, setZoom] = useState(1)
+
+  const abrirZoom = (imagem, titulo, numero) => {
+    setZoom(1)
+    setImagemZoom({ src: imagem, titulo, numero })
+  }
+
+  const fecharZoom = () => {
+    setImagemZoom(null)
+    setZoom(1)
+  }
+
+  const mudarZoom = (delta) => {
+    setZoom((z) => Math.max(1, Math.min(3, Math.round((z + delta) * 10) / 10)))
+  }
+
+  useEffect(() => {
+    if (!imagemZoom) return undefined
+    const overflowAnterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const aoTecla = (e) => {
+      if (e.key === 'Escape') {
+        setImagemZoom(null)
+        setZoom(1)
+      } else if (e.key === '+' || e.key === '=') {
+        setZoom((z) => Math.max(1, Math.min(3, Math.round((z + 0.25) * 100) / 100)))
+      } else if (e.key === '-') {
+        setZoom((z) => Math.max(1, Math.min(3, Math.round((z - 0.25) * 100) / 100)))
+      }
+    }
+    window.addEventListener('keydown', aoTecla)
+    return () => {
+      document.body.style.overflow = overflowAnterior
+      window.removeEventListener('keydown', aoTecla)
+    }
+  }, [imagemZoom])
 
   return (
     <div className={`tut tut-${tema}`}>
       <div className="tut-intro">
         <h2>Antes de começares</h2>
-        <p>
-          Lê isto primeiro. O guia tem quatro passos e cada passo vai ter um pequeno vídeo ou imagens
-          a mostrar o que fazer.
-        </p>
         <p className="tut-oficial">
-          <b>GTA6:</b> não é uma versão crackeada. É a versão oficial da Rockstar para Xbox, portada
-          para funcionar no computador.
+          <b>GTA6:</b> não é uma versão crackeada. É a versão oficial da Rockstar para Xbox,
+          portada/traduzida para funcionar no computador/Windows/Linux, etc. Lembrando que ainda
+          não está a 100%.
         </p>
-        <ul>
-          <li>
-            <b>Espaço:</b> a versão completa ocupa cerca de 208 GB. Instala num SSD.
-          </li>
-          <li>
-            <b>Executável:</b> o game_scarlett_master.exe tem de ficar dentro da pasta do jogo.
-          </li>
-          <li>
-            <b>Memória:</b> com 16 GB de RAM, cria uma paginação num SSD. Com 32 GB ou 64 GB não
-            precisas.
-          </li>
-          <li>
-            <b>Vídeos e imagens:</b> em cada passo vais ter uma pequena demonstração visual do que
-            fazer.
-          </li>
-        </ul>
       </div>
 
       <ol className="tut-steps">
@@ -265,20 +349,135 @@ export default function Gta6Tutorial({ tema }) {
               <h3>{p.titulo}</h3>
               <p>{p.texto}</p>
               {DETALHES[i] && <p className="tut-detalhe">{DETALHES[i]}</p>}
+              {p.password && (
+                <p className="tut-pass">
+                  Palavra-passe do arquivo: <code>{p.password}</code>
+                </p>
+              )}
+              {p.programaXalana && (
+                <p className="tut-programa">
+                  <b>Programa criado pelo Xalana e sem assinatura digital.</b> É normal o Windows
+                  bloquear a instalação na primeira vez — vê abaixo como permitir no Windows 10 e no
+                  Windows 11.
+                </p>
+              )}
+              {p.aviso && <p className="tut-aviso">{p.aviso}</p>}
               {p.nota && <p className="tut-nota">{p.nota}</p>}
-              {i < 3 && <span className="tut-media">Vídeo ou imagens deste passo em breve</span>}
+              {p.imagem ? (
+                <figure className="tut-imagem">
+                  <button
+                    type="button"
+                    className="tut-imagem-btn"
+                    onClick={() => abrirZoom(p.imagem, p.titulo, i + 1)}
+                    aria-label={`Ampliar imagem ilustrativa do passo ${i + 1}: ${p.titulo}`}
+                    title="Clicar para ampliar"
+                  >
+                    <img
+                      src={p.imagem}
+                      alt={`Imagem ilustrativa do passo ${i + 1}: ${p.titulo}`}
+                      loading="lazy"
+                    />
+                    <span className="tut-imagem-lupa" aria-hidden="true">
+                      <ZoomIn className="h-3.5 w-3.5" /> Ampliar
+                    </span>
+                  </button>
+                  <figcaption>Imagem ilustrativa · clica para ampliar</figcaption>
+                </figure>
+              ) : (
+                i < 3 && <span className="tut-media">Vídeo ou imagens deste passo em breve</span>
+              )}
               {p.botao && (
                 <span className="tut-btn-row">
-                  <button type="button" className="tut-btn" disabled title="Ainda não disponível">
-                    {p.botao} <span aria-hidden="true">↓</span>
-                  </button>
-                  <span className="tut-indisponivel">Ainda não disponível</span>
+                  {p.acao ? (
+                    <a
+                      className="tut-btn"
+                      href={p.acao.href}
+                      {...(p.acao.tipo === 'download' ? { download: '' } : {})}
+                      title={
+                        p.acao.tipo === 'magnet'
+                          ? 'Abrir no cliente torrent'
+                          : `Descarregar ${p.botao}`
+                      }
+                    >
+                      {p.botao} <span aria-hidden="true">↓</span>
+                    </a>
+                  ) : (
+                    <>
+                      <button type="button" className="tut-btn" disabled title="Ainda não disponível">
+                        {p.botao} <span aria-hidden="true">↓</span>
+                      </button>
+                      <span className="tut-indisponivel">Ainda não disponível</span>
+                    </>
+                  )}
                 </span>
               )}
+              {p.programaXalana && AJUDA_WINDOWS}
             </div>
           </li>
         ))}
       </ol>
+
+      {imagemZoom &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            className="tut-zoom-overlay"
+            onClick={fecharZoom}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Imagem ampliada do passo ${imagemZoom.numero}: ${imagemZoom.titulo}`}
+          >
+            <div className="tut-zoom-box" onClick={(e) => e.stopPropagation()}>
+              <header className="tut-zoom-head">
+                <div className="tut-zoom-titulo">
+                  <small>Passo {String(imagemZoom.numero).padStart(2, '0')}</small>
+                  <strong>{imagemZoom.titulo}</strong>
+                </div>
+                <div className="tut-zoom-acoes">
+                  <button
+                    type="button"
+                    onClick={() => mudarZoom(-0.5)}
+                    disabled={zoom <= 1}
+                    aria-label="Reduzir zoom"
+                  >
+                    <ZoomOut className="h-4 w-4" />
+                  </button>
+                  <span className="tut-zoom-nivel" aria-live="polite">
+                    {Math.round(zoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => mudarZoom(0.5)}
+                    disabled={zoom >= 3}
+                    aria-label="Ampliar zoom"
+                  >
+                    <ZoomIn className="h-4 w-4" />
+                  </button>
+                  <button type="button" onClick={fecharZoom} aria-label="Fechar imagem">
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </header>
+
+              <div className="tut-zoom-palco">
+                <img
+                  key={imagemZoom.src}
+                  src={imagemZoom.src}
+                  alt={`Imagem ilustrativa do passo ${imagemZoom.numero}: ${imagemZoom.titulo}`}
+                  className="tut-zoom-img"
+                  style={{ width: `${zoom * 100}%` }}
+                  onDoubleClick={() => setZoom((z) => (z >= 2 ? 1 : 2))}
+                />
+              </div>
+
+              <p className="tut-zoom-dica">
+                Usa + / − ou faz duplo clique para ampliar. Arrasta ou usa o scroll para ver os
+                detalhes. Toca fora ou em X para fechar.
+              </p>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

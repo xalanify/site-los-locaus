@@ -4449,3 +4449,550 @@ body.aviso-novidades .cm-play,
 body.aviso-novidades .cm-play-inline {
   display: none !important;
 }
+
+/* ============================================================
+   GTA6 — tutorial: botões ativos, password e aviso dos ports
+   ============================================================ */
+.tut-btn {
+  cursor: pointer;
+  opacity: 1;
+  text-decoration: none;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.16s ease;
+}
+.tut-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.9;
+}
+a.tut-btn:hover {
+  border-color: var(--acc);
+  transform: translateY(-1px);
+}
+a.tut-btn:active {
+  transform: scale(0.98);
+}
+.t-liberdade a.tut-btn {
+  background: rgba(0, 0, 0, 0.45);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #f4f1ea;
+}
+.t-liberdade a.tut-btn:hover {
+  background: rgba(217, 179, 122, 0.14);
+  border-color: #d9b37a;
+}
+.t-liberdade a.tut-btn span {
+  color: #d9b37a;
+}
+
+.tut-pass {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px !important;
+  padding: 6px 9px;
+  border: 1px dashed var(--line);
+  color: var(--dim) !important;
+  font-family: var(--mono);
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+}
+.tut-pass code {
+  color: var(--acc);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  user-select: all;
+}
+.t-liberdade .tut-pass {
+  color: #c8c0b3 !important;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.25);
+}
+.t-liberdade .tut-pass code {
+  color: #d9b37a;
+}
+
+.tut-aviso {
+  margin-top: 9px !important;
+  padding: 9px 11px;
+  border-left: 2px solid var(--acc);
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--txt) !important;
+  font-size: 13px !important;
+  font-weight: 600;
+  line-height: 1.55 !important;
+}
+.t-liberdade .tut-aviso {
+  color: #f4f1ea !important;
+  border-left-color: #d9b37a;
+  background: rgba(217, 179, 122, 0.1);
+}
+
+/* GTA6 — imagens ilustrativas dos passos do tutorial */
+.tut-imagem {
+  position: relative;
+  margin: 14px 0 2px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0b0a08;
+}
+.tut-imagem img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.tut-imagem figcaption {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background: rgba(10, 9, 8, 0.82);
+  color: #f0e6cf;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.t-liberdade .tut-imagem {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* GTA6 — imagem ilustrativa clicável + lupa */
+.tut-imagem-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: inherit;
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.tut-imagem-btn img {
+  transition: filter 0.2s ease;
+}
+.tut-imagem-btn:hover img,
+.tut-imagem-btn:focus-visible img {
+  filter: brightness(1.06);
+}
+.tut-imagem-btn:focus-visible {
+  outline: 2px solid #d9b37a;
+  outline-offset: 2px;
+}
+.tut-imagem-lupa {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border: 1px solid rgba(217, 179, 122, 0.55);
+  border-radius: 999px;
+  background: rgba(10, 9, 8, 0.82);
+  color: #f0d9ab;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* GTA6 — aviso de programas do Xalana + ajuda Windows 10/11 */
+.tut-programa {
+  margin-top: 9px !important;
+  padding: 9px 11px;
+  border: 1px dashed rgba(217, 179, 122, 0.35);
+  border-radius: 4px;
+  background: rgba(217, 179, 122, 0.07);
+  color: #c8c0b3 !important;
+  font-size: 12.5px !important;
+  line-height: 1.5 !important;
+}
+.tut-programa b {
+  color: #f0d9ab !important;
+}
+.tut-ajuda {
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.22);
+}
+.tut-ajuda summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  color: var(--acc);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tut-ajuda summary::-webkit-details-marker {
+  display: none;
+}
+.tut-ajuda summary::before {
+  content: '?';
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+}
+.tut-ajuda[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+.tut-ajuda-corpo {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  color: #c8c0b3;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.tut-ajuda-corpo p {
+  margin: 0 !important;
+  color: #c8c0b3 !important;
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+}
+.tut-ajuda-corpo b {
+  color: #f4f1ea;
+}
+.t-liberdade .tut-ajuda {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.25);
+}
+.t-liberdade .tut-ajuda summary {
+  color: #d9b37a;
+}
+.t-liberdade .tut-programa {
+  color: #c8c0b3 !important;
+  border-color: rgba(217, 179, 122, 0.35);
+  background: rgba(217, 179, 122, 0.07);
+}
+.t-liberdade .tut-programa b {
+  color: #f0d9ab !important;
+}
+
+/* GTA6 — modal de zoom da imagem ilustrativa */
+.tut-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  background: rgba(4, 4, 5, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: tutZoomOverlayIn 0.18s ease;
+}
+@keyframes tutZoomOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.tut-zoom-box {
+  display: flex;
+  flex-direction: column;
+  width: min(1180px, 96vw);
+  max-height: 94dvh;
+  overflow: hidden;
+  border: 1px solid rgba(217, 179, 122, 0.4);
+  border-radius: 16px;
+  background: #0d0b09;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+  animation: tutZoomBoxIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tutZoomBoxIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.tut-zoom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 0 0 auto;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.tut-zoom-titulo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.tut-zoom-titulo small {
+  color: #d9b37a;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.tut-zoom-titulo strong {
+  overflow: hidden;
+  color: #f4f1ea;
+  font-family: 'Oswald', Inter, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tut-zoom-acoes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.tut-zoom-acoes button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f4f1ea;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.tut-zoom-acoes button:hover:not(:disabled) {
+  border-color: #d9b37a;
+  background: rgba(217, 179, 122, 0.16);
+  color: #f0d9ab;
+}
+.tut-zoom-acoes button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.tut-zoom-nivel {
+  min-width: 44px;
+  text-align: center;
+  color: #c8c0b3;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+.tut-zoom-palco {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px;
+  background: #070605;
+  touch-action: pan-x pan-y;
+}
+.tut-zoom-img {
+  display: block;
+  width: 100%;
+  max-width: none !important;
+  max-height: none !important;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 8px;
+  user-select: none;
+  -webkit-user-drag: none;
+  transition: width 0.18s ease;
+}
+.tut-zoom-dica {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0b0a08;
+  color: #b9b2a6;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: center;
+}
+@media (max-width: 600px) {
+  .tut-zoom-overlay {
+    padding: max(6px, env(safe-area-inset-top)) 6px max(6px, env(safe-area-inset-bottom));
+  }
+  .tut-zoom-box {
+    width: 100%;
+    max-height: 96dvh;
+    border-radius: 12px;
+  }
+  .tut-zoom-head {
+    gap: 6px;
+    padding: 8px;
+  }
+  .tut-zoom-titulo strong {
+    font-size: 13px;
+  }
+  .tut-zoom-acoes {
+    gap: 4px;
+  }
+  .tut-zoom-acoes button {
+    width: 34px;
+    height: 34px;
+  }
+  .tut-zoom-nivel {
+    min-width: 36px;
+    font-size: 9px;
+  }
+  .tut-zoom-dica {
+    padding: 6px 8px;
+    font-size: 8px;
+  }
+}
+
+/* ============================================================
+   GTA6 — luzes de Natal e neve suave só no card da home
+   ============================================================ */
+.g6n-card {
+  --g6n-meio: 104px;
+  --g6n-fim: 226px;
+}
+.g6n-natal {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.g6n-luzes-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 36px;
+  overflow: visible;
+  pointer-events: none;
+}
+.g6n-luzes-svg circle {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: g6nLuz 2.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+  filter: drop-shadow(0 0 4px currentColor);
+}
+@keyframes g6nLuz {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.68);
+    filter: drop-shadow(0 0 2px currentColor);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.28);
+    filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 10px currentColor);
+  }
+}
+.g6n-neve {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.g6n-neve > span {
+  position: absolute;
+  top: -12px;
+  left: var(--x, 50%);
+  width: var(--s, 3px);
+  height: var(--s, 3px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, rgba(255, 255, 255, 0.72) 65%, rgba(255, 255, 255, 0.35) 100%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: g6nNeve var(--dur, 10s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes g6nNeve {
+  0% {
+    transform: translate3d(0, -12px, 0) scale(0.55);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--op, 0.65);
+  }
+  50% {
+    transform: translate3d(calc(var(--drift, 10px) * 0.55), var(--g6n-meio), 0) scale(0.85);
+    opacity: var(--op, 0.65);
+  }
+  88% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translate3d(var(--drift, 10px), var(--g6n-fim), 0) scale(1);
+    opacity: 0;
+  }
+}
+@media (max-width: 760px) {
+  .g6n-card {
+    --g6n-meio: 84px;
+    --g6n-fim: 190px;
+  }
+  .g6n-luzes-svg {
+    height: 32px;
+  }
+}
+/* O efeito festivo é intencional e fica sempre ativo, mesmo quando o
+   sistema/browser tem "reduzir movimento" ligado. */
+body.kova .g6n-card .g6n-luzes-svg circle {
+  animation: g6nLuz 2.4s ease-in-out infinite !important;
+  animation-delay: var(--d, 0s) !important;
+  animation-duration: 2.4s !important;
+  animation-iteration-count: infinite !important;
+}
+body.kova .g6n-card .g6n-neve > span {
+  animation: g6nNeve var(--dur, 10s) linear infinite !important;
+  animation-delay: var(--delay, 0s) !important;
+  animation-duration: var(--dur, 10s) !important;
+  animation-iteration-count: infinite !important;
+  animation-timing-function: linear !important;
+}
