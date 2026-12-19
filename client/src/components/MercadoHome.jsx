@@ -69,7 +69,7 @@ export default function MercadoHome() {
     carregarMusicas().then((m) => vivo && setMusicas(m || {}))
     const aoMudar = () => carregarMusicas(true).then((m) => vivo && setMusicas(m || {}))
     window.addEventListener('locaus:cartas-musica', aoMudar)
-    const t = setInterval(carregar, 60000)
+    const t = setInterval(carregar, 300000)
     return () => {
       vivo = false
       clearInterval(t)

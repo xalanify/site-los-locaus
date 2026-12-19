@@ -26,7 +26,7 @@ export default function SaldoMoedas({ user, compacto = false }) {
     carregar()
     const aoMudar = () => carregar()
     window.addEventListener('locaus:moedas', aoMudar)
-    const t = setInterval(carregar, 60000)
+    const t = setInterval(carregar, 300000)
     return () => {
       vivo = false
       window.removeEventListener('locaus:moedas', aoMudar)

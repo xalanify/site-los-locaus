@@ -20,7 +20,7 @@ export default function UpdatesPage() {
 
   useEffect(() => {
     let alive = true
-    fetch('/api/users/list', { headers: authHeaders() })
+    fetch('/api/users/list')
       .then((r) => (r.ok ? r.json() : []))
       .then((d) => {
         if (!alive) return

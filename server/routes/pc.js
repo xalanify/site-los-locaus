@@ -25,15 +25,17 @@ const ONLINE_MS = 30 * 1000; // agente conta como ligado se falou nos últimos 3
 
 let sessoes = new Map(); // token -> { uid, nome, criadoEm, vistoEm, expiraEm }
 
-/* limpeza periódica */
-setInterval(() => {
-  const agora = Date.now();
-  for (const [tok, s] of sessoes) {
-    if (agora > new Date(s.expiraEm).getTime() || agora - new Date(s.vistoEm).getTime() > 24 * 60 * 60 * 1000) {
-      sessoes.delete(tok);
+/* limpeza periódica (não corre na Vercel/serverless) */
+if (!process.env.VERCEL && !process.env.VERCEL_ENV) {
+  setInterval(() => {
+    const agora = Date.now();
+    for (const [tok, s] of sessoes) {
+      if (agora > new Date(s.expiraEm).getTime() || agora - new Date(s.vistoEm).getTime() > 24 * 60 * 60 * 1000) {
+        sessoes.delete(tok);
+      }
     }
-  }
-}, 5 * 60 * 1000).unref();
+  }, 5 * 60 * 1000).unref();
+}
 
 function criarSessao(uid, nome) {
   const token = crypto.randomBytes(32).toString('hex');

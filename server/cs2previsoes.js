@@ -5,6 +5,7 @@
    próximos e resolve as previsões quando o jogo termina.
    ============================================================ */
 const { getDb } = require('./database');
+const { podeCorrer } = require('./throttle');
 
 const BASE = 'https://api.bo3.gg/api/v1';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36';
@@ -62,6 +63,8 @@ async function sincronizar({ forcar = false } = {}) {
 
   emCurso = (async () => {
     try {
+      const permitido = await podeCorrer('cs2previsoes', forcar ? 60_000 : TTL);
+      if (!permitido) return cache.dados ? { ...cache.dados, cached: true } : { ok: true, cached: true };
       const [porFim, porInicio] = await Promise.all([
         json(`${BASE}/matches?page=1&limit=40&sort=-end_date`),
         json(`${BASE}/matches?page=1&limit=40&sort=-start_date`),

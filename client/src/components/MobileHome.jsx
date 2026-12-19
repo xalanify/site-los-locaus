@@ -116,7 +116,7 @@ export default function MobileHome({ user, onMenu }) {
         .catch(() => {})
     }
     carregar()
-    const t = setInterval(carregar, 60000)
+    const t = setInterval(carregar, 300000)
     const aoMudar = () => carregar()
     window.addEventListener('locaus:moedas', aoMudar)
     return () => {

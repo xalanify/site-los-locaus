@@ -109,10 +109,15 @@ export default function MobileTournaments() {
     }
 
     carregar()
-    const iv = setInterval(carregar, 60000)
+    const iv = setInterval(carregar, 300000)
+    const aoVoltar = () => {
+      if (!document.hidden) carregar()
+    }
+    document.addEventListener('visibilitychange', aoVoltar)
     return () => {
       vivo = false
       clearInterval(iv)
+      document.removeEventListener('visibilitychange', aoVoltar)
     }
   }, [])
 

@@ -10,6 +10,8 @@
    ============================================================ */
 const { execFile, execFileSync, spawn } = require('child_process');
 const { promisify } = require('util');
+const fs = require('fs');
+const path = require('path');
 
 const execFileAsync = promisify(execFile);
 
@@ -23,6 +25,32 @@ const aResolver = new Map();
 let binCache;
 function acharYtDlp() {
   if (binCache !== undefined) return binCache;
+
+  /* Na Vercel (Linux) não há yt-dlp instalado: levamos o binário Linux
+     connosco no bundle e copiamo-lo para /tmp com permissão de execução. */
+  if (process.platform === 'linux') {
+    try {
+      const embutido = path.join(__dirname, 'bin', 'yt-dlp');
+      if (fs.existsSync(embutido)) {
+        const alvo = '/tmp/locaus-yt-dlp';
+        try {
+          const tam = fs.statSync(embutido).size;
+          if (!fs.existsSync(alvo) || fs.statSync(alvo).size !== tam) {
+            fs.copyFileSync(embutido, alvo);
+          }
+          fs.chmodSync(alvo, 0o755);
+          binCache = alvo;
+          return binCache;
+        } catch {
+          binCache = embutido;
+          return binCache;
+        }
+      }
+    } catch {
+      /* tenta o yt-dlp do sistema */
+    }
+  }
+
   try {
     const cmd = process.platform === 'win32' ? 'where.exe' : 'which';
     const saida = execFileSync(cmd, ['yt-dlp'], { encoding: 'utf8', windowsHide: true });

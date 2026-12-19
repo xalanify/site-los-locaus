@@ -409,6 +409,8 @@ function start() {
     console.warn('R6 (lista):', e.message);
   }
 
+  /* Em serverless (Vercel) não corremos ciclos em segundo plano. */
+  if (process.env.VERCEL || process.env.VERCEL_ENV) return false;
   const chave = process.env.TRACKER_API_KEY;
   estado.chave = Boolean(chave);
   // Automático LIGA sempre: com chave usa a API oficial; sem chave

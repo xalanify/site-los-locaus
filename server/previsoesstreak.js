@@ -8,9 +8,11 @@
    Ao falhar, a sequência volta a zero e a distinção sai.
    ============================================================ */
 const { getDb } = require('./database');
+const { podeCorrer } = require('./throttle');
 
 async function syncStreaks() {
   try {
+    if (!(await podeCorrer('previsoes-streaks', 5 * 60 * 1000))) return [];
     const db = getDb();
     const rows = await db
       .prepare(

@@ -80,7 +80,7 @@ export default function Sino({ user, posicao = 'topo', variant = 'icone' }) {
       } catch {
         /* ignora */
       }
-    }, 60000)
+    }, 180000)
     return () => clearInterval(id)
   }, [user, carregar])
 

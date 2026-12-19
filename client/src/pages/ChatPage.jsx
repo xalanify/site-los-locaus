@@ -331,10 +331,11 @@ export default function ChatPage({ user }) {
     }, 3000)
 
     // Rede de segurança: mesmo que o SSE pareça ligado mas esteja "morto",
-    // atualiza sempre a cada 8 s (e ao voltar ao separador).
+    // atualiza de 15 em 15 s (e ao voltar ao separador). Na Vercel o SSE
+    // devolve 204, por isso este é o polling principal do chat.
     const t = setInterval(() => {
       if (!document.hidden) tick()
-    }, 8000)
+    }, 15000)
 
     const aoVoltar = () => {
       if (!document.hidden) tick()
@@ -392,7 +393,7 @@ export default function ChatPage({ user }) {
       }).catch(() => {})
     const marcar = () => enviar(!document.hidden)
     marcar()
-    const iv = setInterval(marcar, 30000)
+    const iv = setInterval(marcar, 60000)
     const vis = () => enviar(!document.hidden)
     document.addEventListener('visibilitychange', vis)
     return () => {
@@ -402,11 +403,11 @@ export default function ChatPage({ user }) {
     }
   }, [])
 
-  // Atualiza o número de membros online a cada 30s
+  // Atualiza o número de membros online a cada 3 minutos
   useEffect(() => {
     const fetchOnline = async () => {
       try {
-        const r = await fetch('/api/users/list', { headers: authHeaders() })
+        const r = await fetch('/api/users/list')
         if (!r.ok) return
         const d = await r.json()
         const todos = d.users || []
@@ -417,7 +418,7 @@ export default function ChatPage({ user }) {
       } catch {}
     }
     fetchOnline()
-    const t = setInterval(fetchOnline, 60000)
+    const t = setInterval(fetchOnline, 180000)
     return () => clearInterval(t)
   }, [])
 
@@ -434,7 +435,7 @@ export default function ChatPage({ user }) {
       } catch {}
     }
     carregar()
-    const t = setInterval(carregar, 30000)
+    const t = setInterval(carregar, 180000)
     return () => {
       vivo = false
       clearInterval(t)

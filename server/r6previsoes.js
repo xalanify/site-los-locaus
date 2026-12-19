@@ -11,6 +11,7 @@
 // ============================================================
 const { getDb } = require('./database');
 const { notify } = require('./notify');
+const { podeCorrer } = require('./throttle');
 
 const BASE_PAGE = 'https://www.ubisoft.com/en-gb/esports/rainbow-six/siege';
 const BASE_DATA = 'https://www.ubisoft.com/_next/data';
@@ -347,6 +348,9 @@ async function resolverPrevisoes(db) {
 async function sincronizar({ force = false } = {}) {
   if (aCorrer) return aCorrer;
   aCorrer = (async () => {
+    if (!(await podeCorrer('r6previsoes', force ? 45_000 : CACHE_MS))) {
+      return { ok: true, cached: true };
+    }
     const db = getDb();
     const estado = await db
       .prepare('SELECT last_sync, last_ok, last_error, build_id FROM r6_sync WHERE id = 1')

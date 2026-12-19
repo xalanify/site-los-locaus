@@ -6,6 +6,7 @@
    site que tiver esse nick ligado em user_game_accounts.
    ============================================================ */
 const { getDb } = require('./database');
+const { podeCorrer } = require('./throttle');
 const store = require('./fortnitestore');
 
 const BADGE = 'fortnite-rank1';
@@ -24,6 +25,10 @@ function valorDoRank(j) {
 async function sincronizar({ forcar = false } = {}) {
   if (!forcar && Date.now() - ultimo < 2 * 60 * 1000) return { ok: true, saltado: true };
   if (emCurso) return emCurso;
+  if (!forcar && !(await podeCorrer('fortnite-rank', 10 * 60 * 1000))) {
+    ultimo = Date.now();
+    return { ok: true, saltado: true };
+  }
 
   emCurso = (async () => {
     try {

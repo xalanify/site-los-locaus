@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { X, Pencil } from 'lucide-react'
-import { authHeaders } from '../lib/auth'
 import { BANNERS_REMOVIDOS, FUNDOS_REMOVIDOS } from '../data/temasPerfil'
 
 const NOMES_BANNER = {
@@ -20,8 +19,7 @@ const NOMES_FUNDO = {
 
 export default function AvisosIniciais({ user }) {
   const navigate = useNavigate()
-  const [perfil, setPerfil] = useState(user)
-  const [carregado, setCarregado] = useState(false)
+  const perfil = user
   const [situacao, setSituacao] = useState(false)
   const decidido = useRef(false)
 
@@ -35,27 +33,12 @@ export default function AvisosIniciais({ user }) {
     }
   }, [user?.id])
 
-  useEffect(() => {
-    if (!user?.id) return undefined
-    let vivo = true
-    fetch('/api/users/me', { headers: authHeaders(), cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (vivo && d) setPerfil(d)
-      })
-      .catch(() => {})
-      .finally(() => vivo && setCarregado(true))
-    return () => {
-      vivo = false
-    }
-  }, [user?.id])
-
   const bannerRemovido = BANNERS_REMOVIDOS.has(perfil?.banner_id)
   const fundoRemovido = FUNDOS_REMOVIDOS.has(perfil?.background_id)
   const temRemovido = bannerRemovido || fundoRemovido
 
   useEffect(() => {
-    if (!carregado || !user?.id || decidido.current) return
+    if (!user?.id || decidido.current) return
     decidido.current = true
     if (temRemovido) {
       setSituacao(true)
@@ -65,7 +48,7 @@ export default function AvisosIniciais({ user }) {
       window.dispatchEvent(new Event('locaus:novidades-fechou'))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [carregado, user?.id])
+  }, [user?.id, temRemovido])
 
   const fecharSituacao = () => {
     setSituacao(false)

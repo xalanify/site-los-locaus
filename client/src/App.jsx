@@ -373,7 +373,7 @@ function App() {
     window.addEventListener('pointerdown', ativo)
     window.addEventListener('keydown', ativo)
     ping()
-    const t = setInterval(ping, 60000)
+    const t = setInterval(ping, 180000)
     return () => {
       clearInterval(t)
       window.removeEventListener('pointerdown', ativo)

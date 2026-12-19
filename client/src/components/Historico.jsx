@@ -49,14 +49,18 @@ export default function Historico() {
 
   useEffect(() => {
     carregar()
-    fetch('/api/users/list', { headers: authHeaders() })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setUsers(Array.isArray(d?.users) ? d.users : []))
-      .catch(() => {})
-    const t = setInterval(carregar, 20000)
+    const t = setInterval(carregar, 180000)
     return () => clearInterval(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scope])
+
+  // Lista de membros só uma vez (não a cada atualização do histórico).
+  useEffect(() => {
+    fetch('/api/users/list')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setUsers(Array.isArray(d?.users) ? d.users : []))
+      .catch(() => {})
+  }, [])
 
   const vendas = useMemo(() => {
     let lista = (dados && dados.vendas) || []

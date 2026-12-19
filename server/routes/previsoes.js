@@ -10,6 +10,7 @@ const { syncStreaks } = require('../previsoesstreak');
 const cs2 = require('../cs2previsoes');
 const cosmeticos = require('../cosmeticos');
 const notify = require('../notify');
+const { podeCorrer } = require('../throttle');
 
 const router = express.Router();
 
@@ -196,20 +197,24 @@ router.get('/', attachAuth, async (req, res) => {
 
     // Corrige jogos que ficaram "ao vivo" (status 2) mas já acabaram há
     // muito — a Ubisoft às vezes não atualiza o estado. Evita o "1 ao vivo"
-    // eterno no site.
+    // eterno no site. (Só uma vez por minuto, não em cada pedido.)
+    let manutencao = false;
     try {
-      await db
-        .prepare(
-          `UPDATE r6_matches
-             SET status = 3,
-                 winner = COALESCE(winner, CASE
-                   WHEN score_a > score_b THEN 'a'
-                   WHEN score_b > score_a THEN 'b'
-                   ELSE NULL END),
-                 updated_at = now()
-           WHERE status = 2 AND start_time < now() - interval '6 hours'`,
-        )
-        .run();
+      manutencao = await podeCorrer('r6-manutencao', 60_000);
+      if (manutencao) {
+        await db
+          .prepare(
+            `UPDATE r6_matches
+               SET status = 3,
+                   winner = COALESCE(winner, CASE
+                     WHEN score_a > score_b THEN 'a'
+                     WHEN score_b > score_a THEN 'b'
+                     ELSE NULL END),
+                   updated_at = now()
+             WHERE status = 2 AND start_time < now() - interval '6 hours'`,
+          )
+          .run();
+      }
     } catch {
       /* se falhar, segue */
     }
@@ -232,7 +237,7 @@ router.get('/', attachAuth, async (req, res) => {
     ]);
 
     const todos = [...proximos, ...recentes.filter((r) => !proximos.some((p) => p.id === r.id))];
-    avisarAoVivo('r6', proximos);
+    if (manutencao) avisarAoVivo('r6', proximos);
     const votos = await votosDosJogos(
       db,
       todos.map((m) => Number(m.id)),
@@ -541,7 +546,7 @@ router.get('/cs2', attachAuth, async (req, res) => {
         .all(),
     ]);
     const todos = [...proximos, ...recentes.filter((r) => !proximos.some((p) => p.id === r.id))];
-    avisarAoVivo('cs2', proximos);
+    if (await podeCorrer('cs2-avisos', 60_000)) avisarAoVivo('cs2', proximos);
     const votos = await votosCs2(
       db,
       todos.map((m) => Number(m.id)),

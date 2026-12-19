@@ -380,8 +380,9 @@ async function simularNegocios(db, atualizados) {
   }
 }
 
-/* Só mexe nos preços se já passou ~1 minuto (funciona também na Vercel,
-   onde não há processos em segundo plano). */
+/* Só mexe nos preços se já passou ~5 minutos (funciona também na Vercel,
+   onde não há processos em segundo plano). O tick faz UPDATEs pesados a
+   todos os itens; 5 min chega para o mercado continuar vivo sem gastar CPU. */
 let tickEmCurso = null;
 async function talvezTick() {
   if (tickEmCurso) return tickEmCurso
@@ -395,7 +396,7 @@ async function talvezTick() {
       .get()
       .catch(() => null);
     const seg = Number(r && r.seg) || 999;
-    if (seg >= 60) await tick().catch(() => {});
+    if (seg >= 300) await tick().catch(() => {});
   })().finally(() => {
     tickEmCurso = null;
   });

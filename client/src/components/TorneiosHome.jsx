@@ -292,7 +292,7 @@ export default function TorneiosHome() {
       }
     }
     carregar()
-    const iv = setInterval(carregar, 60000)
+    const iv = setInterval(carregar, 300000)
     const aoVoltar = () => {
       if (!document.hidden) carregar()
     }

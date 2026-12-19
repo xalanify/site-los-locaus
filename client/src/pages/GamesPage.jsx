@@ -1185,7 +1185,7 @@ function FortniteStats() {
           if (vivo) setFixosLoading(false)
         })
     carregar()
-    const iv = setInterval(carregar, 60000) // atualiza sozinho a cada minuto
+    const iv = setInterval(carregar, 300000) // atualiza sozinho a cada 5 minutos
     return () => {
       vivo = false
       clearInterval(iv)
@@ -2278,7 +2278,7 @@ function Cs2Vivo() {
 
   useEffect(() => {
     load()
-    const iv = setInterval(load, 60000) // atualiza sozinho
+    const iv = setInterval(load, 300000) // atualiza sozinho a cada 5 minutos
     return () => clearInterval(iv)
   }, [])
 

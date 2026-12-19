@@ -66,9 +66,8 @@ export default function RightColumn() {
 
   useEffect(() => {
     const carregarOnline = () => {
-      // quem está online (mesma base da página de membros) — atualiza a
-      // cada 30s para ficar em sincronia com a presença (sem refresh).
-      fetch('/api/users/list', { headers: authHeaders() })
+      // Lista leve de quem está online (cache CDN curto, sem auth).
+      fetch('/api/users/online')
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
           const l = Array.isArray(d?.users) ? d.users.filter((u) => u.online) : []
@@ -77,13 +76,13 @@ export default function RightColumn() {
         .catch(() => {})
     }
 
-    fetch('/api/posts?limit=5', { headers: authHeaders() })
+    fetch('/api/posts?limit=5')
       .then((r) => (r.ok ? r.json() : []))
       .then((d) => setAnuncios(anunciosVisiveis(Array.isArray(d) ? d : [])))
       .catch(() => {})
 
     carregarOnline()
-    const t = setInterval(carregarOnline, 60000)
+    const t = setInterval(carregarOnline, 180000)
     return () => clearInterval(t)
   }, [])
 

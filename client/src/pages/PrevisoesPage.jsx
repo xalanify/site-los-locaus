@@ -1038,7 +1038,7 @@ function CS2PrevisoesTab({ user }) {
       .then((r) => r.json())
       .then((d) => vivo && setProx(d && d.jogo ? d.jogo : null))
       .catch(() => {})
-    const t = setInterval(() => vivo && carregar(), 60000)
+    const t = setInterval(() => vivo && carregar(), 180000)
     return () => {
       vivo = false
       clearInterval(t)
@@ -1427,13 +1427,13 @@ export default function PrevisoesPage({ user }) {
     const t = setInterval(async () => {
       if (document.hidden) return
       n++
-      if (n % 4 === 0) {
+      if (n % 5 === 0) {
         await carregar(true)
         if (vivo) carregarResultadosNovos()
       } else {
         carregar(false)
       }
-    }, 20000)
+    }, 90000)
     const relogio = setInterval(() => setTick((x) => x + 1), 30000)
     return () => {
       vivo = false
@@ -1447,10 +1447,10 @@ export default function PrevisoesPage({ user }) {
     let vivo = true
     setClassModalLoading(true)
     Promise.all([
-      fetch('/api/previsoes/classificacao-total', { headers: authHeaders() })
+      fetch('/api/previsoes/classificacao-total')
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
-      fetch('/api/previsoes/classificacao', { headers: authHeaders() })
+      fetch('/api/previsoes/classificacao')
         .then((r) => (r.ok ? r.json() : null))
         .catch(() => null),
     ])
@@ -1467,7 +1467,7 @@ export default function PrevisoesPage({ user }) {
 
   useEffect(() => {
     let vivo = true
-    fetch('/api/previsoes/classificacao-total', { headers: authHeaders() })
+    fetch('/api/previsoes/classificacao-total')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => vivo && d && setClassificacao(d.users || []))
       .catch(() => {})

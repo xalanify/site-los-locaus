@@ -26,7 +26,7 @@ const { backendInfo } = require('./usersStore');
 const app = express();
 const PORT = process.env.PORT || 3001;
 // Na Vercel a app é exportada e não faz listen; localmente escuta na porta.
-const IS_VERCEL = process.env.VERCEL === '1';
+const IS_VERCEL = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
 
 /* segurança extra: um erro assíncrono de um pedido (stream de download,
    socket abusada…) nunca pode derrubar o servidor inteiro */
@@ -37,39 +37,43 @@ process.on('uncaughtException', (e) => {
   console.error('[erro não apanhado — servidor continua]', e && e.stack ? e.stack : e);
 });
 
-// Inicializar base de dados (a ligação também é criada à 1.ª consulta)
-const ready = initDatabase()
-  .then(async () => {
-    console.log(`Contas de utilizador: ${backendInfo()}`);
-    // Fonte do perfil removida — todos ficam com a fonte Locaus padrão.
-    try {
-      const { getDb } = require('./database');
-      await getDb()
-        .prepare("UPDATE user_profiles SET fonte_perfil = '' WHERE COALESCE(fonte_perfil, '') <> ''")
-        .run();
-    } catch {
-      /* coluna pode ainda não existir */
-    }
-    // TOP 1 KILL (CS2) automático — líder do ranking ganha a distinção
-    const { syncTop1Badge } = require('./top1');
-    // 1.º nas previsões automático — líder da classificação ganha a distinção
-    const { syncTop1Previsoes } = require('./previsoestop1');
-    const { syncStreaks } = require('./previsoesstreak');
-    return Promise.allSettled([syncTop1Badge(), syncTop1Previsoes(), syncStreaks()]);
-  })
-  .then((r) => {
-    const cs2 = r && r[0] && r[0].status === 'fulfilled' ? r[0].value : null;
-    if (cs2) {
-      console.log(
-        `Top 1 Kill (CS2): ${cs2.leader} com ${cs2.kills} kills${cs2.conta ? ` -> conta "${cs2.conta}"` : ' -> sem conta correspondente'}`,
-      );
-    }
-    const prev = r && r[1] && r[1].status === 'fulfilled' ? r[1].value : null;
-    if (prev && prev.lider) {
-      console.log(`1.º nas previsões: conta id ${prev.lider} com ${prev.acertos} acertos.`);
-    }
-  })
-  .catch((err) => console.error('Erro no arranque:', err.message));
+// Inicializar base de dados (a ligação também é criada à 1.ª consulta).
+// Na Vercel (Fluid CPU) NÃO corremos tarefas de arranque: cada cold start
+// pagaria queries e sincronizações antes de responder ao primeiro pedido.
+const ready = IS_VERCEL
+  ? Promise.resolve()
+  : initDatabase()
+      .then(async () => {
+        console.log(`Contas de utilizador: ${backendInfo()}`);
+        // Fonte do perfil removida — todos ficam com a fonte Locaus padrão.
+        try {
+          const { getDb } = require('./database');
+          await getDb()
+            .prepare("UPDATE user_profiles SET fonte_perfil = '' WHERE COALESCE(fonte_perfil, '') <> ''")
+            .run();
+        } catch {
+          /* coluna pode ainda não existir */
+        }
+        // TOP 1 KILL (CS2) automático — líder do ranking ganha a distinção
+        const { syncTop1Badge } = require('./top1');
+        // 1.º nas previsões automático — líder da classificação ganha a distinção
+        const { syncTop1Previsoes } = require('./previsoestop1');
+        const { syncStreaks } = require('./previsoesstreak');
+        return Promise.allSettled([syncTop1Badge(), syncTop1Previsoes(), syncStreaks()]);
+      })
+      .then((r) => {
+        const cs2 = r && r[0] && r[0].status === 'fulfilled' ? r[0].value : null;
+        if (cs2) {
+          console.log(
+            `Top 1 Kill (CS2): ${cs2.leader} com ${cs2.kills} kills${cs2.conta ? ` -> conta "${cs2.conta}"` : ' -> sem conta correspondente'}`,
+          );
+        }
+        const prev = r && r[1] && r[1].status === 'fulfilled' ? r[1].value : null;
+        if (prev && prev.lider) {
+          console.log(`1.º nas previsões: conta id ${prev.lider} com ${prev.acertos} acertos.`);
+        }
+      })
+      .catch((err) => console.error('Erro no arranque:', err.message));
 
 // ---------- SEGURANÇA ----------
 app.disable('x-powered-by');
@@ -133,11 +137,7 @@ app.use(
       }
       if (ORIGENS_PERMITIDAS.has(limpo)) return cb(null, true);
       // Previews da Vercel deste projeto (locaus-*.vercel.app)
-      if (
-        /^https:\/\/locaus(?:-[a-z0-9]+)*(?:-alexandregumes2017-1990s-projects)?\.vercel\.app$/.test(
-          limpo
-        )
-      ) {
+      if (/^https:\/\/locaus(?:-[a-z0-9-]+)*\.vercel\.app$/i.test(limpo)) {
         return cb(null, true);
       }
       // Railway (serviço de produção e pré-visualizações)
@@ -158,27 +158,33 @@ app.use(
 // (um dos maiores gastos de CPU). Só entram aqui respostas IGUAIS para
 // todos — nada que dependa do utilizador (saldo, /mercado/home, etc.),
 // senão o CDN podia servir a um utilizador a resposta de outro.
+// [regex, TTL em segundos, público mesmo com Authorization?]
 const CACHE_PUBLICO = [
-  [/^\/api\/cartas$/, 120],
+  [/^\/api\/cartas$/, 300],
   [/^\/api\/mercado$/, 30],
-  [/^\/api\/enigma\/(tabela|estado|arquivo)$/, 30],
-  [/^\/api\/previsoes$/, 30],
-  [/^\/api\/previsoes\/(cs2|proximo-torneio|classificacao|cs2\/classificacao)$/, 60],
-  [/^\/api\/live(\/|$)/, 20],
-  [/^\/api\/news(\/|$)/, 120],
-  [/^\/api\/stats(\/|$)/, 60],
-  [/^\/api\/users\/list$/, 60],
-  [/^\/api\/games\/status$/, 60],
+  [/^\/api\/enigma\/(tabela|estado|arquivo)$/, 300],
+  [/^\/api\/previsoes$/, 300],
+  [/^\/api\/previsoes\/(classificacao|classificacao-total|cs2\/classificacao)$/, 600],
+  [/^\/api\/previsoes\/(cs2|proximo-torneio|cs2\/proximo)$/, 300],
+  [/^\/api\/live(\/|$)/, 300],
+  [/^\/api\/news(\/|$)/, 900],
+  [/^\/api\/stats(\/|$)/, 600],
+  [/^\/api\/users\/list$/, 180, true],
+  [/^\/api\/users\/online$/, 120, true],
+  [/^\/api\/games\/status$/, 300],
+  [/^\/api\/games\/cs2$/, 300],
+  [/^\/api\/games\/fortnite$/, 300],
+  [/^\/api\/games\/cs2-live$/, 300],
 ];
 
 app.use('/api', (req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-  if (req.headers.authorization) return next();
   const caminho = String(req.originalUrl || req.url).split('?')[0];
   const regra = CACHE_PUBLICO.find(([re]) => re.test(caminho));
   if (!regra) return next();
+  if (req.headers.authorization && !regra[2]) return next();
   const ttl = regra[1];
-  const valor = `public, s-maxage=${ttl}, stale-while-revalidate=${ttl * 4}`;
+  const valor = `public, s-maxage=${ttl}, stale-while-revalidate=${ttl * 2}`;
   res.set('Cache-Control', valor);
   // Algumas rotas põem "no-store" por precaução no fim. Como só entram
   // aqui caminhos públicos e pedidos sem sessão, deixamos a cache ganhar.
@@ -193,17 +199,18 @@ app.use('/api', (req, res, next) => {
 // ---------- RATE LIMIT simples ----------
 function makeRateLimit({ windowMs, max }) {
   const hits = new Map();
-  setInterval(() => {
-    const now = Date.now();
-    for (const [key, entry] of hits) {
-      if (now - entry.start > windowMs) hits.delete(key);
-    }
-  }, windowMs).unref();
+  let ultimaLimpeza = 0;
 
   // Na Vercel cada instância tem a sua memória — o limite é por instância.
   return (req, res, next) => {
     const key = req.ip || 'unknown';
     const now = Date.now();
+    if (now - ultimaLimpeza > windowMs) {
+      ultimaLimpeza = now;
+      for (const [k, entry] of hits) {
+        if (now - entry.start > windowMs) hits.delete(k);
+      }
+    }
     let entry = hits.get(key);
     if (!entry || now - entry.start > windowMs) {
       entry = { start: now, count: 0 };
@@ -222,20 +229,8 @@ const apiLimiter = makeRateLimit({ windowMs: 60 * 1000, max: 300 });
 app.use('/api', trackVisitor);
 app.use('/api', apiLimiter);
 
-/* Mercado vivo: um tick leve por minuto, mas só quando alguém está
-   mesmo a ver o mercado. Antes corria em qualquer pedido à API, o que
-   na Vercel era uma consulta à base de dados por instância por minuto. */
-let ultimoTickMercado = 0;
-app.use('/api', (req, res, next) => {
-  const p = req.path || '';
-  if (!p.startsWith('/mercado') && !p.startsWith('/cosmeticos')) return next();
-  const agora = Date.now();
-  if (agora - ultimoTickMercado > 60_000) {
-    ultimoTickMercado = agora;
-    require('./mercado').talvezTick().catch(() => {});
-  }
-  next();
-});
+// O mercado faz o seu próprio tick preguiçoso dentro de mercado.listar/home/comprar/vender.
+// Não o disparamos em todos os /api/cosmeticos/* (o saldo é pedido muitas vezes).
 
 app.use('/api/youtube', youtubeRouter);
 app.use('/api/musica', require('./routes/musica').musicaRouter);

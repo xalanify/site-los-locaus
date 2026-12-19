@@ -24,3 +24,42 @@ _check*.html
 /Ampleben_Sternenhimmel_Panorama.jpg
 /qwantani_dusk_2_8k.hdr
 /LOCAUS3D.gltf
+
+# ============================================================
+# Artefactos locais (não fazem parte do site / não subir à Vercel)
+# ============================================================
+/Bruno iron Man's Fortnite Stats - Fortnite Tracker.html
+/Bruno iron Man's Fortnite Stats - Fortnite Tracker_files
+/xalana.'s R6_ Siege Operators Stats - Rainbow Six Siege Tracker.html
+/xalana.'s R6_ Siege Operators Stats - Rainbow Six Siege Tracker_files
+/xalanix-'s R6_ Siege Overview Stats - Rainbow Six Siege Tracker.html
+/xalanix-'s R6_ Siege Overview Stats - Rainbow Six Siege Tracker_files
+/client/public/download.png
+/client/src/components/Gta6ThemeBalls.jsx
+/client/src/lib/gta6Tema.js
+/COMO-FAZER.md
+/GUIA-TRAZER-LOCAUS-ONLINE.md
+/cookies.txt
+/find_dl.py
+/find_torrent.py
+/ficheirosgta.png
+/game.html
+/game_utf8.html
+/home.html
+/site.html
+/imagens
+/loja-jogos
+/perfilpersonalizado
+/torrent_test.bin
+/tmp-token-fresh.txt
+/trazer-locaus-online.ps1
+/pedido-suporte-vercel-dns.md
+/pedido-suporte-vercel.md
+/railway-env.txt
+/koyeb-env.txt
+/render-env.txt
+
+.env.local
+.env.*.local
+.vercel
+.vercel-old-tmp

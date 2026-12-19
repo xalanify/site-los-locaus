@@ -17,6 +17,7 @@ const cs2 = require('./cs2data');
 const cs2live = require('./cs2live');
 const store = require('./usersStore');
 const { getDb } = require('./database');
+const { podeCorrer } = require('./throttle');
 
 /* Líder do ranking "Top kills" (total acumulado).
 
@@ -131,6 +132,7 @@ let ultimoTop1 = 0;
 async function syncTop1Badge({ forcar = false } = {}) {
   if (!forcar && Date.now() - ultimoTop1 < 2 * 60 * 1000) return null;
   ultimoTop1 = Date.now();
+  if (!forcar && !(await podeCorrer('top1-badge', 5 * 60 * 1000))) return null;
   try {
     const leader = await computeLeader();
     if (!leader) return null;

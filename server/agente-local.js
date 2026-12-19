@@ -314,14 +314,16 @@ function finalizar(id, uid, { status, codigo, erro, logs, saida, resultado }) {
   return { ok: true, resultado: j.resultado };
 }
 
-/* limpeza periódica (jobs antigos saem da memória) */
-setInterval(() => {
-  const agora = Date.now();
-  for (const [id, j] of jobs) {
-    if (agora - new Date(j.criadoEm).getTime() > JOB_MS && !['pendente', 'a_correr'].includes(j.status)) {
-      jobs.delete(id);
+/* limpeza periódica (jobs antigos saem da memória); não corre na Vercel */
+if (!process.env.VERCEL && !process.env.VERCEL_ENV) {
+  setInterval(() => {
+    const agora = Date.now();
+    for (const [id, j] of jobs) {
+      if (agora - new Date(j.criadoEm).getTime() > JOB_MS && !['pendente', 'a_correr'].includes(j.status)) {
+        jobs.delete(id);
+      }
     }
-  }
-}, 60 * 1000).unref();
+  }, 60 * 1000).unref();
+}
 
 module.exports = { criarJob, obter, cancelar, estado, proximo, anexarLogs, controlo, finalizar };

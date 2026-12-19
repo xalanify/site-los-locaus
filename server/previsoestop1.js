@@ -6,6 +6,7 @@
    distinção própria.
    ============================================================ */
 const { getDb } = require('./database');
+const { podeCorrer } = require('./throttle');
 
 async function lider(db, sql) {
   try {
@@ -44,6 +45,7 @@ async function aplicar(db, badge, user_id) {
 
 async function syncTop1Previsoes() {
   try {
+    if (!(await podeCorrer('top1previsoes', 5 * 60 * 1000))) return null;
     const db = getDb();
     const total = await lider(
       db,

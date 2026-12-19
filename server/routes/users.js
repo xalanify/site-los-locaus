@@ -930,12 +930,6 @@ router.get('/me', attachAuth, async (req, res) => {
     return res.status(401).json({ error: 'Sessão não iniciada' });
   }
   try {
-    // garante que a distinção de 1.º nas previsões está atualizada
-    try {
-      await require('../previsoestop1').syncTop1Previsoes();
-    } catch {
-      /* segue sem distinção */
-    }
     const user = await store.findById(req.auth.uid);
     if (!user) return res.status(401).json({ error: 'Conta não encontrada' });
     res.setHeader('Cache-Control', 'no-store');
@@ -1580,18 +1574,10 @@ router.get('/exists', async (req, res) => {
 });
 
 // ===================== Presença + lista de membros =====================
-// POST /api/users/presence — o cliente "pinga" de 30 em 30 segundos
-let presencaAway = null;
-function garantirAway() {
-  if (!presencaAway) {
-    presencaAway = getDb()
-      .exec(
-        'ALTER TABLE public.user_presence ADD COLUMN IF NOT EXISTS away boolean NOT NULL DEFAULT false',
-      )
-      .then(() => true)
-      .catch(() => false);
-  }
-  return presencaAway;
+// POST /api/users/presence — o cliente "pinga" a cada 3 minutos
+// A coluna `away` já existe na BD; não repetimos ALTER TABLE em cada cold start.
+async function garantirAway() {
+  return true;
 }
 
 router.post('/presence', requireUser, async (req, res) => {
@@ -1657,10 +1643,6 @@ router.post('/me/presence-override', requireAdmin, async (req, res) => {
 router.get('/list', attachAuth, async (req, res) => {
   try {
     await garantirAway();
-    require('../fortniteRank').sincronizar().catch(() => {});
-    require('../top1').syncTop1Badge().catch(() => {});
-    require('../previsoestop1').syncTop1Previsoes().catch(() => {});
-    require('../cs2inventory').syncCs2InventoryBadge().catch(() => {});
     const db = getDb();
     const rows = await db
       .prepare(
@@ -1669,10 +1651,10 @@ router.get('/list', attachAuth, async (req, res) => {
                 p.avatar_url, p.mouse, p.dpi, p.banner_id, p.background_id, p.musica_id, p.musica_url, p.musica_nome, p.musica_inicio, p.musica_fim, p.dynamic_colors, p.accent_color, p.name_color, p.name_effect, p.borda_cor, p.fonte_perfil,
                 p.card_style, p.profile_style, p.cs2_inventory_eur, p.presence_override,
                 p.socials, p.live_platform, p.live_url, p.live_since, p.live_until, p.live_auto,
-                (p2.last_seen IS NOT NULL AND p2.last_seen > now() - interval '2 minutes') AS online,
+                (p2.last_seen IS NOT NULL AND p2.last_seen > now() - interval '4 minutes') AS online,
                 p2.last_seen,
                 p2.away,
-                CASE WHEN p2.last_seen IS NOT NULL AND p2.last_seen > now() - interval '2 minutes'
+                CASE WHEN p2.last_seen IS NOT NULL AND p2.last_seen > now() - interval '4 minutes'
                      THEN p2.plataforma END AS plataforma
          FROM users u
          LEFT JOIN user_profiles p ON p.user_id = u.id
@@ -1782,6 +1764,78 @@ router.get('/list', attachAuth, async (req, res) => {
     });
   } catch (error) {
     console.error('Erro users list:', error.message);
+    res.status(500).json({ error: 'Erro interno' });
+  }
+});
+
+// GET /api/users/online — lista leve só para o painel lateral / chat
+router.get('/online', async (req, res) => {
+  try {
+    await garantirAway();
+    const db = getDb();
+    const rows = await db
+      .prepare(
+        `SELECT u.id, u.username, p.avatar_url, p.banner_id, p.name_color, p.name_effect,
+                p.presence_override, p2.last_seen, p2.plataforma, p2.away,
+                (p2.last_seen IS NOT NULL AND p2.last_seen > now() - interval '4 minutes') AS online_auto
+           FROM users u
+           LEFT JOIN user_profiles p ON p.user_id = u.id
+           LEFT JOIN user_presence p2 ON p2.user_id = u.id
+          WHERE u.password_hash NOT LIKE '!%'
+            AND lower(u.username) NOT LIKE 'teste%'
+            AND (
+              (p2.last_seen IS NOT NULL AND p2.last_seen > now() - interval '4 minutes')
+              OR p.presence_override IN ('online', 'away')
+            )
+          ORDER BY u.username
+          LIMIT 40`,
+      )
+      .all();
+    const badges = await db
+      .prepare('SELECT user_id, badge FROM user_badges')
+      .all()
+      .catch(() => []);
+    const badgesPorUser = new Map();
+    for (const b of badges) {
+      const uid = Number(b.user_id);
+      if (!badgesPorUser.has(uid)) badgesPorUser.set(uid, []);
+      badgesPorUser.get(uid).push(b.badge);
+    }
+    res.json({
+      users: rows.map((r) => {
+        const override = r.presence_override;
+        const online =
+          override === 'offline'
+            ? false
+            : override === 'online' || override === 'away'
+              ? true
+              : Boolean(r.online_auto);
+        const away =
+          override === 'away'
+            ? true
+            : override === 'online' || override === 'offline'
+              ? false
+              : Boolean(r.online_auto && r.away);
+        return {
+          id: Number(r.id),
+          username: r.username,
+          avatar_url: r.avatar_url || null,
+          banner_id: r.banner_id || null,
+          name_color: r.name_color || null,
+          name_effect: r.name_effect || null,
+          badges: badgesPorUser.get(Number(r.id)) || [],
+          distincoes: null,
+          online,
+          away,
+          plataforma:
+            online && (r.plataforma === 'pc' || r.plataforma === 'mobile')
+              ? r.plataforma
+              : null,
+        };
+      }),
+    });
+  } catch (error) {
+    console.error('Erro users online:', error.message);
     res.status(500).json({ error: 'Erro interno' });
   }
 });
@@ -1964,7 +2018,7 @@ router.get('/:username', attachAuth, async (req, res) => {
     const onlineAuto = !!(
       pres &&
       pres.last_seen &&
-      Date.now() - new Date(pres.last_seen).getTime() < 120000
+      Date.now() - new Date(pres.last_seen).getTime() < 240000
     );
     const override = prof && prof.presence_override;
     const online =

@@ -21,7 +21,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 60,
-      "includeFiles": "{historico-*.html,server/data/*.json,server/agente.ps1,server/scripts/*.ps1,server/LOCAUS-PC.exe,server/enigma/**,server/data/enigma.json}",
+      "includeFiles": "{historico-*.html,server/data/*.json,server/bin/yt-dlp,server/agente.ps1,server/scripts/*.ps1,server/LOCAUS-PC.exe,server/enigma/**,server/data/enigma.json}",
       "excludeFiles": "client/dist/**"
     }
   },

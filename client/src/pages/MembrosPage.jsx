@@ -33,7 +33,7 @@ export default function MembrosPage({ onProfile }) {
   const desafio = useDesafioSabino()
 
   useEffect(() => {
-    fetch('/api/users/list', { headers: authHeaders(), cache: 'no-store' })
+    fetch('/api/users/list')
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setMembros(d?.users || []))
       .catch(() => {})
