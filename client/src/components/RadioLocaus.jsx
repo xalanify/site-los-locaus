@@ -190,7 +190,6 @@ export default function RadioLocaus({ variante = 'desktop' }) {
                 type="button"
                 role="tab"
                 aria-selected={e.id === est.id}
-                aria-pressed={e.id === est.id}
                 className={`radio-locaus-estacao${e.id === est.id ? ' is-activa' : ''}`}
                 style={{
                   '--estacao-cor': e.cor,

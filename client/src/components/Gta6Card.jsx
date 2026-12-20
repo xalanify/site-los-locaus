@@ -44,7 +44,6 @@ export default function Gta6Card() {
     <Link
       to="/gta6"
       className="g6n-card home-card"
-      aria-label="GTA6 — instala agora. Abrir a página de instalação."
     >
       <span className="g6n-card-img" aria-hidden="true" />
       <span className="g6n-card-overlay" aria-hidden="true" />

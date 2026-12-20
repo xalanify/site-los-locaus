@@ -25,6 +25,19 @@ export default function KovaTopbar({ user, isAdmin = false, onMenu }) {
 
   useEffect(() => () => window.clearTimeout(fecharRef.current), [])
 
+  /* Escape fecha o menu suspenso e devolve o foco ao botão do modo. */
+  useEffect(() => {
+    if (!aberto) return undefined
+    const aoTeclar = (e) => {
+      if (e.key === 'Escape') {
+        setAberto(null)
+        document.querySelector(`.mode-link[data-mode="${aberto}"]`)?.focus()
+      }
+    }
+    document.addEventListener('keydown', aoTeclar)
+    return () => document.removeEventListener('keydown', aoTeclar)
+  }, [aberto])
+
   /* Ao rolar, ganha um véu suave para o texto continuar legível.
      No topo fica 100% transparente, como na referência. */
   useEffect(() => {
@@ -66,6 +79,7 @@ export default function KovaTopbar({ user, isAdmin = false, onMenu }) {
               <button
                 type="button"
                 data-active={m.id === mode.id ? 'true' : 'false'}
+                data-mode={m.id}
                 className="mode-link"
                 aria-haspopup="true"
                 aria-expanded={aberto === m.id}
@@ -99,6 +113,7 @@ export default function KovaTopbar({ user, isAdmin = false, onMenu }) {
                           to={l.path}
                           role="menuitem"
                           className="mode-menu-item"
+                          aria-current={linkAtivo(pathname, l.path) ? 'page' : undefined}
                           data-active={linkAtivo(pathname, l.path) ? 'true' : 'false'}
                           onClick={() => setAberto(null)}
                         >

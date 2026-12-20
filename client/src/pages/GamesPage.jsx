@@ -3385,97 +3385,30 @@ function R6Stats() {
   return (
     <div className="space-y-6">
       {/* estado da atualização */}
-      {d.auto?.modo === 'manual' ? (
-        <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-zinc-500/25 bg-zinc-500/[0.06] px-4 py-2.5 text-[13px] text-gray-300">
-          <span className="relative inline-flex h-2.5 w-2.5 place-items-center">
-            <span className="absolute h-2.5 w-2.5 animate-ping rounded-full bg-zinc-400 opacity-60" />
-            <span className="h-2 w-2 rounded-full bg-zinc-400" />
-          </span>
-          <span className="flex-1 min-w-0">
-            Estatísticas do <span className="font-bold text-zinc-300">tracker.gg</span> (import
-            manual no painel de admin)
-            {d.temporada ? ` · temporada ${d.temporada}` : ''}
-            {d.updatedAt
-              ? ` · dados ${new Date(d.updatedAt).toLocaleString('pt-PT', {
-                  day: '2-digit',
-                  month: '2-digit',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}`
-              : ''}
-          </span>
-          <button
-            onClick={load}
-            className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[11px] font-bold text-gray-300 hover:bg-white/10 shrink-0"
-            title="Atualizar agora"
-          >
-            <RotateCcw className="inline h-3 w-3 mr-1" /> Refresh
-          </button>
-        </div>
-      ) : d.auto?.ligado ? (
-        <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-green-500/25 bg-green-500/5 px-4 py-2.5 text-[13px] text-gray-300">
-          <span className="relative inline-flex h-2.5 w-2.5 place-items-center">
-            <span className="absolute h-2.5 w-2.5 animate-ping rounded-full bg-green-400 opacity-60" />
-            <span className="h-2 w-2 rounded-full bg-green-400" />
-          </span>
-          <span className="flex-1 min-w-0">
-            Estatísticas <span className="font-bold text-green-400">automáticas</span> — API da
-            Ubisoft (open source SwiftCODA/R6-API)
-            {d.auto.intervaloMin ? ` · a cada ${d.auto.intervaloMin} min` : ''}
-            {d.temporada ? ` · temporada ${d.temporada}` : ''}
-            {d.updatedAt
-              ? ` · dados ${new Date(d.updatedAt).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })}`
-              : ''}
-          </span>
-          <button
-            onClick={load}
-            className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[11px] font-bold text-gray-300 hover:bg-white/10 shrink-0"
-            title="Atualizar agora"
-          >
-            <RotateCcw className="inline h-3 w-3 mr-1" /> Refresh
-          </button>
-        </div>
-      ) : d.auto?.credencial ? (
-        <div className="flex flex-wrap items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-gray-300">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-          <p className="flex-1 min-w-0">
-            <span className="font-bold text-white">R6 automático (API da Ubisoft):</span> conta
-            ligada — a sincronizar.{' '}
-            {d.auto?.ultimoErro
-              ? `Última tentativa: ${d.auto.ultimoErro}`
-              : 'Ainda sem dados novos.'}{' '}
-            A Ubisoft limita pedidos por hora (e antigos do tracker ficam como recuo até a primeira
-            sincronização chegar).
-          </p>
-          <button
-            onClick={load}
-            className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[11px] font-bold text-gray-300 hover:bg-white/10"
-            title="Forçar nova sincronização"
-          >
-            <RotateCcw className="inline h-3 w-3 mr-1" /> Sync
-          </button>
-        </div>
-      ) : (
-        <div className="flex flex-wrap items-start gap-2.5 rounded-xl border border-blue-500/30 bg-blue-500/5 px-4 py-3 text-sm text-gray-300">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-blue-400" />
-          <p className="flex-1 min-w-0">
-            <span className="font-bold text-white">R6 automático (API da Ubisoft):</span> falta só a
-            conta — cria uma conta Ubisoft gratuita, coloca{' '}
-            <code className="text-zinc-300">UBI_EMAIL=...</code> e{' '}
-            <code className="text-zinc-300">UBI_PASSWORD=...</code> no{' '}
-            <code className="text-zinc-300">server/.env</code> e reinicia. A partir daí o servidor
-            atualiza o esquadrão sozinho (open source SwiftCODA/R6-API) — sem tracker.gg nem
-            carregamentos manuais.
-          </p>
-          <button
-            onClick={load}
-            className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[11px] font-bold text-gray-300 hover:bg-white/10"
-            title="Recarregar dados do tracker.gg"
-          >
-            <RotateCcw className="inline h-3 w-3 mr-1" /> Refresh
-          </button>
-        </div>
-      )}
+      {/* Dados estáticos do Rainbow Six (snapshot do tracker.gg) */}
+      <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-zinc-500/25 bg-zinc-500/[0.06] px-4 py-2.5 text-[13px] text-gray-300">
+        <span className="h-2 w-2 rounded-full bg-zinc-400" aria-hidden="true" />
+        <span className="flex-1 min-w-0">
+          Estatísticas do <span className="font-bold text-zinc-300">Rainbow Six Siege</span> — dados
+          guardados do tracker.gg
+          {d.temporada ? ` · temporada ${d.temporada}` : ''}
+          {d.updatedAt
+            ? ` · dados ${new Date(d.updatedAt).toLocaleString('pt-PT', {
+                day: '2-digit',
+                month: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+              })}`
+            : ''}
+        </span>
+        <button
+          onClick={load}
+          className="rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-[11px] font-bold text-gray-300 hover:bg-white/10 shrink-0"
+          title="Recarregar os dados guardados"
+        >
+          <RotateCcw className="inline h-3 w-3 mr-1" /> Atualizar
+        </button>
+      </div>
 
       <R6Squad players={d.players || []} maxRp={maxRp} />
 

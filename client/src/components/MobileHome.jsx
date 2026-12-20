@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -11,7 +11,6 @@ import {
   MessageCircle,
   Gamepad2,
   LayoutGrid,
-  Trophy,
   Swords,
   Clapperboard,
   X,
@@ -46,13 +45,6 @@ const item = {
 }
 
 const ROWS = [
-  {
-    to: '/enigmas',
-    Icon: Trophy,
-    titulo: 'Enigma 2',
-    sub: 'Uma carta dourada exclusiva',
-    tag: 'em breve',
-  },
   {
     to: '/previsoes',
     Icon: Swords,
@@ -95,6 +87,26 @@ export default function MobileHome({ user, onMenu }) {
   const [cartaIndex, setCartaIndex] = useState(0)
   const [cartaoAberto, setCartaoAberto] = useState(false)
   const [extra, setExtra] = useState(null)
+  const cartaoBtnRef = useRef(null)
+
+  /* Modal do cartão: bloqueia o scroll de fundo, fecha com Escape
+     e devolve o foco ao botão que o abriu. */
+  useEffect(() => {
+    if (!cartaoAberto) return undefined
+    const anterior = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const aoTeclar = (e) => {
+      if (e.key === 'Escape') setCartaoAberto(false)
+    }
+    document.addEventListener('keydown', aoTeclar)
+    return () => {
+      document.body.style.overflow = anterior
+      document.removeEventListener('keydown', aoTeclar)
+      if (cartaoBtnRef.current && typeof cartaoBtnRef.current.focus === 'function') {
+        cartaoBtnRef.current.focus({ preventScroll: true })
+      }
+    }
+  }, [cartaoAberto])
 
   useEffect(() => {
     const id = setInterval(
@@ -189,10 +201,12 @@ export default function MobileHome({ user, onMenu }) {
       {/* cartão */}
       <motion.div variants={item}>
         <button
+          ref={cartaoBtnRef}
           type="button"
           className="m-card"
           onClick={abrirCartao}
-          aria-label="Abrir o meu cartão"
+          aria-haspopup="dialog"
+          aria-expanded={cartaoAberto}
         >
           <div className="m-card-top">
             <span className="m-card-label">O meu cartão</span>
@@ -245,23 +259,9 @@ export default function MobileHome({ user, onMenu }) {
         </button>
       </motion.div>
 
-      {/* destaque */}
-      <motion.div variants={item}>
-        <Link to="/enigmas" className="m-promo home-card">
-          <span className="m-promo-ico">
-            <Trophy className="h-[22px] w-[22px]" />
-          </span>
-          <span className="m-promo-txt">
-            <strong>Enigma 2 em breve</strong>
-            <small>Uma carta dourada exclusiva para o vencedor.</small>
-          </span>
-          <ChevronRight className="m-promo-arrow h-4 w-4" />
-        </Link>
-      </motion.div>
-
       {/* carrossel de cartas */}
       <motion.div variants={item}>
-        <Link to="/cosmeticos" className="m-cards" aria-label="Ver o mercado de cartas">
+        <Link to="/cosmeticos" className="m-cards">
           <div className="m-cards-head">
             <span className="m-cards-title">Cartas</span>
             <span className="m-cards-link">
@@ -352,6 +352,12 @@ export default function MobileHome({ user, onMenu }) {
           <div
             className="m-credit-overlay"
             onClick={() => setCartaoAberto(false)}
+            onKeyDown={(e) => {
+              if (e.key === 'Tab') {
+                e.preventDefault()
+                e.currentTarget.querySelector('.m-credit-x')?.focus()
+              }
+            }}
             role="presentation"
           >
             <div
@@ -366,6 +372,7 @@ export default function MobileHome({ user, onMenu }) {
                 className="m-credit-x"
                 onClick={() => setCartaoAberto(false)}
                 aria-label="Fechar cartão"
+                autoFocus
               >
                 <X className="h-4 w-4" />
               </button>

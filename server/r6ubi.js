@@ -484,35 +484,8 @@ function log(payload) {
 
 /** arranca o ciclo automático (nada no Vercel — sem servidor node) */
 function start() {
-  if (String(process.env.IS_VERCEL) === '1') return false;
-  if (!credenciais()) {
-    console.log(
-      `R6 Ubisoft: sem credenciais (UBI_EMAIL/UBI_PASSWORD em server/.env).` +
-        ` Sem elas, o site continua com o último dado gravado como recuo.`,
-    );
-    return false;
-  }
-  const ciclo = async () => {
-    try {
-      const r = await atualizar();
-      // ciclo bom = pelo menos um jogador lido
-      estado.falhasSeguidas = r && r.ok ? 0 : (estado.falhasSeguidas || 0) + 1;
-    } catch (e) {
-      estado.falhasSeguidas = (estado.falhasSeguidas || 0) + 1;
-      console.warn('R6 Ubisoft:', e.message);
-    }
-    const espera = esperaAgora();
-    estado.intervaloMin = Math.round(espera / 60000);
-    estado.proximaTentativa = new Date(Date.now() + espera).toISOString();
-    setTimeout(ciclo, espera).unref();
-  };
-  estado.credencial = true; // conta ligada — a página pode mostrar estado "a sincronizar" já antes da primeira passada
-  estado.falhasSeguidas = 0;
-  setTimeout(ciclo, 30 * 1000).unref(); // primeira passada já depois de arrancar
-  console.log(
-    `R6 Ubisoft: automático (base ${MIN} min; recuo até ${MAX_MIN} min se a Ubisoft recusar).`,
-  );
-  return true;
+  // Desativado: sem ciclo automático nem pedidos à Ubisoft.
+  return false;
 }
 
 /** dados para a rota /api/games/r6 — lê o ficheiro, NÃO faz pedidos */

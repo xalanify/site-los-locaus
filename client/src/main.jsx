@@ -13,6 +13,7 @@ import './liquid.css'
 import './mobile.css'
 import './gta6.css'
 import './radio.css'
+import './a11y.css'
 import { registarSW } from './lib/pwa'
 import { initLiquidSite } from './lib/liquidSite'
 
@@ -76,33 +77,48 @@ window.addEventListener('appinstalled', () => {
   window.dispatchEvent(new Event('locaus:pwa-instalado'))
 })
 
-// Em modo PWA standalone no telemóvel, desliga o zoom/pinch.
-if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+/* ------------------------------------------------------------
+   PWA instalado (telemóvel): modo app nativa
+   - bloqueia pinch-zoom e double-tap zoom
+   - remove seleção/callout em botões, links e navegação
+   - impede pull-to-refresh / overscroll elástico
+   No browser normal (site) o zoom fica livre para acessibilidade.
+   ------------------------------------------------------------ */
+;(() => {
+  let standalone = false
+  try {
+    const modos = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
+    standalone =
+      (window.matchMedia &&
+        modos.some((m) => window.matchMedia(`(display-mode: ${m})`).matches)) ||
+      window.navigator.standalone === true ||
+      String(document.referrer || '').startsWith('android-app://')
+  } catch {
+    standalone = false
+  }
+  if (!standalone) return
+
+  document.documentElement.classList.add('pwa-standalone')
   document.documentElement.classList.add('pwa-no-zoom')
 
-  // Bloqueia o "pinch" (dois dedos) — Safari iOS ignora o touch-action.
-  document.addEventListener(
-    'gesturestart',
-    (e) => {
-      e.preventDefault()
-    },
-    { passive: false },
-  )
-  document.addEventListener(
-    'gesturechange',
-    (e) => {
-      e.preventDefault()
-    },
-    { passive: false },
-  )
-  document.addEventListener(
-    'gestureend',
-    (e) => {
-      e.preventDefault()
-    },
-    { passive: false },
-  )
-  // Dois dedos em qualquer elemento = zoom: bloqueia.
+  // Reforça o viewport só dentro do PWA (o browser normal continua com zoom)
+  try {
+    const meta = document.querySelector('meta[name="viewport"]')
+    if (meta) {
+      meta.setAttribute(
+        'content',
+        'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover',
+      )
+    }
+  } catch {
+    /* sem meta viewport */
+  }
+
+  // iOS Safari standalone: bloqueia pinch com dois dedos
+  const bloquearGesto = (e) => e.preventDefault()
+  document.addEventListener('gesturestart', bloquearGesto, { passive: false })
+  document.addEventListener('gesturechange', bloquearGesto, { passive: false })
+  document.addEventListener('gestureend', bloquearGesto, { passive: false })
   document.addEventListener(
     'touchmove',
     (e) => {
@@ -110,7 +126,19 @@ if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches
     },
     { passive: false },
   )
-}
+  // Double-tap zoom
+  document.addEventListener('dblclick', bloquearGesto, { passive: false })
+  let ultimoToque = 0
+  document.addEventListener(
+    'touchend',
+    (e) => {
+      const agora = Date.now()
+      if (agora - ultimoToque <= 320) e.preventDefault()
+      ultimoToque = agora
+    },
+    { passive: false },
+  )
+})()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

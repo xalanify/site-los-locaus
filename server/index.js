@@ -171,10 +171,11 @@ const CACHE_PUBLICO = [
   [/^\/api\/stats(\/|$)/, 600],
   [/^\/api\/users\/list$/, 180, true],
   [/^\/api\/users\/online$/, 120, true],
-  [/^\/api\/games\/status$/, 300],
+  [/^\/api\/games\/status$/, 600],
   [/^\/api\/games\/cs2$/, 300],
   [/^\/api\/games\/fortnite$/, 300],
   [/^\/api\/games\/cs2-live$/, 300],
+  [/^\/api\/games\/r6$/, 600],
 ];
 
 app.use('/api', (req, res, next) => {

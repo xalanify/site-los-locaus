@@ -356,7 +356,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
       : 'Conta para entrar'
 
   return (
-    <div className="auth-screen fixed inset-0 z-[70] overflow-y-auto px-4 py-8">
+    <main className="auth-screen fixed inset-0 z-[70] overflow-y-auto px-4 py-8">
       <div
         className="auth-fundo"
         style={{ backgroundImage: "url('/loading.png')" }}
@@ -462,6 +462,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="O teu nome"
+                  aria-label="Nome de utilizador"
                   maxLength={20}
                   autoComplete="username"
                   className={inputCls}
@@ -504,6 +505,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="O teu nome"
+                aria-label="Nome de utilizador"
                 maxLength={20}
                 autoComplete="username"
                 readOnly={forceReset}
@@ -516,6 +518,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Nova palavra-passe (mín. 6)"
+                  aria-label="Nova palavra-passe"
                   maxLength={100}
                   autoComplete="new-password"
                   className={`${inputCls} pr-11`}
@@ -535,6 +538,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                   value={confirm}
                   onChange={(e) => setConfirm(e.target.value)}
                   placeholder="Repete a nova palavra-passe"
+                  aria-label="Confirmar nova palavra-passe"
                   maxLength={100}
                   autoComplete="new-password"
                   className={`${inputCls} pr-11`}
@@ -576,9 +580,11 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
           ) : (
             <>
               {/* Entrar / Criar conta */}
-              <div className="auth-tabs mb-5">
+              <div className="auth-tabs mb-5" role="tablist" aria-label="Entrar ou criar conta">
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={mode === 'login'}
                   onClick={() => switchMode('login')}
                   data-active={mode === 'login'}
                   className={tabCls(mode === 'login')}
@@ -587,6 +593,8 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                 </button>
                 <button
                   type="button"
+                  role="tab"
+                  aria-selected={mode === 'register'}
                   onClick={() => switchMode('register')}
                   data-active={mode === 'register'}
                   className={tabCls(mode === 'register')}
@@ -600,6 +608,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Nome (3 a 20 caracteres)"
+                  aria-label="Nome de utilizador"
                   maxLength={20}
                   autoComplete="username"
                   className={inputCls}
@@ -611,6 +620,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Email (ex: nome@dominio.com)"
+                    aria-label="Email"
                     maxLength={254}
                     autoComplete="email"
                     className={inputCls}
@@ -624,6 +634,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Palavra-passe (mín. 6)"
+                    aria-label="Palavra-passe"
                     maxLength={100}
                     autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                     className={`${inputCls} pr-11`}
@@ -737,6 +748,6 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
           em beta · conta pessoal
         </p>
       </motion.div>
-    </div>
+    </main>
   )
 }

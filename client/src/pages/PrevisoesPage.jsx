@@ -1038,7 +1038,7 @@ function CS2PrevisoesTab({ user }) {
       .then((r) => r.json())
       .then((d) => vivo && setProx(d && d.jogo ? d.jogo : null))
       .catch(() => {})
-    const t = setInterval(() => vivo && carregar(), 180000)
+    const t = setInterval(() => vivo && carregar(), 300000)
     return () => {
       vivo = false
       clearInterval(t)
@@ -1389,11 +1389,10 @@ export default function PrevisoesPage({ user }) {
   useEffect(() => {
     let vivo = true
     let n = 0
-    const carregar = async (forcar = false) => {
+    const carregar = async () => {
       try {
-        const r = await fetch(`/api/previsoes${forcar ? '?sync=1' : ''}`, {
+        const r = await fetch('/api/previsoes', {
           headers: authHeaders(),
-          cache: 'no-store',
         })
         const d = await r.json().catch(() => null)
         if (!vivo) return
@@ -1408,32 +1407,25 @@ export default function PrevisoesPage({ user }) {
       }
     }
     recarregarRef.current = async () => {
-      await carregar(true)
+      await carregar()
       carregarResultadosNovos()
     }
-    // Abre já com o que está na base de dados e sincroniza a seguir,
-    // para a página nunca ficar 3 segundos em "a carregar".
-    // O aviso de resultados é pedido logo no início, para aparecer
-    // assim que o utilizador entra (sem esperar pela sincronização).
+    // Só lê o que já está guardado na base de dados (sem sync automático).
     carregarResultadosNovos()
     carregarMoedas()
-    carregar(false).finally(() => {
-      if (vivo) {
-        carregar(true).finally(() => {
-          if (vivo) carregarResultadosNovos()
-        })
-      }
+    carregar().finally(() => {
+      if (vivo) carregarResultadosNovos()
     })
     const t = setInterval(async () => {
       if (document.hidden) return
       n++
       if (n % 5 === 0) {
-        await carregar(true)
+        await carregar()
         if (vivo) carregarResultadosNovos()
       } else {
-        carregar(false)
+        carregar()
       }
-    }, 90000)
+    }, 300000)
     const relogio = setInterval(() => setTick((x) => x + 1), 30000)
     return () => {
       vivo = false

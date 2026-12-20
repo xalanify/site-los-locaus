@@ -29,17 +29,16 @@ async function garantirTabela() {
 }
 
 async function ler() {
-  if (await garantirTabela()) {
-    try {
-      const row = await getDb()
-        .prepare('SELECT data FROM public.r6_snapshot WHERE id = 1')
-        .get();
-      if (row && row.data) {
-        return typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
-      }
-    } catch (e) {
-      console.warn('r6_snapshot ler:', e.message);
+  // Leitura: não cria tabelas nem escreve nada (evita DDL em cada cold start).
+  try {
+    const row = await getDb()
+      .prepare('SELECT data FROM public.r6_snapshot WHERE id = 1')
+      .get();
+    if (row && row.data) {
+      return typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
     }
+  } catch {
+    /* tabela pode ainda não existir — usa o ficheiro local */
   }
   try {
     return JSON.parse(fs.readFileSync(R6_FILE, 'utf8'));

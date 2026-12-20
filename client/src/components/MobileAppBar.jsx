@@ -10,7 +10,7 @@ import { eDispositivoMovel, pwaInstalado } from '../lib/pwa'
    Inspirada na referência: perfil à esquerda, marca ao centro,
    pill de ações à direita.
    ============================================================ */
-export default function MobileAppBar({ user, onMenu }) {
+export default function MobileAppBar({ user, onMenu, menuAberto = false }) {
   const navigate = useNavigate()
   const [instalado, setInstalado] = useState(() => pwaInstalado())
   const [podeInstalar, setPodeInstalar] = useState(
@@ -95,6 +95,8 @@ export default function MobileAppBar({ user, onMenu }) {
           className="m-icbtn"
           onClick={onMenu}
           aria-label="Abrir menu"
+          aria-haspopup="dialog"
+          aria-expanded={menuAberto}
           title="Menu"
         >
           <LayoutGrid className="h-5 w-5" />

@@ -2,7 +2,34 @@
 <html lang="pt">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      /* PWA instalado: aplica o modo app antes do primeiro paint (sem flash).
+         No browser normal (site) o zoom fica livre. */
+      ;(function () {
+        try {
+          var modos = ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay']
+          var standalone =
+            (window.matchMedia &&
+              modos.some(function (m) {
+                return window.matchMedia('(display-mode: ' + m + ')').matches
+              })) ||
+            window.navigator.standalone === true ||
+            String(document.referrer || '').indexOf('android-app://') === 0
+          if (!standalone) return
+          var d = document.documentElement
+          d.classList.add('pwa-standalone')
+          d.classList.add('pwa-no-zoom')
+          var v = document.querySelector('meta[name="viewport"]')
+          if (v) {
+            v.setAttribute(
+              'content',
+              'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover',
+            )
+          }
+        } catch (e) {}
+      })()
+    </script>
     <title>Locaus</title>
     <meta
       name="description"
@@ -10,9 +37,11 @@
     />
     <meta name="theme-color" content="#05060a" />
     <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Locaus" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
 
     <link rel="icon" type="image/png" href="/icon-192.png?v=2" />
     <link rel="apple-touch-icon" href="/icon-192.png?v=2" />

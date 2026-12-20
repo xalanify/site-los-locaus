@@ -397,36 +397,10 @@ async function refreshNow(opcoes = {}) {
 
 /** Arranca o ciclo (a cada MIN minutos) — só com chave presente. */
 function start() {
-  // Esquadrão: sincroniza a lista primeiro, mesmo sem chave — assim
-  // um nome novo aparece logo na página (com "—" até vir dado).
-  try {
-    const dados = lerJson();
-    if (dados && Array.isArray(dados.players) && sincronizarLista(dados)) {
-      guardar(dados);
-      console.log('R6: lista do esquadrão sincronizada com r6-jogadores.json.');
-    }
-  } catch (e) {
-    console.warn('R6 (lista):', e.message);
-  }
-
-  /* Em serverless (Vercel) não corremos ciclos em segundo plano. */
-  if (process.env.VERCEL || process.env.VERCEL_ENV) return false;
-  const chave = process.env.TRACKER_API_KEY;
-  estado.chave = Boolean(chave);
-  // Automático LIGA sempre: com chave usa a API oficial; sem chave
-  // usa o fallback do browser Edge (CDP) para ler a mesma API.
-  estado.ligado = true;
-  const ciclo = () => {
-    refreshNow().catch((e) => console.warn('R6 auto:', e.message));
-  };
-  setInterval(ciclo, MIN * 60 * 1000).unref();
-  setTimeout(ciclo, 20 * 1000).unref(); // primeira passada pouco depois de arrancar
-  console.log(
-    chave
-      ? `R6 automático: a cada ${MIN} min (tracker.gg, com chave).`
-      : `R6 automático: a cada ${MIN} min (tracker.gg via browser Edge — sem chave).`,
-  );
-  return true;
+  // Modo manual/estático: não há ciclo automático nem pedidos ao tracker.gg.
+  estado.ligado = false;
+  estado.modo = 'manual';
+  return false;
 }
 
 function status() {

@@ -13,6 +13,8 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
   const navigate = useNavigate()
   const atual = modeDe(location.pathname)
   const rootRef = useRef(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
     if (!open) return undefined
@@ -22,6 +24,54 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
     return () => {
       document.body.style.overflow = anterior
       document.body.classList.remove('menu-aberto')
+    }
+  }, [open])
+
+  /* Teclado: Escape fecha, Tab fica dentro do menu e o foco volta
+     ao botão que abriu o menu quando ele fecha. */
+  useEffect(() => {
+    if (!open) return undefined
+    const anterior = document.activeElement
+    const el = rootRef.current
+    const focaveis = () =>
+      el
+        ? Array.from(
+            el.querySelectorAll(
+              'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          ).filter((n) => n.getClientRects().length > 0)
+        : []
+    const focoInicial = window.setTimeout(() => {
+      const lista = focaveis()
+      const alvo = el?.querySelector('.mapa-close') || lista[0]
+      alvo?.focus({ preventScroll: true })
+    }, 40)
+    const aoTeclar = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onCloseRef.current?.()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const lista = focaveis()
+      if (!lista.length) return
+      const primeiro = lista[0]
+      const ultimo = lista[lista.length - 1]
+      if (e.shiftKey && document.activeElement === primeiro) {
+        e.preventDefault()
+        ultimo.focus()
+      } else if (!e.shiftKey && document.activeElement === ultimo) {
+        e.preventDefault()
+        primeiro.focus()
+      }
+    }
+    document.addEventListener('keydown', aoTeclar)
+    return () => {
+      window.clearTimeout(focoInicial)
+      document.removeEventListener('keydown', aoTeclar)
+      if (anterior && typeof anterior.focus === 'function') {
+        anterior.focus({ preventScroll: true })
+      }
     }
   }, [open])
 
@@ -94,6 +144,15 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
                     <Link
                       to={l.path}
                       onClick={onClose}
+                      aria-current={
+                        l.path === '/'
+                          ? location.pathname === '/'
+                            ? 'page'
+                            : undefined
+                          : location.pathname.startsWith(l.path)
+                            ? 'page'
+                            : undefined
+                      }
                       data-active={
                         l.path === '/'
                           ? location.pathname === '/'

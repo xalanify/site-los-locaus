@@ -103,19 +103,7 @@ body {
    pensado para telem�vel. Bloqueia o pinch-zoom e o
    double-tap zoom, mantendo o scroll normal.
    ============================================================ */
-html.pwa-no-zoom,
-html.pwa-no-zoom body,
-html.pwa-no-zoom #root {
-  touch-action: pan-x pan-y;
-  overscroll-behavior-y: none;
-}
-
-html.pwa-no-zoom img,
-html.pwa-no-zoom video,
-html.pwa-no-zoom canvas,
-html.pwa-no-zoom svg {
-  touch-action: pan-x pan-y;
-}
+/* Regras do modo PWA standalone estão em a11y.css */
 
 /* sele��o de texto na cor do site */
 ::selection {

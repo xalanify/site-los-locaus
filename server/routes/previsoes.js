@@ -4,7 +4,6 @@
 const express = require('express');
 const { getDb } = require('../database');
 const { attachAuth, requireUser } = require('../middleware/auth');
-const { sincronizar, proximoTorneio } = require('../r6previsoes');
 const { syncTop1Previsoes } = require('../previsoestop1');
 const { syncStreaks } = require('../previsoesstreak');
 const cs2 = require('../cs2previsoes');
@@ -181,43 +180,9 @@ router.get('/', attachAuth, async (req, res) => {
   try {
     const db = getDb();
     const uid = req.auth && req.auth.uid ? Number(req.auth.uid) : null;
-    // Os dados atuais saem já; só sincronizamos quando o cliente pede
-    // (primeira abertura / refresh / de vez em quando no polling). Assim
-    // a página abre em ~100 ms em vez de esperar 3 s pela Ubisoft.
-    const forcar = String(req.query.sync || '') === '1';
-    let sync = { ok: true, cached: true };
-    try {
-      const temDados = await db.prepare('SELECT count(*)::int AS n FROM r6_matches').get();
-      if (forcar || !Number(temDados && temDados.n)) {
-        sync = await sincronizar({ force: forcar });
-      }
-    } catch (e) {
-      sync = { ok: false, error: e.message };
-    }
-
-    // Corrige jogos que ficaram "ao vivo" (status 2) mas já acabaram há
-    // muito — a Ubisoft às vezes não atualiza o estado. Evita o "1 ao vivo"
-    // eterno no site. (Só uma vez por minuto, não em cada pedido.)
-    let manutencao = false;
-    try {
-      manutencao = await podeCorrer('r6-manutencao', 60_000);
-      if (manutencao) {
-        await db
-          .prepare(
-            `UPDATE r6_matches
-               SET status = 3,
-                   winner = COALESCE(winner, CASE
-                     WHEN score_a > score_b THEN 'a'
-                     WHEN score_b > score_a THEN 'b'
-                     ELSE NULL END),
-                   updated_at = now()
-             WHERE status = 2 AND start_time < now() - interval '6 hours'`,
-          )
-          .run();
-      }
-    } catch {
-      /* se falhar, segue */
-    }
+    // Estáticos: lê apenas o que já está guardado na base de dados.
+    // Sem sincronização automática nem pedidos à Ubisoft.
+    const sync = { ok: true, cached: true, estatico: true };
 
     const [proximos, recentes] = await Promise.all([
       db
@@ -230,14 +195,13 @@ router.get('/', attachAuth, async (req, res) => {
       db
         .prepare(
           `SELECT * FROM r6_matches
-           WHERE status = 3 AND start_time > now() - interval '35 days'
+           WHERE status = 3
            ORDER BY start_time DESC LIMIT 35`,
         )
         .all(),
     ]);
 
     const todos = [...proximos, ...recentes.filter((r) => !proximos.some((p) => p.id === r.id))];
-    if (manutencao) avisarAoVivo('r6', proximos);
     const votos = await votosDosJogos(
       db,
       todos.map((m) => Number(m.id)),
@@ -434,19 +398,56 @@ router.post('/resultados-vistos', requireUser, async (req, res) => {
   }
 });
 
-/* Próximo torneio (contagem decrescente) — automático do calendário oficial */
+/* Próximo torneio (contagem decrescente) — só a partir dos jogos
+   guardados na base de dados. Sem pedidos automáticos à Ubisoft. */
 router.get('/proximo-torneio', async (req, res) => {
   try {
-    if (cacheProxTorneio.dados && Date.now() - cacheProxTorneio.at < 5 * 60 * 1000) {
+    if (cacheProxTorneio.dados && Date.now() - cacheProxTorneio.at < 10 * 60 * 1000) {
       return res.json(cacheProxTorneio.dados);
     }
-    const t = await proximoTorneio();
-    const dados = { ok: true, torneio: t || null };
+    const db = getDb();
+    const row = await db
+      .prepare(
+        `SELECT competition_name, championship_name, phase_name, competition_logo, start_time
+           FROM public.r6_matches
+          WHERE start_time > now()
+          ORDER BY start_time ASC
+          LIMIT 1`,
+      )
+      .get()
+      .catch(() => null);
+    let torneio = null;
+    if (row) {
+      const equipas = await db
+        .prepare(
+          `SELECT team_a AS nome, team_a_logo AS logo FROM public.r6_matches
+            WHERE competition_name = ? AND team_a IS NOT NULL
+           UNION
+           SELECT team_b AS nome, team_b_logo AS logo FROM public.r6_matches
+            WHERE competition_name = ? AND team_b IS NOT NULL
+           LIMIT 16`,
+        )
+        .all(row.competition_name, row.competition_name)
+        .catch(() => []);
+      torneio = {
+        nome: row.phase_name || row.competition_name || 'Torneio',
+        campeonato: row.championship_name || row.competition_name || '',
+        regiao: '',
+        inicio: new Date(row.start_time).toISOString(),
+        fim: null,
+        logo: row.competition_logo || null,
+        competitionId: null,
+        equipas: (equipas || [])
+          .map((e) => ({ nome: e.nome, logo: e.logo || null, pais: null }))
+          .filter((e) => e.nome),
+      };
+    }
+    const dados = { ok: true, torneio };
     cacheProxTorneio = { at: Date.now(), dados };
     res.json(dados);
   } catch (error) {
     console.error('Erro proximo-torneio:', error.message);
-    res.status(502).json({ ok: false, error: 'Sem ligação ao calendário da Ubisoft.' });
+    res.status(500).json({ ok: false, error: 'Erro ao ler os torneios guardados.' });
   }
 });
 

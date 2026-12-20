@@ -10,7 +10,6 @@ import Mapa from './components/Mapa'
 import BetaBadge from './components/BetaBadge'
 import MercadoHome from './components/MercadoHome'
 import TorneiosHome from './components/TorneiosHome'
-import EnigmaHome from './components/EnigmaHome'
 import VideosModal from './components/VideosModal'
 import AvisosIniciais from './components/AvisosIniciais'
 import BonusNatalModal from './components/BonusNatalModal'
@@ -474,8 +473,8 @@ function App() {
             {/* Etiqueta BETA — em todos os ecrãs */}
             {/* A verificar sessão guardada */}
             {!sessionChecked && (
-              <div className="flex min-h-screen flex-col items-center justify-center gap-3">
-                <Loader2 className="h-6 w-6 animate-spin text-zinc-500" />
+              <div className="flex min-h-screen flex-col items-center justify-center gap-3" role="status" aria-live="polite">
+                <Loader2 className="h-6 w-6 animate-spin text-zinc-500" aria-hidden="true" />
                 <p className="text-[11px] uppercase tracking-[0.3em] text-gray-500">
                   A verificar sessão
                 </p>
@@ -506,12 +505,30 @@ function App() {
             {/* Com conta -> site completo */}
             {authed && !needsRecovery && (
               <>
+                <a
+                  href="#conteudo"
+                  className="skip-link"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    const main = document.getElementById('conteudo')
+                    if (main) {
+                      main.focus({ preventScroll: true })
+                      main.scrollIntoView({ block: 'start' })
+                    }
+                  }}
+                >
+                  Saltar para o conteúdo
+                </a>
                 {/* Barra de topo (desktop) — tema experimental */}
                 {!isMobile && (
                   <KovaTopbar user={user} isAdmin={isAdmin} onMenu={() => setMenuAberto(true)} />
                 )}
                 {isMobile && (
-                  <MobileAppBar user={user} onMenu={() => setMenuAberto(true)} />
+                  <MobileAppBar
+                    user={user}
+                    menuAberto={menuAberto}
+                    onMenu={() => setMenuAberto(true)}
+                  />
                 )}
                 <Mapa
                   open={menuAberto}
@@ -524,7 +541,11 @@ function App() {
                 {/* Removida: a navegação vive na barra de topo. */}
                 {/* Coluna direita (só em ecrãs largos) */}
                 {!isMobile && <RightColumn />}
-                <main className="lv-main pb-[calc(2rem+env(safe-area-inset-bottom))]">
+                <main
+                  id="conteudo"
+                  tabIndex={-1}
+                  className="lv-main pb-[calc(2rem+env(safe-area-inset-bottom))]"
+                >
                   {/* Muro de erros: se uma página rebentar no render, só
                       ela cai — e a key pelo caminho limpa o erro quando
                       se navega para outro sítio */}
@@ -557,7 +578,6 @@ function App() {
                             <div className="home-topo">
                               <Gta6Banner />
                             </div>
-                            <EnigmaHome />
                             <MercadoHome isAdmin={isAdmin} />
                             <TorneiosHome />
                           </div>
