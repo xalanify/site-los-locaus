@@ -6,6 +6,9 @@ Site da comunidade **Los Locaus** (Ashow e Jazer).
 
 ## Última atualização — 23 de dezembro de 2026
 
+- **Tema de Natal:** o site passou da paleta castanha/bege para **vermelho** em todas as páginas.
+- **Neve suave** a cair no ecrã (leve, só CSS/GPU, sem bloquear cliques) e **neve pousada** em cima das cartas do mercado e do card GTA6 da página inicial.
+- **Mensagem de Boas Festas e Bom Natal** ao entrar na página inicial, com a frase traduzida para português de Portugal num estilo de fonte próprio.
 - **Bónus de 100 Moedas Locaus para todos os membros existentes.** As moedas foram creditadas diretamente nas contas (uma única vez por membro).
 - **Novo aviso de bónus no próximo login:** aparece uma única vez, depois dos restantes avisos de entrada, e fica registado na conta para não voltar a aparecer noutro dispositivo.
 - O aviso foi feito para funcionar em **ecrãs grandes (PC/monitores), tablets e telemóveis**, com scroll quando o ecrã é pequeno e botão de fecho acessível.
