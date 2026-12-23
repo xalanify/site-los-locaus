@@ -124,7 +124,7 @@ export default function Bonus100Modal({ user }) {
           <button
             type="button"
             onClick={fechar}
-            className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/5 text-zinc-300 transition hover:bg-white/10 active:scale-95"
+            className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/[0.06] text-zinc-300 transition hover:bg-white/[0.12] active:scale-95"
             aria-label="Fechar"
           >
             <X className="h-4 w-4" />
