@@ -1,124 +1,61 @@
-# Los Locaus - Site Oficial
+# Los Locaus — Site Oficial
 
-Site oficial do canal de YouTube **Ashow e Jazer** com estatísticas, vídeos, publicações e painel admin.
+Site da comunidade **Los Locaus** (Ashow e Jazer).
 
-## Funcionalidades
+🌐 **https://www.locaus.fun**
 
-- **Hero** com estatísticas do canal (subscritores, visualizações, vídeos)
-- **Vídeos** - Todos os vídeos do canal com estatísticas
-- **Mais Assistidos** - Top vídeos dos últimos 30 dias
-- **Estatísticas** - Visitantes online, últimos 15/30 dias e último ano
-- **Publicações** - Novidades e avisos com imagens e likes
-- **Painel Admin** - Login privado com senha e chave
-- **Comentários** - Ver comentários de cada vídeo
-- **Estatísticas de Vídeos** - Públicos, privados, não listados e apagados
+## Última atualização — 23 de dezembro de 2026
 
-## Como Instalar
+- **Bónus de 100 Moedas Locaus para todos os membros existentes.** As moedas foram creditadas diretamente nas contas (uma única vez por membro).
+- **Novo aviso de bónus no próximo login:** aparece uma única vez, depois dos restantes avisos de entrada, e fica registado na conta para não voltar a aparecer noutro dispositivo.
+- O aviso foi feito para funcionar em **ecrãs grandes (PC/monitores), tablets e telemóveis**, com scroll quando o ecrã é pequeno e botão de fecho acessível.
+- O saldo de moedas é atualizado automaticamente depois de fechar o aviso.
 
-### 1. Criar API Key do YouTube
+## O que o site tem
 
-1. Vai a [console.cloud.google.com](https://console.cloud.google.com)
-2. Clica em **"Selecionar um projeto"** → **"Novo projeto"**
-3. Dá um nome (ex: "Site Los Locaus") → **Criar**
-4. No menu lateral: **"APIs e Serviços"** → **"Biblioteca"**
-5. Procura **"YouTube Data API v3"** → clica → **Ativar**
-6. Vai a **"APIs e Serviços"** → **"Credenciais"** → **"Criar credenciais"** → **"Chave de API"**
-7. Copia a chave (começa com `AIza...`)
+### Comunidade
+- **Início** com rádio Locaus, destaque GTA6, prévia do mercado e torneios.
+- **Clips** — vídeos da comunidade, com gostos, visualizações, downloads e clips privados.
+- **Chat em direto** da comunidade.
+- **Membros** — lista de membros, estado online e perfis públicos.
+- **Perfis personalizáveis** — avatar, banner, fundo, cores de nome, temas e cartão de perfil.
+- **Cartas / Álbum** — coleção de cartas TCG da comunidade.
+- **Publicações e novidades** da comunidade.
 
-### 2. Encontrar o ID do Canal
+### Jogar
+- **Previsões R6 e CS2** — votos nos jogos, classificação e moedas por acertos.
+- **Estatísticas de jogos** — CS2, Rainbow Six, Fortnite, Battlefield e mais.
+- **Torneios** e informação competitiva.
+- **Enigmas** com desafios e prémios.
+- **Distinções e badges** para membros.
+- **Notícias e atualizações** dos jogos.
 
-1. Vai ao teu canal no YouTube
-2. Clica na tua foto de perfil → **"O teu canal"**
-3. No link aparece: `youtube.com/channel/UCxxxxxxxx`
-4. O que vem depois de `channel/` é o **ID do canal**
+### Mercado e Moedas Locaus
+- **Mercado ao vivo** — compra e venda de cartas e itens, com preços, gráficos e histórico.
+- **Loja de cosméticos** — estilos de perfil, cores, banners, fundos e cartas.
+- **Locaus Packs** e **edições limitadas** numeradas.
+- **Moedas Locaus** — moeda diária, bónus, prémios de previsões/enigmas e ajustes pelo admin.
 
-### 3. Configurar o Ficheiro .env
+### Sistema e ferramentas
+- **Ferramentas Windows** — otimização, manutenção, limpeza e desinstalação de programas.
+- **PCs dos membros** — informação dos computadores da comunidade.
+- **Agente local / InfoAoVivo (beta)** — ligação entre o site e o PC para ferramentas e overlays.
+- **Builds** — área de builds gerida pelo admin.
 
-Abre `server/.env` e preenche:
+### Conteúdo e apps
+- **Rádio Locaus** e reprodução de música.
+- **Vídeos do YouTube** e destaque de conteúdo.
+- **Guia GTA6** com novidades, downloads e tutoriais.
+- **PWA instalável** em PC e telemóvel, com modo offline, notificações push e atualização automática.
+- **Layout responsivo** para computador, tablet e telemóvel.
 
-```env
-YOUTUBE_API_KEY=AQUI_COLOCA_A_TUA_API_KEY
-YOUTUBE_CHANNEL_ID=AQUI_COLOCA_O_ID_DO_CANAL
-ADMIN_PASSWORD=tuasenhaqui
-ADMIN_KEY=tua_chave_secreta_aqui
-PORT=3001
-```
+### Conta e administração
+- Registo, login, recuperação de palavra-passe e sessão automática no mesmo dispositivo/PWA.
+- **Painel de administração** para gerir membros, conteúdo, mercado, economia, packs, cartas, anúncios e ferramentas.
 
-### 4. Instalar e Correr
-
-**Opção 1 - Script automático:**
-```
-INICIAR.bat
-```
-
-**Opção 2 - Manual:**
-```bash
-# Servidor
-cd server
-npm install
-npm start
-
-# Cliente (novo terminal)
-cd client
-npm install
-npm run build
-```
-
-### 5. Aceder ao Site
-
-Abre o browser em: **http://localhost:3001**
-
-## Login Admin
-
-- Clica no **boneco no canto inferior direito**
-- Introduz a **senha** e **chave** que configuraste no `.env`
-- Ao clicar novamente no boneco, abres o **painel admin**
-
-## Estrutura do Projeto
-
-```
-Site Los Locaus/
-├── server/           # Backend (Node.js + Express + SQLite)
-│   ├── index.js      # Servidor principal
-│   ├── database.js   # Base de dados SQLite
-│   ├── routes/       # Rotas da API
-│   └── .env          # Configuração
-├── client/           # Frontend (React + Vite + Tailwind)
-│   ├── src/
-│   │   ├── components/  # Componentes React
-│   │   └── App.jsx      # App principal
-│   └── package.json
-├── INICIAR.bat       # Script de instalação e início
-└── README.md
-```
-
-## Tecnologies
+## Tecnologia
 
 - **Frontend:** React, Vite, Tailwind CSS, Framer Motion, Lucide Icons
-- **Backend:** Node.js, Express, SQLite, JWT
-- **API:** YouTube Data API v3
-
-## Limites da API
-
-- **10.000 pedidos/dia** (gratuito)
-- Cache de 5 minutos para reduzir pedidos
-- Mais do que suficiente para um site de canal
-
-## Domínio (Vercel)
-
-O site vive em **`locaus.vercel.app`** — é o endereço oficial (renomeado em outubro de 2026).
-O projeto na Vercel chama-se `locaus`, tal como o `package.json`.
-
-- O endereço antigo `site-los-locaus.vercel.app` foi **removido** — já não responde
-- Os endereços `*-alexandregumes2017-1990s-projects.vercel.app` são aliases internos da Vercel
-  (criados automaticamente a cada deploy), não são para partilhar
-- Para mudar isto outra vez: `vercel project rename <atual> <novo>` + `vercel alias set <deploy> <novo>.vercel.app`
-  + atualizar `SITE_URL` nas variáveis de ambiente e em `server/.env`
-
-## Suporte
-
-Se tiveres problemas, verifica:
-1. Se a API Key está correta
-2. Se o ID do canal está correto
-3. Se a YouTube Data API v3 está ativada
-4. Se as portas 3000 e 3001 estão livres
+- **Backend:** Node.js, Express, PostgreSQL (Supabase), JWT
+- **Alojamento:** Vercel (deploy automático a partir do GitHub)
+- **Base de dados e ficheiros:** Supabase / armazenamento na nuvem
