@@ -83,6 +83,7 @@ export const inferirUltimoUserId = () => {
       /^locaus:novidades:.+:(\d+)$/,
       /^locaus:enigma-vitoria:v\d+:(\d+)(?::|$)/,
       /^locaus:natal-2026-10-moedas:(\d+)$/,
+      /^locaus:bonus100:[^:]+:(\d+)$/,
     ]
     const contagem = new Map()
     for (let i = 0; i < localStorage.length; i += 1) {

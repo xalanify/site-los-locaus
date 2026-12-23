@@ -6,6 +6,11 @@ const store = require('../usersStore');
 const storage = require('../storage');
 const cosmeticos = require('../cosmeticos');
 const { MOTIVO: MOTIVO_NATAL } = require('../bonusNatal');
+const {
+  MOTIVO: MOTIVO_BONUS100,
+  VALOR: VALOR_BONUS100,
+  garantirTabelasBonus100,
+} = require('../bonus100');
 const { enviarPush, pushAtivo } = require('../notify');
 const { validateEmail } = require('../emailValidate');
 const { JWT_SECRET, attachAuth, requireUser, requireAdmin } = require('../middleware/auth');
@@ -953,6 +958,53 @@ router.get('/natal-bonus', requireUser, async (req, res) => {
   } catch (e) {
     console.error('natal-bonus:', e.message);
     res.status(500).json({ error: 'Não foi possível verificar o bónus.' });
+  }
+});
+
+/* Confirma se este membro recebeu o bónus de 100 moedas e se o aviso
+   ainda não foi fechado (o aviso aparece só uma vez). */
+router.get('/bonus100', requireUser, async (req, res) => {
+  try {
+    res.setHeader('Cache-Control', 'no-store');
+    const db = getDb();
+    const uid = req.auth.uid;
+    const row = await db
+      .prepare(
+        'SELECT 1 AS ok FROM public.mercado_ledger WHERE user_id = ? AND motivo = ? LIMIT 1',
+      )
+      .get(uid, MOTIVO_BONUS100);
+    if (!row) return res.json({ recebido: false, valor: VALOR_BONUS100 });
+    await garantirTabelasBonus100(db);
+    const visto = await db
+      .prepare(
+        'SELECT 1 AS ok FROM public.mercado_bonus_avisos WHERE user_id = ? AND motivo = ? LIMIT 1',
+      )
+      .get(uid, MOTIVO_BONUS100)
+      .catch(() => null);
+    res.json({ recebido: !visto, valor: VALOR_BONUS100 });
+  } catch (e) {
+    console.error('bonus100:', e.message);
+    res.status(500).json({ error: 'Não foi possível verificar o bónus.' });
+  }
+});
+
+/* Marca o aviso do bónus de 100 moedas como visto (fechado). */
+router.post('/bonus100/visto', requireUser, async (req, res) => {
+  try {
+    const db = getDb();
+    await garantirTabelasBonus100(db);
+    await db
+      .prepare(
+        `INSERT INTO public.mercado_bonus_avisos (user_id, motivo)
+         VALUES (?, ?)
+         ON CONFLICT (user_id, motivo) DO NOTHING`,
+      )
+      .run(req.auth.uid, MOTIVO_BONUS100);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ ok: true });
+  } catch (e) {
+    console.error('bonus100/visto:', e.message);
+    res.status(500).json({ error: 'Não foi possível marcar o aviso como visto.' });
   }
 });
 

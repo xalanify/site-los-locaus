@@ -13,6 +13,7 @@ import TorneiosHome from './components/TorneiosHome'
 import VideosModal from './components/VideosModal'
 import AvisosIniciais from './components/AvisosIniciais'
 import BonusNatalModal from './components/BonusNatalModal'
+import Bonus100Modal from './components/Bonus100Modal'
 import { SkeletonPagina } from './components/Skeleton'
 import Gta6Banner from './components/Gta6Banner'
 import RadioLocaus from './components/RadioLocaus'
@@ -672,6 +673,7 @@ function App() {
                 <VideosModal open={showVideos} onClose={() => setShowVideos(false)} />
                 <AvisosIniciais user={user} />
                 <BonusNatalModal user={user} />
+                <Bonus100Modal user={user} />
                 <DesafioSabino />
                 <AvisoVitoriaEnigma user={user} />
                 <DiarioModal user={user} />
