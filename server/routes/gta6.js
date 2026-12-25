@@ -10,7 +10,9 @@ const path = require('path');
 
 const router = express.Router();
 
-const BASE_JOGOS = process.env.GTA6_JOGOS_DIR || 'E:/Jogos';
+const BASE_JOGOS =
+  process.env.GTA6_JOGOS_DIR ||
+  (fs.existsSync('/mnt/Disco-E/Jogos') ? '/mnt/Disco-E/Jogos' : 'E:/Jogos');
 
 /* Cópia online dos mesmos ficheiros (usada quando o disco local E: não
    existe, ex.: no servidor de produção). */
@@ -35,6 +37,22 @@ const FICHEIROS = {
     caminho: path.join(BASE_JOGOS, 'XalanaPorts', 'publish-single', 'XalanaPorts.exe'),
     nome: 'XalanaPorts.exe',
   },
+  'ports-win': {
+    caminho: path.join(BASE_JOGOS, 'XalanaPorts', 'publish-single', 'XalanaPorts.exe'),
+    nome: 'XalanaPorts.exe',
+  },
+  'ports-linux': {
+    caminho: path.join(BASE_JOGOS, 'XalanaPorts', 'publish-linux', 'xalana-ports'),
+    nome: 'xalana-ports',
+  },
+};
+
+const REMOTOS = {
+  'early-xmas': `${RELEASE_URL}/early_xmas.zip`,
+  paginacao: `${RELEASE_URL}/Paginacao-by-Xalana.exe`,
+  ports: `${RELEASE_URL}/XalanaPorts.exe`,
+  'ports-win': `${RELEASE_URL}/XalanaPorts.exe`,
+  'ports-linux': `${RELEASE_URL}/xalana-ports`,
 };
 
 router.get('/download/:tipo', (req, res) => {
@@ -53,11 +71,7 @@ router.get('/download/:tipo', (req, res) => {
       return;
     }
 
-    const remoto = {
-      'early-xmas': `${RELEASE_URL}/early_xmas.zip`,
-      paginacao: `${RELEASE_URL}/Paginacao-by-Xalana.exe`,
-      ports: `${RELEASE_URL}/XalanaPorts.exe`,
-    }[String(req.params.tipo || '')];
+    const remoto = REMOTOS[String(req.params.tipo || '')];
     if (remoto) {
       res.setHeader('Cache-Control', 'no-store');
       return res.redirect(302, remoto);

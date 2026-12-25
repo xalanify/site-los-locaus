@@ -179,7 +179,7 @@ const profileOf = async (userId) => {
   try {
     const row = await getDb()
       .prepare(
-        `SELECT avatar_url, game_nick, mouse, dpi, banner_id, background_id, musica_id, musica_url, musica_nome, musica_inicio, musica_fim, dynamic_colors, accent_color, name_color, name_effect, borda_cor, fonte_perfil,
+        `SELECT avatar_url, game_nick, mouse, dpi, bio, banner_id, background_id, musica_id, musica_url, musica_nome, musica_inicio, musica_fim, dynamic_colors, accent_color, name_color, name_effect, borda_cor, fonte_perfil,
                 socials, live_platform, live_url, live_since, live_until, live_auto,
                 card_style, profile_style, cs2_inventory_eur, presence_override
          FROM user_profiles WHERE user_id = ?`,
@@ -191,6 +191,7 @@ const profileOf = async (userId) => {
       game_nick: (row && row.game_nick) || null,
       mouse: (row && row.mouse) || null,
       dpi: (row && row.dpi) || null,
+      bio: (row && row.bio) || null,
       banner_id: (row && row.banner_id) || null,
       background_id: (row && row.background_id) || null,
       musica_id: (row && row.musica_id) || null,
@@ -228,6 +229,7 @@ const profileOf = async (userId) => {
       game_nick: null,
       mouse: null,
       dpi: null,
+      bio: null,
       banner_id: null,
       background_id: null,
       musica_id: null,
@@ -1088,6 +1090,7 @@ router.put('/me/profile', attachAuth, async (req, res) => {
     const hasAvatar = Object.prototype.hasOwnProperty.call(body, 'avatar_url');
     const hasMouse = Object.prototype.hasOwnProperty.call(body, 'mouse');
     const hasDpi = Object.prototype.hasOwnProperty.call(body, 'dpi');
+    const hasBio = Object.prototype.hasOwnProperty.call(body, 'bio');
     const hasBanner = Object.prototype.hasOwnProperty.call(body, 'banner_id');
     const hasBackground = Object.prototype.hasOwnProperty.call(body, 'background_id');
     const hasMusic = Object.prototype.hasOwnProperty.call(body, 'musica_id');
@@ -1111,6 +1114,7 @@ router.put('/me/profile', attachAuth, async (req, res) => {
       !hasAvatar &&
       !hasMouse &&
       !hasDpi &&
+      !hasBio &&
       !hasBanner &&
       !hasBackground &&
       !hasMusic &&
@@ -1146,6 +1150,15 @@ router.put('/me/profile', attachAuth, async (req, res) => {
           'UPDATE user_profiles SET game_nick = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?',
         )
         .run(nick || null, uid);
+    }
+
+    if (hasBio) {
+      const bio = String(body.bio ?? '').trim().slice(0, 200);
+      await db
+        .prepare(
+          'UPDATE user_profiles SET bio = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?',
+        )
+        .run(bio || null, uid);
     }
 
     if (hasAvatar) {

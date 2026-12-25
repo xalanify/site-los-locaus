@@ -27,6 +27,15 @@ export default function Gta6Page() {
             <p className="g6m-line">{STATUS}</p>
           </div>
 
+          <div className="g6m-aviso-vodka" role="note">
+            <strong>AVISO IMPORTANTE — VODKA DESCONTINUADO E INSEGURO</strong>
+            <p>
+              O VODKA foi descontinuado e já não é seguro. Se instalaste o VODKA, apaga-o por
+              completo do teu PC — ou pede a uma IA para apagar tudo sobre o VODKA (pastas,
+              atalhos, ficheiros e definições). O Port Hub já não inclui nem instala o VODKA.
+            </p>
+          </div>
+
           <Gta6Tutorial tema="liberdade" />
         </div>
       </section>

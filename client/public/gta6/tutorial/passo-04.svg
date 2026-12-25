@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Ilustração: instalar os ports do Clancy e do Vodka com o Xalana Ports e aviso de compilação de pipelines e shaders">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Ilustração: instalar os ports do Clancy e do Larp More Better com o Xalana Ports e aviso de compilação de pipelines e shaders">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b0a08"/>
@@ -48,14 +48,14 @@
   <rect x="128" y="364" width="422" height="52" rx="14" fill="#d9b37a" fill-opacity="0.16" stroke="#d9b37a" stroke-opacity="0.45"/>
   <text x="339" y="396" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="14" font-weight="700" letter-spacing="2">INSTALAR PORT CLANCY</text>
 
-  <!-- Port Vodka -->
+  <!-- Port Larp More Better -->
   <rect x="618" y="236" width="478" height="210" rx="18" fill="#1a1510" stroke="#d9b37a" stroke-opacity="0.38" stroke-width="2"/>
   <rect x="646" y="264" width="68" height="68" rx="16" fill="#d9b37a" fill-opacity="0.15" stroke="#d9b37a" stroke-opacity="0.4"/>
-  <text x="680" y="308" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="20" font-weight="700">V1</text>
-  <text x="738" y="290" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800">Vodka</text>
+  <text x="680" y="308" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="20" font-weight="700">LM</text>
+  <text x="738" y="290" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="25" font-weight="800">Larp More Better</text>
   <text x="738" y="316" fill="#c8c0b3" font-family="Inter, Arial, sans-serif" font-size="14">Port disponível para instalar</text>
   <rect x="646" y="364" width="422" height="52" rx="14" fill="#d9b37a" fill-opacity="0.16" stroke="#d9b37a" stroke-opacity="0.45"/>
-  <text x="857" y="396" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="14" font-weight="700" letter-spacing="2">INSTALAR PORT VODKA</text>
+  <text x="857" y="396" text-anchor="middle" fill="#f0d9ab" font-family="'Courier New', monospace" font-size="14" font-weight="700" letter-spacing="2">INSTALAR PORT LARP MORE BETTER</text>
 
   <!-- Aviso compilação pipelines/shards -->
   <rect x="64" y="510" width="1072" height="112" rx="20" fill="#d9b37a" fill-opacity="0.09" stroke="#d9b37a" stroke-opacity="0.35" stroke-width="2"/>

@@ -219,9 +219,13 @@ export default function ProfileHero({
     }
   }, [perfil.mouse])
 
-  const bio = perfil.mouse
-    ? `${nomeRato(perfil.mouse)}${perfil.dpi ? ` · ${perfil.dpi} DPI` : ''}`
-    : 'Membro Locaus'
+  const bioPersonalizada = typeof perfil.bio === 'string' ? perfil.bio.trim() : ''
+  const bio = bioPersonalizada
+    ? bioPersonalizada
+    : perfil.mouse
+      ? `${nomeRato(perfil.mouse)}${perfil.dpi ? ` · ${perfil.dpi} DPI` : ''}`
+      : 'Membro Locaus'
+  const bioLink = /^https?:\/\/\S+$/i.test(bio) ? bio : null
   const gear = []
   if (perfil.mouse) {
     gear.push({
@@ -311,7 +315,20 @@ export default function ProfileHero({
               ))}
             </div>
 
-            <p className="pf-bio">{bio}</p>
+            <p className="pf-bio">
+              {bioLink ? (
+                <a
+                  href={bioLink}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-[#c9a86a] underline underline-offset-2 transition-colors hover:text-[#e4cf9f]"
+                >
+                  {bioLink.replace(/^https?:\/\//i, '')}
+                </a>
+              ) : (
+                bio
+              )}
+            </p>
 
             {minhas.length > 0 && (
               <div className="pf-badges">

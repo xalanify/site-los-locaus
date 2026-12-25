@@ -46,14 +46,22 @@ const PASSOS = {
     {
       titulo: 'Instalar o port ideal',
       texto:
-        'Instala o Xalana Ports para instalar os ports do Clancy e do Vodka e deixar o GTA a funcionar.',
+        'Instala o Xalana Ports (Port Hub) para instalar os ports compatíveis com o teu PC e deixar o GTA a funcionar.',
       aviso:
         'Quando iniciares o jogo pela primeira vez — ou depois de alguma atualização — vai demorar sim, mais de 20 minutos, porque irá compilar os pipelines e shaders todos. É normal demorar.',
-      nota: 'Instalação dos ports do Clancy e do Vodka.',
+      nota: 'Ports compatíveis com o teu sistema. O VODKA foi descontinuado e não está incluído.',
       imagem: '/gta6/tutorial/passo-04.svg',
       programaXalana: true,
-      botao: 'Descarregar Xalana Ports',
-      acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/ports` },
+      botoes: [
+        {
+          botao: 'Windows (.exe)',
+          acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/ports-win` },
+        },
+        {
+          botao: 'Linux (xalana-ports)',
+          acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/ports-linux` },
+        },
+      ],
     },
   ],
   vigia: [
@@ -385,6 +393,21 @@ export default function Gta6Tutorial({ tema }) {
                 </figure>
               ) : (
                 i < 3 && <span className="tut-media">Vídeo ou imagens deste passo em breve</span>
+              )}
+              {p.botoes && p.botoes.length > 0 && (
+                <span className="tut-btn-row tut-btn-row--versoes">
+                  {p.botoes.map((b) => (
+                    <a
+                      key={b.botao}
+                      className="tut-btn"
+                      href={b.acao.href}
+                      {...(b.acao.tipo === 'download' ? { download: '' } : {})}
+                      title={`Descarregar ${b.botao}`}
+                    >
+                      {b.botao} <span aria-hidden="true">↓</span>
+                    </a>
+                  ))}
+                </span>
               )}
               {p.botao && (
                 <span className="tut-btn-row">

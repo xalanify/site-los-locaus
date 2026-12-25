@@ -14,7 +14,6 @@ import VideosModal from './components/VideosModal'
 import AvisosIniciais from './components/AvisosIniciais'
 import BonusNatalModal from './components/BonusNatalModal'
 import Bonus100Modal from './components/Bonus100Modal'
-import NatalSnow from './components/NatalSnow'
 import NatalBoasFestas from './components/NatalBoasFestas'
 import { SkeletonPagina } from './components/Skeleton'
 import Gta6Banner from './components/Gta6Banner'
@@ -458,8 +457,6 @@ function App() {
     <div className="min-h-screen">
       {/* Fundo animado (rosa salmão) */}
       {authed && <FundoVivo />}
-      {/* Neve de Natal — camada leve por cima do site */}
-      <NatalSnow />
       {/* Ecrã de carregamento — entra sozinho depois da barra encher */}
       <BootScreen visible={!entered} onEnter={() => setEntered(true)} />
 

@@ -4,14 +4,16 @@ Site da comunidade **Los Locaus** (Ashow e Jazer).
 
 🌐 **https://www.locaus.fun**
 
-## Última atualização — 23 de dezembro de 2026
+## Última atualização — 25 de dezembro de 2026
 
-- **Tema de Natal:** o site passou da paleta castanha/bege para **vermelho** em todas as páginas.
-- **Neve suave** a cair no ecrã (leve, só CSS/GPU, sem bloquear cliques) e **neve pousada** em cima das cartas do mercado e do card GTA6 da página inicial.
-- **Mensagem de Boas Festas e Bom Natal** ao entrar na página inicial, com a frase traduzida para português de Portugal num estilo de fonte próprio.
-- **Bónus de 100 Moedas Locaus para todos os membros existentes.** As moedas foram creditadas diretamente nas contas (uma única vez por membro).
-- **Novo aviso de bónus no próximo login:** aparece uma única vez, depois dos restantes avisos de entrada, e fica registado na conta para não voltar a aparecer noutro dispositivo.
-- O aviso foi feito para funcionar em **ecrãs grandes (PC/monitores), tablets e telemóveis**, com scroll quando o ecrã é pequeno e botão de fecho acessível.
+- **Cores originais do site restauradas** — o tema vermelho de Natal foi removido.
+- **Mensagem inicial simplificada** — ao entrar na página inicial aparece apenas **“Bom Natal e Boas Festas”**.
+- **Neve mantida apenas em cima das cartas** do mercado e do card GTA6 da página inicial; a neve global no ecrã foi removida.
+- **Xalana Ports (Port Hub) para Windows e Linux:** o tutorial GTA6 tem agora dois botões — **Windows (.exe)** e **Linux (xalana-ports)** — com downloads atualizados.
+- **Aviso do VODKA na página do GTA6:** aviso fixo por baixo do título a informar que o VODKA foi descontinuado e já não é seguro, e que o Port Hub já não o inclui nem instala.
+- **Rádio Locaus com abrir/fechar:** botão **“Abrir rádio”** mostra a rádio com animação suave e o mesmo botão passa a **“Fechar rádio”** no mesmo sítio.
+- **Bio do perfil `xalana`** atualizada com o link do GitHub: [github.com/xalanify](https://github.com/xalanify).
+- Continua ativo o **bónus de 100 Moedas Locaus** para todos os membros existentes, com aviso único no próximo login, e o aviso foi feito para funcionar em **ecrãs grandes, tablets e telemóveis**.
 - O saldo de moedas é atualizado automaticamente depois de fechar o aviso.
 
 ## O que o site tem

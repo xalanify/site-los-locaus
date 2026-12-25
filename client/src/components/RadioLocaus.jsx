@@ -10,6 +10,7 @@ import {
   Signal,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ListMusic,
   X,
 } from 'lucide-react'
@@ -46,7 +47,9 @@ export default function RadioLocaus({ variante = 'desktop' }) {
 
   const [setas, setSetas] = useState({ overflow: false, esq: false, dir: false })
   const [listaAberta, setListaAberta] = useState(false)
+  const [aberta, setAberta] = useState(false)
   const estacoesRef = useRef(null)
+  const painelRef = useRef(null)
 
   const atualizarSetas = () => {
     const el = estacoesRef.current
@@ -120,6 +123,18 @@ export default function RadioLocaus({ variante = 'desktop' }) {
     return () => window.removeEventListener('keydown', aoTeclado)
   }, [listaAberta])
 
+  /* Fechada: o painel continua montado para animar, mas fica inerte
+     (sem foco por teclado nem cliques). */
+  useEffect(() => {
+    const el = painelRef.current
+    if (!el) return
+    try {
+      el.inert = !aberta
+    } catch {
+      /* browsers antigos */
+    }
+  }, [aberta])
+
   if (!estado) return null
   const faixa = estado.faixa
   const seguinte = estado.seguinte
@@ -136,13 +151,43 @@ export default function RadioLocaus({ variante = 'desktop' }) {
 
   return (
     <>
-      <div
-        className={`radio-locaus home-card radio-locaus--${variante}${aTocar ? ' is-playing' : ''}`}
-        style={modalVars}
-        data-estacao={est.id}
-        data-tocando={aTocar ? '1' : '0'}
-        data-carregando={carregando ? '1' : '0'}
-      >
+      <div className={`radio-locaus-shell${aberta ? ' is-open' : ''}`} style={modalVars}>
+        <button
+          type="button"
+          className={`radio-locaus-toggle${aberta ? ' is-open' : ''}`}
+          onClick={() => setAberta((v) => !v)}
+          aria-expanded={aberta}
+          aria-controls="radio-locaus-painel"
+        >
+          <span className="radio-locaus-toggle-info">
+            <span className="radio-locaus-icone" aria-hidden="true">
+              <Radio className="h-4 w-4" />
+            </span>
+            <span className="radio-locaus-toggle-txt">
+              <strong>RÁDIO LOCAUS</strong>
+              <small>Web rádio da comunidade</small>
+            </span>
+          </span>
+          <span className="radio-locaus-toggle-acao">
+            <span>{aberta ? 'Fechar rádio' : 'Abrir rádio'}</span>
+            <ChevronDown className="radio-locaus-toggle-seta h-4 w-4" aria-hidden="true" />
+          </span>
+        </button>
+
+        <div
+          ref={painelRef}
+          id="radio-locaus-painel"
+          className={`radio-locaus-painel${aberta ? ' is-open' : ''}`}
+          aria-hidden={!aberta}
+        >
+          <div className="radio-locaus-painel-inner">
+            <div
+              className={`radio-locaus home-card radio-locaus--${variante}${aTocar ? ' is-playing' : ''}`}
+              style={modalVars}
+              data-estacao={est.id}
+              data-tocando={aTocar ? '1' : '0'}
+              data-carregando={carregando ? '1' : '0'}
+            >
         <div key={est.id} className="radio-locaus-fundo" aria-hidden="true" />
 
         <div key={`logo-${est.id}`} className="radio-locaus-art">
@@ -320,6 +365,9 @@ export default function RadioLocaus({ variante = 'desktop' }) {
         </div>
 
         {erro && <p className="radio-locaus-erro">{erro}</p>}
+            </div>
+          </div>
+        </div>
       </div>
 
       {listaAberta &&

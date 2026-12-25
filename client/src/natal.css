@@ -1,638 +1,11 @@
 /* ============================================================
-   NATAL — tema vermelho + neve suave + boas festas
-   ------------------------------------------------------------
-   Carregado por último (via a11y.css) para trocar a paleta
-   castanha/bege por vermelho em todo o site sem tocar nos
-   componentes. A neve usa só transform/opacity (GPU), por isso
-   não pesa no CPU nem trava em telemóveis.
+   NATAL — apenas a neve pousada nas cartas e a mensagem inicial.
+   As cores do site ficam nas originais (sem tema vermelho).
    ============================================================ */
-
-/* ---------- Paleta vermelha ---------- */
-:root {
-  --aj-300: 255 205 205;
-  --aj-400: 255 165 165;
-  --aj-500: 239 68 68;
-  --aj-600: 185 28 28;
-  --aj-700: 127 29 29;
-  --aj-bg: #120405;
-  --aj-card: #1a0709;
-  --aj-card-hi: #260c0f;
-  --aj-line: rgba(255, 200, 200, 0.12);
-  --salmon: #ef4444;
-  --salmon-strong: #ff8a8a;
-  --noir: #120405;
-  --noir-2: #180608;
-  --noir-3: #240b0e;
-  --crimson: #b91c1c;
-  --crimson-hi: #ef4444;
-  --crimson-soft: rgba(220, 38, 38, 0.32);
-  --chrome: #fff1f1;
-  --chrome-dim: #e0b4b4;
-}
-
-body.kova,
-body.kova[data-mode],
-body.kova.editorial {
-  --nv-bg: #120405;
-  --nv-bg-2: #170708;
-  --nv-panel: #1c080a;
-  --nv-panel-2: #240d10;
-  --nv-panel-3: #2d1115;
-  --nv-line: rgba(255, 200, 200, 0.12);
-  --nv-line-2: rgba(255, 200, 200, 0.22);
-  --nv-text: #fff5f5;
-  --nv-muted: #dcb0b0;
-  --nv-dim: #b57e7e;
-  --nv-faint: #7a3a3a;
-  --nv-accent: #ef4444;
-  --nv-accent-2: #ffb3b3;
-  --nv-accent-3: #991b1b;
-  --nv-accent-soft: rgba(239, 68, 68, 0.2);
-  --k-bg: #120405;
-  --k-bg-2: #170708;
-  --k-surface: #1c080a;
-  --k-surface-2: #240d10;
-  --k-line: rgba(255, 200, 200, 0.12);
-  --k-line-2: rgba(255, 200, 200, 0.22);
-  --k-text: #fff5f5;
-  --k-muted: #dcb0b0;
-  --k-dim: #b57e7e;
-  --k-accent: #ef4444;
-  --k-accent-2: #ffb3b3;
-  --salmon: #ef4444;
-  --salmon-strong: #ff8a8a;
-  --crimson: #b91c1c;
-  --crimson-hi: #ef4444;
-}
-
-body {
-  background-color: #120405 !important;
-  background-image:
-    radial-gradient(60rem 30rem at 50% -14rem, rgba(220, 38, 38, 0.26), transparent 70%),
-    radial-gradient(42rem 26rem at 88% 4rem, rgba(127, 29, 29, 0.16), transparent 72%),
-    radial-gradient(50rem 30rem at 4% 12rem, rgba(239, 68, 68, 0.1), transparent 75%) !important;
-  color: #fff5f5;
-}
-
-body.kova {
-  background:
-    radial-gradient(1000px 700px at 8% -12%, rgba(220, 38, 38, 0.24), transparent 62%),
-    radial-gradient(900px 650px at 96% -5%, rgba(127, 29, 29, 0.18), transparent 62%),
-    linear-gradient(180deg, #140506 0%, #100405 52%, #0c0304 100%) !important;
-  background-attachment: fixed !important;
-}
-
-body.kova.editorial:not(.in-enigma) {
-  background-color: #120405 !important;
-  background-image:
-    radial-gradient(70rem 36rem at 50% -14rem, rgba(220, 38, 38, 0.16), transparent 72%),
-    linear-gradient(180deg, #190607 0%, #120405 58%, #0c0304 100%) !important;
-}
-
-body.kova.editorial.in-enigma {
-  background-color: #140506 !important;
-  background-image:
-    linear-gradient(rgba(239, 68, 68, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(239, 68, 68, 0.05) 1px, transparent 1px) !important;
-  background-size: 56px 56px, 56px 56px !important;
-}
-
-::selection,
-body.kova ::selection,
-body.kova.editorial ::selection {
-  background: rgba(239, 68, 68, 0.45) !important;
-  color: #fff !important;
-}
-
-html.editorial-scroll {
-  scrollbar-color: #7f1d1d #140506 !important;
-}
-html.editorial-scroll::-webkit-scrollbar-track,
-body.kova.editorial ::-webkit-scrollbar-track {
-  background: #140506 !important;
-}
-html.editorial-scroll::-webkit-scrollbar-thumb,
-body.kova.editorial ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #991b1b, #520b0b) !important;
-  border-color: #140506 !important;
-}
-html.editorial-scroll::-webkit-scrollbar-thumb:hover,
-body.kova.editorial ::-webkit-scrollbar-thumb:hover {
-  background: #b91c1c !important;
-}
-
-/* ---------- Fundo / superfícies ---------- */
-body.kova .fundo-vivo {
-  background:
-    radial-gradient(900px 650px at 0% -8%, rgba(220, 38, 38, 0.32), transparent 58%),
-    radial-gradient(850px 650px at 100% -2%, rgba(153, 27, 27, 0.24), transparent 62%),
-    linear-gradient(165deg, #2a0b0f 0%, #190607 36%, #0e0304 70%, #1b0709 100%) !important;
-}
-body.kova .fundo-vivo span:nth-child(1) {
-  background: radial-gradient(circle, rgba(239, 68, 68, 0.36) 0%, rgba(239, 68, 68, 0) 62%) !important;
-}
-body.kova .fundo-vivo span:nth-child(2) {
-  background: radial-gradient(circle, rgba(185, 28, 28, 0.3) 0%, rgba(185, 28, 28, 0) 64%) !important;
-}
-body.kova .fundo-vivo span:nth-child(3) {
-  background: radial-gradient(circle, rgba(255, 150, 150, 0.18) 0%, rgba(255, 150, 150, 0) 64%) !important;
-}
-body.kova .fundo-vivo span:nth-child(4) {
-  background: radial-gradient(circle, rgba(220, 38, 38, 0.22) 0%, rgba(220, 38, 38, 0) 66%) !important;
-}
-
-body.kova .glass,
-body.kova .ui-card,
-body.kova .right-card,
-body.kova .mercado-destaque,
-body.kova .liquid-panel,
-body.kova.editorial .glass,
-body.kova.editorial .right-card,
-body.kova.editorial .ui-card,
-body.kova.editorial .painel-fixo section {
-  background: var(--nv-panel) !important;
-  border-color: var(--nv-line) !important;
-}
-body.kova .glass:hover,
-body.kova .ui-card:hover,
-body.kova .mercado-destaque:hover,
-body.kova.editorial .glass:hover {
-  background: #240d10 !important;
-  border-color: var(--nv-line-2) !important;
-}
-
-/* ---------- Navegação / barra / menu ---------- */
-body.kova.editorial .lv-bar.is-scrolled {
-  background: linear-gradient(
-    180deg,
-    rgba(20, 6, 8, 0.95) 0%,
-    rgba(20, 6, 8, 0.68) 58%,
-    rgba(20, 6, 8, 0) 100%
-  ) !important;
-}
-body.kova.editorial .lv-mbar {
-  background: rgba(20, 6, 8, 0.9) !important;
-  border-bottom-color: var(--nv-line) !important;
-}
-body.kova.editorial .lv-mbar.is-scrolled {
-  background: rgba(20, 6, 8, 0.97) !important;
-}
-body.kova.editorial .mode-menu {
-  background: rgba(28, 8, 10, 0.96) !important;
-  border-color: var(--nv-line-2) !important;
-}
-body.kova.editorial .mode-menu-item:hover,
-body.kova.editorial .mode-menu-item[data-active='true'] {
-  background: rgba(239, 68, 68, 0.12) !important;
-  color: #fff !important;
-}
-body.kova.editorial .mapa {
-  background-color: #160607 !important;
-  background-image: radial-gradient(
-    60rem 30rem at 50% -12rem,
-    rgba(220, 38, 38, 0.18),
-    transparent 70%
-  ) !important;
-}
-body.kova.editorial .mapa::before {
-  background-image:
-    linear-gradient(rgba(255, 220, 220, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 220, 220, 0.035) 1px, transparent 1px) !important;
-}
-body.kova .aviso-fotos {
-  background: #1a0709 !important;
-  border-top-color: rgba(239, 68, 68, 0.22) !important;
-  color: #e7b4b4 !important;
-}
-body.kova .aviso-fotos-icon {
-  color: #ef4444 !important;
-}
-body.kova .mode-item {
-  --mode-accent: #ef4444 !important;
-}
-
-/* ---------- Botões / inputs ---------- */
-body.kova .ui-btn-primary,
-body.kova.editorial .ui-btn-primary {
-  background: linear-gradient(180deg, #ef4444, #b91c1c) !important;
-  border-color: #dc2626 !important;
-  color: #fff !important;
-  box-shadow: 0 10px 26px rgba(153, 27, 27, 0.35) !important;
-}
-body.kova .ui-btn-primary:hover,
-body.kova.editorial .ui-btn-primary:hover {
-  background: linear-gradient(180deg, #f87171, #dc2626) !important;
-}
-body.kova .ui-btn-ghost,
-body.kova .btn-glass,
-body.kova.editorial .ui-btn-ghost,
-body.kova.editorial .btn-glass {
-  border-color: var(--nv-line-2) !important;
-  color: #fff5f5 !important;
-}
-body.kova .ui-btn-ghost:hover,
-body.kova .btn-glass:hover,
-body.kova.editorial .ui-btn-ghost:hover,
-body.kova.editorial .btn-glass:hover {
-  background: rgba(239, 68, 68, 0.14) !important;
-  border-color: rgba(239, 68, 68, 0.45) !important;
-}
-body.kova input,
-body.kova textarea,
-body.kova select,
-body.kova.editorial input:not([type='checkbox']):not([type='radio']),
-body.kova.editorial textarea,
-body.kova.editorial select {
-  background-color: #180608 !important;
-  border-color: var(--nv-line) !important;
-  color: #fff5f5 !important;
-}
-body.kova input:focus,
-body.kova textarea:focus,
-body.kova select:focus,
-body.kova.editorial input:focus,
-body.kova.editorial textarea:focus,
-body.kova.editorial select:focus {
-  border-color: #ef4444 !important;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16) !important;
-}
-body.kova.editorial .ui-btn-primary::after {
-  background: radial-gradient(circle 140px at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.22), transparent 70%);
-}
-
-/* ---------- Home / hero / cartões ---------- */
-body.kova.editorial .lv-hero {
-  border-color: var(--nv-line) !important;
-  background:
-    radial-gradient(120% 150% at 82% 20%, rgba(239, 68, 68, 0.2), transparent 58%),
-    linear-gradient(120deg, #260c0f 0%, #140506 62%) !important;
-}
-body.kova.editorial .lv-hero-veu {
-  background: radial-gradient(90% 120% at 50% 110%, rgba(18, 4, 5, 0.95), transparent 62%) !important;
-}
-.lv-hero-title {
-  color: #fff5f5 !important;
-}
-.lv-hero-title em {
-  color: #ffb3b3 !important;
-}
-
-body.kova .home-card {
-  --home-card-surface: #1a0709;
-  --home-card-line: rgba(255, 190, 190, 0.16);
-  --home-card-grad: linear-gradient(135deg, rgba(220, 38, 38, 0.16), rgba(18, 4, 5, 0.97));
-}
-body.kova .home-card.radio-locaus .radio-locaus-fundo {
-  background-color: #1a0709 !important;
-  background-image:
-    linear-gradient(
-      100deg,
-      rgba(20, 6, 8, 0.97) 0%,
-      rgba(20, 6, 8, 0.93) 34%,
-      rgba(20, 6, 8, 0.58) 58%,
-      rgba(20, 6, 8, 0.22) 78%,
-      rgba(20, 6, 8, 0.72) 100%
-    ),
-    var(--radio-logo),
-    linear-gradient(135deg, rgba(220, 38, 38, 0.16), rgba(18, 4, 5, 0.97)) !important;
-}
-body.kova.editorial .home-card.enigma-home {
-  border-color: rgba(255, 190, 190, 0.16) !important;
-  background-color: #1a0709 !important;
-  background-image: linear-gradient(135deg, rgba(220, 38, 38, 0.16), rgba(18, 4, 5, 0.97)) !important;
-}
-
-/* ---------- GTA6 (card + página) ---------- */
-body.kova .g6n-card,
-body.kova .home-card.g6n-card {
-  border-color: rgba(239, 68, 68, 0.38) !important;
-  background-color: #140506 !important;
-  background-image: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(18, 4, 5, 0.98)) !important;
-}
-body.kova .home-card.g6n-card .g6n-card-overlay,
-.g6n-card-overlay {
-  background: linear-gradient(
-    90deg,
-    rgba(18, 4, 5, 0.97) 0%,
-    rgba(18, 4, 5, 0.92) 52%,
-    rgba(18, 4, 5, 0.45) 100%
-  ) !important;
-}
-.g6n-card-img {
-  background-color: #140506;
-}
-.g6n-card-kicker {
-  color: #ffb3b3 !important;
-}
-.g6n-card-cta {
-  color: #ffe0e0 !important;
-}
-body.kova .m-gta6 {
-  border-color: rgba(239, 68, 68, 0.35) !important;
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgba(239, 68, 68, 0.2), transparent 58%),
-    linear-gradient(135deg, rgba(36, 12, 15, 0.96), rgba(18, 4, 5, 0.97)) !important;
-}
-.m-gta6-ico {
-  border-color: rgba(255, 190, 190, 0.22) !important;
-  background: #1a0709 !important;
-}
-.m-gta6-kicker,
-.m-gta6-ler {
-  color: #ffb3b3 !important;
-}
-.m-gta6-sub {
-  color: #e0b4b4 !important;
-}
-.m-gta6-barra > span {
-  background: linear-gradient(90deg, #f87171, #ef4444 58%, #991b1b) !important;
-}
-
-.g6t-page {
-  --acc: #ef4444 !important;
-  --acc2: #ffb3b3 !important;
-  --txt: #fff5f5 !important;
-  --dim: #dcb0b0 !important;
-  --panel: rgba(24, 7, 9, 0.78) !important;
-}
-.t-liberdade {
-  --txt: #fff5f5 !important;
-  --dim: #dcb0b0 !important;
-  --acc: #ef4444 !important;
-  --acc2: #ffb3b3 !important;
-  --panel: rgba(24, 7, 9, 0.78) !important;
-  background: #120405 !important;
-}
-
-/* ---------- Telemóvel / chat / auth / boot ---------- */
-body.kova .m-card {
-  background:
-    radial-gradient(120% 100% at 0% 0%, rgba(239, 68, 68, 0.16), transparent 58%),
-    linear-gradient(135deg, rgba(36, 12, 15, 0.9) 0%, rgba(18, 4, 5, 0.94) 100%) !important;
-  border-color: rgba(255, 190, 190, 0.14) !important;
-}
-.m-card-dot {
-  background: conic-gradient(from 20deg, #ffb3b3, #ef4444, #991b1b, #ffb3b3) !important;
-}
-body.kova.editorial .liquid-chat,
-body.kova .liquid-chat {
-  background: linear-gradient(180deg, #1c080a 0%, #120405 100%) !important;
-  border-color: var(--nv-line-2) !important;
-}
-body.kova.editorial .liquid-chat .chat-scroll,
-body.kova .liquid-chat [class*='overflow-y-auto'] {
-  background: radial-gradient(70% 50% at 50% 0%, rgba(239, 68, 68, 0.08), transparent 70%) !important;
-}
-body.kova.editorial .liquid-chat .chat-composer,
-body.kova .liquid-chat .chat-composer {
-  background: #180608 !important;
-  border-color: var(--nv-line) !important;
-}
-body.kova.editorial .auth-card {
-  background: #1c080a !important;
-  border-color: var(--nv-line) !important;
-}
-body.kova.editorial .bootv2 {
-  background: #120405 !important;
-}
-body.kova.editorial .bootv2-fundo {
-  background-image:
-    linear-gradient(180deg, rgba(18, 4, 5, 0.45) 0%, rgba(18, 4, 5, 0.62) 62%, rgba(12, 3, 4, 0.94) 100%),
-    url('/loading.png'),
-    url('/camo/arte-anjo.jpg') !important;
-}
-body.kova.editorial .bootv2-veu {
-  background: radial-gradient(70% 60% at 50% 46%, rgba(18, 4, 5, 0.08) 0%, rgba(18, 4, 5, 0.55) 72%, rgba(12, 3, 4, 0.94) 100%) !important;
-}
-body.kova.editorial .bootv2-marca {
-  color: #fff5f5 !important;
-}
-body.kova.editorial .bootv2-linha {
-  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.95), transparent) !important;
-}
-body.kova.editorial .page-head {
-  border-color: var(--nv-line) !important;
-}
-body.kova .novo-tag {
-  background: #dc2626 !important;
-  color: #fff !important;
-}
-
-/* ---------- Classes Tailwind antigas (castanho/bege -> vermelho) ---------- */
-body [class*='text-[#c9a86a]'],
-body [class*='text-[#d8b98a]'] {
-  color: #ff8a8a !important;
-}
-body [class*='text-[#e4cf9f]'],
-body [class*='text-[#ffe9b8]'],
-body [class*='text-[#ffe9a8]'],
-body [class*='text-[#ffd98a]'] {
-  color: #ffe0e0 !important;
-}
-body [class*='text-[#8a6b3a]'] {
-  color: #ef4444 !important;
-}
-body [class*='text-[#e6e0d5]'],
-body [class*='text-[#f4f1ea]'],
-body [class*='text-[#f0e6cf]'],
-body [class*='text-[#efe7d6]'],
-body [class*='text-[#e9e1cf]'] {
-  color: #fff5f5 !important;
-}
-body [class*='text-[#c8c0b3]'],
-body [class*='text-[#bdb5a8]'] {
-  color: #e6c4c4 !important;
-}
-body [class*='text-[#948e84]'],
-body [class*='text-[#6b665d]'],
-body [class*='text-[#5f5a52]'] {
-  color: #c79a9a !important;
-}
-body [class*='text-[#d9b37a]'],
-body [class*='text-[#d9b36a]'],
-body [class*='text-[#b08a3e]'],
-body [class*='text-[#a98a63]'] {
-  color: #ff9a9a !important;
-}
-body [class*='text-[#0b0a08]'],
-body [class*='text-[#1a0c0c]'] {
-  color: #fff !important;
-}
-
-body [class*='bg-[#8a6b3a]'] {
-  background-color: #991b1b !important;
-}
-body [class*='bg-[#8a6b3a]/'] {
-  background-color: rgba(185, 28, 28, 0.16) !important;
-}
-body [class*='bg-[#c9a86a]'] {
-  background-color: #dc2626 !important;
-}
-body [class*='bg-[#c9a86a]/'] {
-  background-color: rgba(239, 68, 68, 0.14) !important;
-}
-body [class*='bg-[#d8b98a]'] {
-  background-color: #ef4444 !important;
-}
-body [class*='bg-[#d8b98a]/'] {
-  background-color: rgba(239, 68, 68, 0.16) !important;
-}
-body [class*='bg-[#e4cf9f]'] {
-  background-color: #ffd1d1 !important;
-}
-body [class*='bg-[#e4cf9f]/'] {
-  background-color: rgba(255, 209, 209, 0.14) !important;
-}
-body [class*='bg-[#14110c]'],
-body [class*='bg-[#14110d]'],
-body [class*='bg-[#141014]'],
-body [class*='bg-[#141210]'],
-body [class*='bg-[#0d0c09]'] {
-  background-color: #1c080a !important;
-}
-body [class*='bg-[#14110c]/'] {
-  background-color: rgba(28, 8, 10, 0.95) !important;
-}
-
-body [class*='border-[#c9a86a]'],
-body [class*='border-[#d8b98a]'],
-body [class*='border-[#8a6b3a]'] {
-  border-color: rgba(239, 68, 68, 0.35) !important;
-}
-body [class*='border-[#e4cf9f]'],
-body [class*='border-[#e6e0d5]'] {
-  border-color: rgba(255, 190, 190, 0.28) !important;
-}
-
-body [class*='ring-[#c9a86a]'],
-body [class*='ring-[#d8b98a]'],
-body [class*='ring-[#8a6b3a]'] {
-  --tw-ring-color: rgba(239, 68, 68, 0.35) !important;
-}
-body [class*='decoration-[#c9a86a]'] {
-  text-decoration-color: rgba(239, 68, 68, 0.55) !important;
-}
-
-body [class*='from-[#c9a86a]'] {
-  --tw-gradient-from: #dc2626 var(--tw-gradient-from-position) !important;
-}
-body [class*='to-[#c9a86a]'] {
-  --tw-gradient-to: #dc2626 var(--tw-gradient-to-position) !important;
-}
-body [class*='from-[#e4cf9f]'] {
-  --tw-gradient-from: #ffb3b3 var(--tw-gradient-from-position) !important;
-}
-body [class*='via-[#e4cf9f]'] {
-  --tw-gradient-via: #ffb3b3 var(--tw-gradient-via-position) !important;
-}
-body [class*='to-[#e4cf9f]'] {
-  --tw-gradient-to: #ffb3b3 var(--tw-gradient-to-position) !important;
-}
-body [class*='from-[#8a6b3a]'] {
-  --tw-gradient-from: #991b1b var(--tw-gradient-from-position) !important;
-}
-body [class*='to-[#8a6b3a]'] {
-  --tw-gradient-to: #991b1b var(--tw-gradient-to-position) !important;
-}
-
-/* Tailwind amber (dourado/bege) -> vermelho */
-body [class*='text-amber-'] {
-  color: #ffc2c2 !important;
-}
-body [class*='border-amber-'] {
-  border-color: rgba(239, 68, 68, 0.35) !important;
-}
-body [class*='ring-amber-'] {
-  --tw-ring-color: rgba(239, 68, 68, 0.35) !important;
-}
-body [class*='bg-amber-'] {
-  background-color: rgba(239, 68, 68, 0.14) !important;
-}
-body button[class*='bg-amber-'] {
-  background-color: #b91c1c !important;
-  color: #fff !important;
-}
-
-/* ---------- NEVE GLOBAL (leve, só transform/opacity) ---------- */
-.natal-neve {
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  overflow: hidden;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 86%, transparent 100%);
-  contain: strict;
-}
-.natal-neve-camada {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 200vh;
-  will-change: transform;
-  animation: natalNeveCair var(--neve-dur, 30s) linear infinite;
-}
-.natal-neve-camada > span {
-  display: block;
-  width: 100%;
-  height: 100vh;
-  background-repeat: repeat;
-}
-.natal-neve-camada--fina {
-  --neve-dur: 28s;
-  opacity: 0.5;
-}
-.natal-neve-camada--fina > span {
-  background-image:
-    radial-gradient(circle at 12% 8%, rgba(255, 255, 255, 0.95) 0 1.1px, transparent 1.9px),
-    radial-gradient(circle at 47% 22%, rgba(255, 245, 245, 0.85) 0 1.4px, transparent 2.2px),
-    radial-gradient(circle at 78% 12%, rgba(255, 255, 255, 0.8) 0 0.9px, transparent 1.6px),
-    radial-gradient(circle at 29% 48%, rgba(255, 255, 255, 0.9) 0 1.2px, transparent 2px),
-    radial-gradient(circle at 66% 56%, rgba(255, 245, 245, 0.8) 0 1px, transparent 1.7px),
-    radial-gradient(circle at 91% 44%, rgba(255, 255, 255, 0.85) 0 1.5px, transparent 2.3px),
-    radial-gradient(circle at 8% 72%, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.8px),
-    radial-gradient(circle at 53% 84%, rgba(255, 255, 255, 0.9) 0 1.3px, transparent 2.1px),
-    radial-gradient(circle at 83% 76%, rgba(255, 245, 245, 0.8) 0 0.9px, transparent 1.6px),
-    radial-gradient(circle at 36% 94%, rgba(255, 255, 255, 0.75) 0 1.1px, transparent 1.9px);
-  background-size: 300px 300px;
-}
-.natal-neve-camada--grossa {
-  --neve-dur: 42s;
-  opacity: 0.42;
-}
-.natal-neve-camada--grossa > span {
-  background-image:
-    radial-gradient(circle at 17% 14%, rgba(255, 255, 255, 0.95) 0 2.1px, transparent 3.2px),
-    radial-gradient(circle at 72% 34%, rgba(255, 245, 245, 0.85) 0 2.6px, transparent 3.8px),
-    radial-gradient(circle at 41% 67%, rgba(255, 255, 255, 0.85) 0 1.9px, transparent 3px),
-    radial-gradient(circle at 88% 82%, rgba(255, 245, 245, 0.8) 0 2.3px, transparent 3.5px),
-    radial-gradient(circle at 6% 90%, rgba(255, 255, 255, 0.8) 0 1.8px, transparent 2.9px);
-  background-size: 520px 520px;
-}
-@keyframes natalNeveCair {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(0, -100vh, 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .natal-neve {
-    display: none;
-  }
-}
 
 /* ---------- Neve pousada nas cartas do mercado ---------- */
 body.kova .mk-item {
   padding-top: 18px;
-  border-color: rgba(255, 190, 190, 0.12);
-  background: linear-gradient(180deg, rgba(255, 190, 190, 0.045), rgba(255, 190, 190, 0.012));
-}
-body.kova .mk-item:hover {
-  border-color: rgba(239, 68, 68, 0.42);
-  background: linear-gradient(180deg, rgba(255, 190, 190, 0.075), rgba(255, 190, 190, 0.02));
 }
 body.kova .mk-item::after {
   content: '';
@@ -665,17 +38,6 @@ body.kova .mk-item-arte::after {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 55%, transparent);
   border-radius: 10px 10px 0 0;
 }
-body.kova .mk-cor-tile {
-  background:
-    radial-gradient(85% 65% at 50% 24%, color-mix(in srgb, var(--mk-cor) 42%, transparent), transparent 76%),
-    radial-gradient(120% 100% at 50% 120%, rgba(255, 190, 190, 0.06), transparent 60%),
-    linear-gradient(180deg, #240b0e, #140506) !important;
-}
-body.kova .mk-item-tag--novo {
-  border-color: rgba(239, 68, 68, 0.45) !important;
-  background: rgba(239, 68, 68, 0.14) !important;
-  color: #ffd1d1 !important;
-}
 
 /* ---------- Neve pousada no card GTA6 da home ---------- */
 body.kova .g6n-card::after,
@@ -698,29 +60,20 @@ body.kova .g6n-card::after,
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
 }
 
-/* PWA update / avisos vários */
-.pwa-update {
-  background: linear-gradient(150deg, rgba(36, 12, 15, 0.96), rgba(18, 4, 5, 0.96)) !important;
-  border-color: rgba(239, 68, 68, 0.3) !important;
-}
-.pwa-update-ico {
-  background: rgba(239, 68, 68, 0.15) !important;
-  color: #ffb3b3 !important;
-}
-.pwa-update-btn {
-  border-color: rgba(239, 68, 68, 0.45) !important;
-  background: rgba(239, 68, 68, 0.16) !important;
-  color: #ffe0e0 !important;
-}
-
-/* Saltar para o conteúdo */
-.skip-link {
-  background: #dc2626 !important;
-  color: #fff !important;
+@media (max-width: 720px) {
+  body.kova .mk-item {
+    padding-top: 15px;
+  }
+  body.kova .mk-item::after {
+    height: 12px;
+  }
+  body.kova .mk-item-arte::after {
+    height: 20px;
+  }
 }
 
 /* ============================================================
-   BOAS FESTAS — mensagem de entrada na página inicial
+   MENSAGEM INICIAL — apenas "Bom Natal e Boas Festas"
    ============================================================ */
 .natal-festas-overlay {
   position: fixed;
@@ -734,155 +87,88 @@ body.kova .g6n-card::after,
   padding-bottom: max(14px, env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: rgba(12, 2, 3, 0.78);
+  background: rgba(6, 6, 8, 0.78);
+  animation: natalFestasVeu 0.28s ease both;
 }
 .natal-festas-cartao {
   position: relative;
   width: 100%;
-  max-width: 34rem;
+  max-width: 23rem;
   margin: auto;
-  overflow: hidden;
-  border-radius: 26px;
-  border: 1px solid rgba(255, 190, 190, 0.28);
+  padding: clamp(1.6rem, 6vw, 2.2rem) clamp(1.2rem, 5vw, 1.8rem) 1.5rem;
+  border-radius: 24px;
+  border: 1px solid rgba(201, 168, 106, 0.32);
   background:
-    radial-gradient(120% 90% at 50% -10%, rgba(239, 68, 68, 0.26), transparent 58%),
-    linear-gradient(165deg, #260b0e 0%, #160607 58%, #100405 100%);
+    radial-gradient(120% 90% at 50% -10%, rgba(201, 168, 106, 0.14), transparent 60%),
+    linear-gradient(165deg, #1a1710 0%, #14110c 62%, #0d0b08 100%);
   box-shadow:
-    0 28px 80px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 230, 230, 0.12);
-  padding: clamp(1.35rem, 5vw, 2.4rem);
+    0 28px 80px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
   text-align: center;
-  color: #fff5f5;
-}
-.natal-festas-cartao::before {
-  content: '';
-  pointer-events: none;
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 18px;
-  background:
-    radial-gradient(ellipse 36px 10px at 12% 1px, rgba(255, 255, 255, 0.94), transparent 72%),
-    radial-gradient(ellipse 48px 12px at 36% 3px, rgba(255, 255, 255, 0.9), transparent 74%),
-    radial-gradient(ellipse 42px 11px at 63% 2px, rgba(255, 255, 255, 0.92), transparent 72%),
-    radial-gradient(ellipse 46px 12px at 88% 3px, rgba(255, 255, 255, 0.88), transparent 74%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.1) 65%, transparent);
+  color: #fff;
+  animation: natalFestasCartao 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .natal-festas-fecho {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 12px;
+  right: 12px;
   z-index: 2;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 200, 200, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.06);
-  color: #ffd6d6;
+  color: #d4d4d8;
   cursor: pointer;
-  transition: background 0.16s ease, transform 0.16s ease;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 .natal-festas-fecho:hover {
   background: rgba(255, 255, 255, 0.12);
+  color: #fff;
 }
 .natal-festas-fecho:active {
   transform: scale(0.95);
 }
-.natal-festas-selo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: 4px;
-  padding: 0.35rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 190, 190, 0.28);
-  background: rgba(239, 68, 68, 0.12);
-  color: #ffc2c2;
-  font-size: 0.6rem;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
 .natal-festas-titulo {
-  margin: 1rem 0 0;
-  font-family: 'Instrument Serif', Georgia, serif !important;
+  margin: 0.4rem 0 0;
+  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif !important;
   font-weight: 400 !important;
-  font-size: clamp(1.8rem, 6.4vw, 2.8rem);
-  line-height: 1.06;
+  font-size: clamp(1.75rem, 7vw, 2.45rem);
+  line-height: 1.08;
   letter-spacing: -0.015em;
-  color: #fff;
-}
-.natal-festas-titulo em {
-  font-style: italic;
-  color: #ff9a9a;
-}
-.natal-festas-mensagem {
-  margin: 0.8rem auto 0;
-  max-width: 30rem;
-  font-size: clamp(0.82rem, 2.5vw, 0.95rem);
-  line-height: 1.6;
-  color: #e6c4c4;
-}
-.natal-festas-divisor {
-  width: min(180px, 55%);
-  height: 1px;
-  margin: 1.15rem auto;
-  background: linear-gradient(90deg, transparent, rgba(255, 180, 180, 0.55), transparent);
-}
-.natal-festas-frase {
-  margin: 0 auto;
-  max-width: 30rem;
-  font-family: 'Special Elite', 'Courier New', Courier, monospace !important;
-  font-size: clamp(0.82rem, 2.5vw, 0.96rem);
-  line-height: 1.65;
-  letter-spacing: 0.01em;
-  color: #ffecec;
-  text-align: left;
-}
-.natal-festas-autor {
-  display: block;
-  margin-top: 0.7rem;
-  font-family: 'Special Elite', 'Courier New', Courier, monospace !important;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: #d8a6a6;
-  text-align: right;
+  color: #fff7ea;
+  padding: 0 1.2rem;
 }
 .natal-festas-btn {
-  margin-top: 1.4rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
+  margin-top: 1.35rem;
   width: 100%;
   min-height: 46px;
-  padding: 0 1.25rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 190, 190, 0.24);
-  background: linear-gradient(180deg, #ef4444, #b91c1c);
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  box-shadow: 0 10px 26px rgba(153, 27, 27, 0.35);
-  transition: filter 0.16s ease, transform 0.16s ease;
+  justify-content: center;
 }
-.natal-festas-btn:hover {
-  filter: brightness(1.08);
+@keyframes natalFestasVeu {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.natal-festas-btn:active {
-  transform: scale(0.98);
+@keyframes natalFestasCartao {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 @media (max-width: 420px) {
   .natal-festas-cartao {
-    border-radius: 22px;
+    border-radius: 20px;
   }
-  .natal-festas-frase {
-    text-align: center;
-  }
-  .natal-festas-autor {
-    text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .natal-festas-overlay,
+  .natal-festas-cartao {
+    animation: none;
   }
 }
