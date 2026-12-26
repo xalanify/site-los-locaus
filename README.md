@@ -6,7 +6,7 @@ Site da comunidade **Los Locaus** (Ashow e Jazer).
 
 ## Última atualização — 26 de dezembro de 2026
 
-- **Xalana Ports (Port Hub by Xalana) v2.2.1 para Windows e Linux:** o tutorial GTA6 tem dois botões atualizados — **Windows (.exe)** e **Linux (x86_64)** — com os novos builds (`XalanaPorts.exe` e `xalana-ports-linux-x86_64`).
+- **Port Hub by Xalana — sempre a última release:** os botões **Windows (.exe)** e **Linux (x86_64)** do tutorial GTA6 vão buscar os ficheiros diretamente às releases de [github.com/xalanify/XalanaPorts](https://github.com/xalanify/XalanaPorts/releases) (atualmente v2.2.4). Ao abrir o site o tutorial consulta a última release (com cache leve para poupar a Vercel/GitHub) e atualiza a versão mostrada; nenhum binário do Port Hub fica guardado no GitHub do Locaus. Os botões usam `/api/gta6/download/ports-win` e `/api/gta6/download/ports-linux`, que redirecionam para `XalanaPorts.exe` e `xalana-ports-linux-x86_64` da release mais recente.
 
 ## Atualização anterior — 25 de dezembro de 2026
 

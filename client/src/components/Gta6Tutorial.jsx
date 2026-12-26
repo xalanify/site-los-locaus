@@ -12,6 +12,15 @@ const MAGNET_BUILD =
   'magnet:?xt=urn:btih:465d6a0eac381e68ca77115f44f19f0c968b9590&tr=udp://open.tracker.cl:1337/announce'
 const EARLY_XMAS_PASSWORD = 'thankyoucyberleek'
 const DOWNLOAD_BASE = '/api/gta6/download'
+const XALANA_PORTS_RELEASES = 'https://github.com/xalanify/XalanaPorts/releases'
+const XALANA_PORTS_LATEST_API = '/api/gta6/ports/latest'
+
+function formatarTamanho(bytes) {
+  const n = Number(bytes)
+  if (!Number.isFinite(n) || n <= 0) return ''
+  if (n >= 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1)} MB`
+  return `${Math.max(1, Math.round(n / 1024))} KB`
+}
 
 const PASSOS = {
   liberdade: [
@@ -49,7 +58,7 @@ const PASSOS = {
         'Instala o Port Hub by Xalana (Xalana Ports) para instalar os ports compatíveis com o teu PC e deixar o GTA a funcionar.',
       aviso:
         'Quando iniciares o jogo pela primeira vez — ou depois de alguma atualização — vai demorar sim, mais de 20 minutos, porque irá compilar os pipelines e shaders todos. É normal demorar.',
-      nota: 'Port Hub by Xalana v2.2.1 — Windows x64 (.exe) e Linux x86_64. O VODKA foi descontinuado e não está incluído.',
+      nota: 'Port Hub by Xalana — Windows x64 (.exe) e Linux x86_64 (sempre a última release do GitHub). O VODKA foi descontinuado e não está incluído.',
       imagem: '/gta6/tutorial/passo-04.svg',
       programaXalana: true,
       botoes: [
@@ -302,6 +311,50 @@ export default function Gta6Tutorial({ tema }) {
   const passos = PASSOS[tema] || PASSOS.liberdade
   const [imagemZoom, setImagemZoom] = useState(null)
   const [zoom, setZoom] = useState(1)
+  const [portsRelease, setPortsRelease] = useState(null)
+
+  /* Busca a última release do Port Hub ao abrir o tutorial/site.
+     Se falhar, os botões continuam a funcionar através do redirecionamento
+     /api/gta6/download/ports-* para a última release do GitHub. */
+  useEffect(() => {
+    let ativo = true
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 10000)
+    fetch(XALANA_PORTS_LATEST_API, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (ativo && data?.ok) setPortsRelease(data)
+      })
+      .catch(() => {})
+      .finally(() => clearTimeout(timer))
+    return () => {
+      ativo = false
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [])
+
+  const portsAsset = (kind) => portsRelease?.assets?.[kind] || null
+  const portHref = (href) => {
+    const kind = href.endsWith('/ports-win') ? 'win' : href.endsWith('/ports-linux') ? 'linux' : null
+    const asset = kind ? portsAsset(kind) : null
+    return asset?.url || href
+  }
+  const portsNota = (() => {
+    if (!portsRelease?.ok) return null
+    const win = portsAsset('win')
+    const linux = portsAsset('linux')
+    const winSize = formatarTamanho(win?.size)
+    const linuxSize = formatarTamanho(linux?.size)
+    const detalhes = [
+      winSize ? `Windows x64 (.exe, ${winSize})` : 'Windows x64 (.exe)',
+      linuxSize ? `Linux x86_64 (${linuxSize})` : 'Linux x86_64',
+    ].join(' e ')
+    return `Port Hub by Xalana ${portsRelease.tag || `v${portsRelease.version}`} — ${detalhes}, última release do GitHub. O VODKA foi descontinuado e não está incluído.`
+  })()
 
   const abrirZoom = (imagem, titulo, numero) => {
     setZoom(1)
@@ -370,7 +423,16 @@ export default function Gta6Tutorial({ tema }) {
                 </p>
               )}
               {p.aviso && <p className="tut-aviso">{p.aviso}</p>}
-              {p.nota && <p className="tut-nota">{p.nota}</p>}
+              {p.botoes ? (
+                <p className="tut-nota">
+                  {portsNota || p.nota}{' '}
+                  <a href={portsRelease?.releaseUrl || XALANA_PORTS_RELEASES} target="_blank" rel="noreferrer">
+                    Ver releases no GitHub
+                  </a>
+                </p>
+              ) : (
+                p.nota && <p className="tut-nota">{p.nota}</p>
+              )}
               {p.imagem ? (
                 <figure className="tut-imagem">
                   <button
@@ -396,17 +458,26 @@ export default function Gta6Tutorial({ tema }) {
               )}
               {p.botoes && p.botoes.length > 0 && (
                 <span className="tut-btn-row tut-btn-row--versoes">
-                  {p.botoes.map((b) => (
-                    <a
-                      key={b.botao}
-                      className="tut-btn"
-                      href={b.acao.href}
-                      {...(b.acao.tipo === 'download' ? { download: '' } : {})}
-                      title={`Descarregar ${b.botao}`}
-                    >
-                      {b.botao} <span aria-hidden="true">↓</span>
-                    </a>
-                  ))}
+                  {p.botoes.map((b) => {
+                    const kind = b.acao.href.endsWith('/ports-win') ? 'win' : 'linux'
+                    const asset = portsAsset(kind)
+                    const href = portHref(b.acao.href)
+                    const size = formatarTamanho(asset?.size)
+                    const titulo = portsRelease?.tag
+                      ? `Descarregar ${b.botao}${size ? ` (${size})` : ''} — ${portsRelease.tag}`
+                      : `Descarregar ${b.botao}`
+                    return (
+                      <a
+                        key={b.botao}
+                        className="tut-btn"
+                        href={href}
+                        {...(b.acao.tipo === 'download' ? { download: '' } : {})}
+                        title={titulo}
+                      >
+                        {b.botao} <span aria-hidden="true">↓</span>
+                      </a>
+                    )
+                  })}
                 </span>
               )}
               {p.botao && (
