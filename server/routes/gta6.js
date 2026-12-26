@@ -19,6 +19,8 @@ const BASE_JOGOS =
 const RELEASE_URL =
   'https://github.com/xalanify/site-los-locaus/releases/download/gta6-instalacao';
 
+const PORTS_DIR = path.join(BASE_JOGOS, 'XalanaPorts');
+
 const FICHEIROS = {
   'early-xmas': {
     caminho: path.join(BASE_JOGOS, 'early_xmas.zip'),
@@ -34,16 +36,19 @@ const FICHEIROS = {
     nome: 'Paginação by Xalana.exe',
   },
   ports: {
-    caminho: path.join(BASE_JOGOS, 'XalanaPorts', 'publish-single', 'XalanaPorts.exe'),
+    caminho: path.join(PORTS_DIR, 'dist', 'XalanaPorts.exe'),
+    alternativo: path.join(PORTS_DIR, 'publish-single', 'XalanaPorts.exe'),
     nome: 'XalanaPorts.exe',
   },
   'ports-win': {
-    caminho: path.join(BASE_JOGOS, 'XalanaPorts', 'publish-single', 'XalanaPorts.exe'),
+    caminho: path.join(PORTS_DIR, 'dist', 'XalanaPorts.exe'),
+    alternativo: path.join(PORTS_DIR, 'publish-single', 'XalanaPorts.exe'),
     nome: 'XalanaPorts.exe',
   },
   'ports-linux': {
-    caminho: path.join(BASE_JOGOS, 'XalanaPorts', 'publish-linux', 'xalana-ports'),
-    nome: 'xalana-ports',
+    caminho: path.join(PORTS_DIR, 'dist', 'xalana-ports-linux-x86_64'),
+    alternativo: path.join(PORTS_DIR, 'publish-linux', 'xalana-ports'),
+    nome: 'xalana-ports-linux-x86_64',
   },
 };
 
@@ -52,7 +57,7 @@ const REMOTOS = {
   paginacao: `${RELEASE_URL}/Paginacao-by-Xalana.exe`,
   ports: `${RELEASE_URL}/XalanaPorts.exe`,
   'ports-win': `${RELEASE_URL}/XalanaPorts.exe`,
-  'ports-linux': `${RELEASE_URL}/xalana-ports`,
+  'ports-linux': `${RELEASE_URL}/xalana-ports-linux-x86_64`,
 };
 
 router.get('/download/:tipo', (req, res) => {
@@ -60,9 +65,10 @@ router.get('/download/:tipo', (req, res) => {
   if (!item) return res.status(404).json({ error: 'Ficheiro não encontrado.' });
 
   try {
-    if (fs.existsSync(item.caminho)) {
+    const caminho = [item.caminho, item.alternativo].filter(Boolean).find((p) => fs.existsSync(p));
+    if (caminho) {
       res.setHeader('Cache-Control', 'no-store');
-      res.download(item.caminho, item.nome, (erro) => {
+      res.download(caminho, item.nome, (erro) => {
         if (erro && !res.headersSent) {
           console.error(`GTA6 download (${item.nome}):`, erro.message);
           res.status(500).json({ error: 'Não foi possível iniciar o download.' });

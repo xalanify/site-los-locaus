@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Ilustração: instalar os ports do Clancy e do Larp More Better com o Xalana Ports e aviso de compilação de pipelines e shaders">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Ilustração: instalar os ports do Clancy e do Larp More Better com o Port Hub by Xalana e aviso de compilação de pipelines e shaders">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b0a08"/>
@@ -26,9 +26,9 @@
   <rect width="1200" height="675" fill="url(#glow)"/>
 
   <text x="64" y="72" fill="#d9b37a" font-family="'Courier New', monospace" font-size="18" font-weight="700" letter-spacing="5">PASSO 04</text>
-  <text x="64" y="122" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="1">XALANA PORTS</text>
+  <text x="64" y="122" fill="#f4f1ea" font-family="Inter, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="1">PORT HUB BY XALANA</text>
 
-  <!-- Janela Xalana Ports -->
+  <!-- Janela Port Hub by Xalana -->
   <g filter="url(#shadow)">
     <rect x="64" y="154" width="1072" height="330" rx="24" fill="#14110d" stroke="#3b3024" stroke-width="2"/>
     <rect x="64" y="154" width="1072" height="52" rx="24" fill="#1a1611"/>
@@ -37,7 +37,7 @@
   <circle cx="98" cy="180" r="7" fill="#d9b37a" opacity="0.85"/>
   <circle cx="122" cy="180" r="7" fill="#8c8173" opacity="0.6"/>
   <circle cx="146" cy="180" r="7" fill="#8c8173" opacity="0.4"/>
-  <text x="250" y="186" fill="#c8c0b3" font-family="'Courier New', monospace" font-size="15" letter-spacing="2">XALANAPORTS · INSTALAR PORTS</text>
+  <text x="250" y="186" fill="#c8c0b3" font-family="'Courier New', monospace" font-size="15" letter-spacing="2">PORT HUB BY XALANA · INSTALAR PORTS</text>
 
   <!-- Port Clancy -->
   <rect x="100" y="236" width="478" height="210" rx="18" fill="#1a1510" stroke="#d9b37a" stroke-opacity="0.38" stroke-width="2"/>

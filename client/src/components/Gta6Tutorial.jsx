@@ -44,12 +44,12 @@ const PASSOS = {
       acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/paginacao` },
     },
     {
-      titulo: 'Instalar o port ideal',
+      titulo: 'Instalar o Port Hub by Xalana',
       texto:
-        'Instala o Xalana Ports (Port Hub) para instalar os ports compatíveis com o teu PC e deixar o GTA a funcionar.',
+        'Instala o Port Hub by Xalana (Xalana Ports) para instalar os ports compatíveis com o teu PC e deixar o GTA a funcionar.',
       aviso:
         'Quando iniciares o jogo pela primeira vez — ou depois de alguma atualização — vai demorar sim, mais de 20 minutos, porque irá compilar os pipelines e shaders todos. É normal demorar.',
-      nota: 'Ports compatíveis com o teu sistema. O VODKA foi descontinuado e não está incluído.',
+      nota: 'Port Hub by Xalana v2.2.1 — Windows x64 (.exe) e Linux x86_64. O VODKA foi descontinuado e não está incluído.',
       imagem: '/gta6/tutorial/passo-04.svg',
       programaXalana: true,
       botoes: [
@@ -58,7 +58,7 @@ const PASSOS = {
           acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/ports-win` },
         },
         {
-          botao: 'Linux (xalana-ports)',
+          botao: 'Linux (x86_64)',
           acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/ports-linux` },
         },
       ],

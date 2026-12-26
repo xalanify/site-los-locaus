@@ -4,7 +4,11 @@ Site da comunidade **Los Locaus** (Ashow e Jazer).
 
 🌐 **https://www.locaus.fun**
 
-## Última atualização — 25 de dezembro de 2026
+## Última atualização — 26 de dezembro de 2026
+
+- **Xalana Ports (Port Hub by Xalana) v2.2.1 para Windows e Linux:** o tutorial GTA6 tem dois botões atualizados — **Windows (.exe)** e **Linux (x86_64)** — com os novos builds (`XalanaPorts.exe` e `xalana-ports-linux-x86_64`).
+
+## Atualização anterior — 25 de dezembro de 2026
 
 - **Cores originais do site restauradas** — o tema vermelho de Natal foi removido.
 - **Mensagem inicial simplificada** — ao entrar na página inicial aparece apenas **“Bom Natal e Boas Festas”**.
