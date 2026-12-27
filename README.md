@@ -6,7 +6,7 @@ Site da comunidade **Los Locaus** (Ashow e Jazer).
 
 ## Última atualização — 26 de dezembro de 2026
 
-- **Port Hub by Xalana — sempre a última release:** os botões **Windows (.exe)** e **Linux (x86_64)** do tutorial GTA6 vão buscar os ficheiros diretamente às releases de [github.com/xalanify/XalanaPorts](https://github.com/xalanify/XalanaPorts/releases) (atualmente v2.2.4). Ao abrir o site o tutorial consulta a última release (com cache leve para poupar a Vercel/GitHub) e atualiza a versão mostrada; nenhum binário do Port Hub fica guardado no GitHub do Locaus. Os botões usam `/api/gta6/download/ports-win` e `/api/gta6/download/ports-linux`, que redirecionam para `XalanaPorts.exe` e `xalana-ports-linux-x86_64` da release mais recente.
+- **Port Hub by Xalana — sempre a última release (atual v2.3.0):** os botões **Windows (.exe)** e **Linux (x86_64)** do tutorial GTA6 vão buscar os ficheiros diretamente às releases de [github.com/xalanify/XalanaPorts](https://github.com/xalanify/XalanaPorts/releases). Ao abrir o site o tutorial consulta a última release (com cache leve para poupar a Vercel/GitHub) e atualiza a versão mostrada e os links dos botões; o redirecionamento de recurso aponta sempre para `releases/latest/download/...`. Nenhum binário do Port Hub fica guardado no GitHub do Locaus. A imagem ilustrativa do passo mostra apenas o **PengVIn** (o único port incluído).
 
 ## Atualização anterior — 25 de dezembro de 2026
 

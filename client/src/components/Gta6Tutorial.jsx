@@ -12,7 +12,6 @@ const MAGNET_BUILD =
   'magnet:?xt=urn:btih:465d6a0eac381e68ca77115f44f19f0c968b9590&tr=udp://open.tracker.cl:1337/announce'
 const EARLY_XMAS_PASSWORD = 'thankyoucyberleek'
 const DOWNLOAD_BASE = '/api/gta6/download'
-const XALANA_PORTS_RELEASES = 'https://github.com/xalanify/XalanaPorts/releases'
 const XALANA_PORTS_LATEST_API = '/api/gta6/ports/latest'
 
 function formatarTamanho(bytes) {
@@ -55,10 +54,10 @@ const PASSOS = {
     {
       titulo: 'Instalar o Port Hub by Xalana',
       texto:
-        'Instala o Port Hub by Xalana (Xalana Ports) para instalar os ports compatíveis com o teu PC e deixar o GTA a funcionar.',
+        'Instala o Port Hub by Xalana (Xalana Ports) para instalar o PengVIn e deixar o GTA a funcionar.',
       aviso:
         'Quando iniciares o jogo pela primeira vez — ou depois de alguma atualização — vai demorar sim, mais de 20 minutos, porque irá compilar os pipelines e shaders todos. É normal demorar.',
-      nota: 'Port Hub by Xalana — Windows x64 (.exe) e Linux x86_64 (sempre a última release do GitHub). O VODKA foi descontinuado e não está incluído.',
+      nota: 'Port Hub by Xalana — Windows x64 (.exe) e Linux x86_64 (última release). O único port incluído é o PengVIn (exclusivo Linux + AMD). O VODKA foi descontinuado e não está incluído.',
       imagem: '/gta6/tutorial/passo-04.svg',
       programaXalana: true,
       botoes: [
@@ -353,7 +352,7 @@ export default function Gta6Tutorial({ tema }) {
       winSize ? `Windows x64 (.exe, ${winSize})` : 'Windows x64 (.exe)',
       linuxSize ? `Linux x86_64 (${linuxSize})` : 'Linux x86_64',
     ].join(' e ')
-    return `Port Hub by Xalana ${portsRelease.tag || `v${portsRelease.version}`} — ${detalhes}, última release do GitHub. O VODKA foi descontinuado e não está incluído.`
+    return `Port Hub by Xalana ${portsRelease.tag || `v${portsRelease.version}`} — ${detalhes}, última release. O único port incluído é o PengVIn (exclusivo Linux + AMD). O VODKA foi descontinuado e não está incluído.`
   })()
 
   const abrirZoom = (imagem, titulo, numero) => {
@@ -423,16 +422,9 @@ export default function Gta6Tutorial({ tema }) {
                 </p>
               )}
               {p.aviso && <p className="tut-aviso">{p.aviso}</p>}
-              {p.botoes ? (
-                <p className="tut-nota">
-                  {portsNota || p.nota}{' '}
-                  <a href={portsRelease?.releaseUrl || XALANA_PORTS_RELEASES} target="_blank" rel="noreferrer">
-                    Ver releases no GitHub
-                  </a>
-                </p>
-              ) : (
-                p.nota && <p className="tut-nota">{p.nota}</p>
-              )}
+              {p.botoes
+                ? (portsNota || p.nota) && <p className="tut-nota">{portsNota || p.nota}</p>
+                : p.nota && <p className="tut-nota">{p.nota}</p>}
               {p.imagem ? (
                 <figure className="tut-imagem">
                   <button

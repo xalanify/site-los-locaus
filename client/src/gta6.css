@@ -4032,15 +4032,6 @@ body.gta6-fundo .m-tabbar {
 .t-liberdade .tut-nota {
   color: #d9b37a !important;
 }
-.tut-nota a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  font-weight: 700;
-}
-.tut-nota a:hover {
-  opacity: 0.85;
-}
 .t-liberdade .tut-media {
   color: #d9b37a;
   border-color: rgba(255, 255, 255, 0.18);
