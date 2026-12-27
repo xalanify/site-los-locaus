@@ -39,7 +39,7 @@ const XALANA_PORTS_DOWNLOADS = {
   'ports-linux': XALANA_PORTS_ASSETS.linux,
 };
 
-const PORTS_META_TTL_MS = 60 * 1000;
+const PORTS_META_TTL_MS = 5 * 60 * 1000;
 let portsMetaCache = { data: null, at: 0 };
 
 const FICHEIROS = {
@@ -129,7 +129,10 @@ async function fetchLatestPortsRelease() {
 router.get('/ports/latest', async (req, res) => {
   try {
     const data = await fetchLatestPortsRelease();
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
+    res.setHeader(
+      'Cache-Control',
+      'public, max-age=300, s-maxage=300, stale-while-revalidate=3600',
+    );
     return res.json(data);
   } catch (err) {
     console.error('GTA6 Port Hub latest:', err.message || err);

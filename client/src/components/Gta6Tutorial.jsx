@@ -13,6 +13,31 @@ const MAGNET_BUILD =
 const EARLY_XMAS_PASSWORD = 'thankyoucyberleek'
 const DOWNLOAD_BASE = '/api/gta6/download'
 const XALANA_PORTS_LATEST_API = '/api/gta6/ports/latest'
+const XALANA_PORTS_LATEST_BASE =
+  'https://github.com/xalanify/XalanaPorts/releases/latest/download'
+const PORTS_CACHE_KEY = 'locaus:gta6:ports-latest'
+const PORTS_CACHE_TTL_MS = 5 * 60 * 1000
+
+function lerCachePorts(permitirExpirado = false) {
+  try {
+    const raw = localStorage.getItem(PORTS_CACHE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed?.data?.ok || !parsed?.at) return null
+    if (!permitirExpirado && Date.now() - parsed.at > PORTS_CACHE_TTL_MS) return null
+    return parsed.data
+  } catch {
+    return null
+  }
+}
+
+function guardarCachePorts(data) {
+  try {
+    localStorage.setItem(PORTS_CACHE_KEY, JSON.stringify({ at: Date.now(), data }))
+  } catch {
+    /* sem armazenamento */
+  }
+}
 
 function formatarTamanho(bytes) {
   const n = Number(bytes)
@@ -310,12 +335,14 @@ export default function Gta6Tutorial({ tema }) {
   const passos = PASSOS[tema] || PASSOS.liberdade
   const [imagemZoom, setImagemZoom] = useState(null)
   const [zoom, setZoom] = useState(1)
-  const [portsRelease, setPortsRelease] = useState(null)
+  const [portsRelease, setPortsRelease] = useState(() => lerCachePorts())
 
-  /* Busca a última release do Port Hub ao abrir o tutorial/site.
-     Se falhar, os botões continuam a funcionar através do redirecionamento
-     /api/gta6/download/ports-* para a última release do GitHub. */
+  /* Busca a última release do Port Hub ao abrir o tutorial, com cache local
+     de 5 min (a maioria das visitas não faz pedido nenhum). Os botões usam
+     sempre releases/latest/download/... por isso o download é sempre a
+     release mais recente mesmo que a versão mostrada esteja em cache. */
   useEffect(() => {
+    if (portsRelease?.ok) return undefined
     let ativo = true
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 10000)
@@ -325,22 +352,32 @@ export default function Gta6Tutorial({ tema }) {
     })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (ativo && data?.ok) setPortsRelease(data)
+        if (ativo && data?.ok) {
+          setPortsRelease(data)
+          guardarCachePorts(data)
+        }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!ativo) return
+        const velho = lerCachePorts(true)
+        if (velho) setPortsRelease(velho)
+      })
       .finally(() => clearTimeout(timer))
     return () => {
       ativo = false
       clearTimeout(timer)
       controller.abort()
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const portsAsset = (kind) => portsRelease?.assets?.[kind] || null
   const portHref = (href) => {
     const kind = href.endsWith('/ports-win') ? 'win' : href.endsWith('/ports-linux') ? 'linux' : null
-    const asset = kind ? portsAsset(kind) : null
-    return asset?.latestUrl || href
+    if (!kind) return href
+    const asset = portsAsset(kind)
+    if (asset?.latestUrl) return asset.latestUrl
+    return `${XALANA_PORTS_LATEST_BASE}/${kind === 'win' ? 'XalanaPorts.exe' : 'xalana-ports-linux-x86_64'}`
   }
   const portsNota = (() => {
     if (!portsRelease?.ok) return null
@@ -455,9 +492,7 @@ export default function Gta6Tutorial({ tema }) {
                     const asset = portsAsset(kind)
                     const href = portHref(b.acao.href)
                     const size = formatarTamanho(asset?.size)
-                    const titulo = portsRelease?.tag
-                      ? `Descarregar ${b.botao}${size ? ` (${size})` : ''} — ${portsRelease.tag}`
-                      : `Descarregar ${b.botao}`
+                    const titulo = `Descarregar ${b.botao}${size ? ` (${size})` : ''} — última release`
                     return (
                       <a
                         key={b.botao}
