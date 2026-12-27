@@ -340,7 +340,7 @@ export default function Gta6Tutorial({ tema }) {
   const portHref = (href) => {
     const kind = href.endsWith('/ports-win') ? 'win' : href.endsWith('/ports-linux') ? 'linux' : null
     const asset = kind ? portsAsset(kind) : null
-    return asset?.url || href
+    return asset?.latestUrl || href
   }
   const portsNota = (() => {
     if (!portsRelease?.ok) return null
