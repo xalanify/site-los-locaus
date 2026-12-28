@@ -38,6 +38,34 @@ _imgtest*
 /qwantani_dusk_2_8k.hdr
 /LOCAUS3D.gltf
 
+# ================== Exports/scrapes e artefactos antigos ==================
+/Bruno iron Man's Fortnite Stats - Fortnite Tracker*
+/xalana.'s R6_*
+/xalanix-'s R6_*
+/game.html
+/game_utf8.html
+/home.html
+/site.html
+/find_dl.py
+/find_torrent.py
+/torrent_test.bin
+/cookies.txt
+/tmp-token-fresh.txt
+/ficheirosgta.png
+/COMO-FAZER.md
+/GUIA-TRAZER-LOCAUS-ONLINE.md
+/trazer-locaus-online.ps1
+/pedido-suporte-vercel*.md
+/perfilpersonalizado/
+/imagens/
+/loja-jogos/
+/client/public/download.png
+/scripts/dist/
+/novo-visual.css
+/client/src/novo-visual.css
+/client/src/lib/gta6Tema.js
+/client/src/components/Gta6ThemeBalls.jsx
+
 # ================== Sistema / editor ==================
 Thumbs.db
 Desktop.ini

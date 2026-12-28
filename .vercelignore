@@ -1,65 +1,62 @@
 # O que NÃO sobe para a Vercel (o CLI usa este ficheiro em vez do .gitignore).
-# Principal: o server/.env tem segredos (Supabase, SMTP) — em produção as
-# variáveis vêm do dashboard da Vercel, não do ficheiro.
 
 node_modules
 **/node_modules
 .vercel
 **/.vercel
-
-# segredos locais
-.env
-**/.env
-
-# construído na Vercel durante o build
 client/dist
 **/*.log
 
-# ficheiros de teste e lixo local
-_check*.html
-.tmp
-**/.tmp
+# Segredos locais
+.env
+**/.env
+.env.*
+**/.env.*
+/passupabase
 
-# ficheiros-fonte grandes (as versões otimizadas estão em client/public/boot)
+# Dados locais de desenvolvimento
+/server/database.sqlite
+/server/data/avatars
+/server/data/clips
+
+# Ficheiros grandes / fontes originais (usamos versões otimizadas em client/public/boot)
 /Ampleben_Sternenhimmel_Panorama.jpg
 /qwantani_dusk_2_8k.hdr
 /LOCAUS3D.gltf
 
-# ============================================================
-# Artefactos locais (não fazem parte do site / não subir à Vercel)
-# ============================================================
-/Bruno iron Man's Fortnite Stats - Fortnite Tracker.html
-/Bruno iron Man's Fortnite Stats - Fortnite Tracker_files
-/xalana.'s R6_ Siege Operators Stats - Rainbow Six Siege Tracker.html
-/xalana.'s R6_ Siege Operators Stats - Rainbow Six Siege Tracker_files
-/xalanix-'s R6_ Siege Overview Stats - Rainbow Six Siege Tracker.html
-/xalanix-'s R6_ Siege Overview Stats - Rainbow Six Siege Tracker_files
-/client/public/download.png
-/client/src/components/Gta6ThemeBalls.jsx
-/client/src/lib/gta6Tema.js
+# Artefactos antigos / scrapes / pastas locais que não fazem parte do site
+/Bruno iron Man's Fortnite Stats - Fortnite Tracker*
+/xalana.'s R6_*
+/xalanix-'s R6_*
+/historico-*_files
+/perfilpersonalizado
+/imagens
+/loja-jogos
+/scripts/dist
+/AUDIT.md
+/bundle.js
+/cs2_pub.json
+/previsoes_pub.json
 /COMO-FAZER.md
 /GUIA-TRAZER-LOCAUS-ONLINE.md
-/cookies.txt
-/find_dl.py
-/find_torrent.py
+/trazer-locaus-online.ps1
+/pedido-suporte-vercel*.md
 /ficheirosgta.png
 /game.html
 /game_utf8.html
 /home.html
 /site.html
-/imagens
-/loja-jogos
-/perfilpersonalizado
+/find_dl.py
+/find_torrent.py
 /torrent_test.bin
+/cookies.txt
 /tmp-token-fresh.txt
-/trazer-locaus-online.ps1
-/pedido-suporte-vercel-dns.md
-/pedido-suporte-vercel.md
-/railway-env.txt
 /koyeb-env.txt
 /render-env.txt
+/railway-env.txt
+/client/public/download.png
 
-.env.local
-.env.*.local
-.vercel
-.vercel-old-tmp
+# Código/experiências locais ainda não publicadas
+/client/src/novo-visual.css
+/client/src/lib/gta6Tema.js
+/client/src/components/Gta6ThemeBalls.jsx

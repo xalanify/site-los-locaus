@@ -1,71 +1,82 @@
 # Los Locaus — Site Oficial
 
-Site da comunidade **Los Locaus** (Ashow e Jazer).
+Site da comunidade **Los Locaus** (Ashow e Jazer): PWA mobile-first com área de membros, perfis personalizados, cartas colecionáveis, mercado, estatísticas de jogos, ferramentas Windows, rádio e guia GTA6.
 
-🌐 **https://www.locaus.fun**
+🌐 **Online:** [www.locaus.fun](https://www.locaus.fun)
 
-## Última atualização — 26 de dezembro de 2026
+## Funcionalidades
 
-- **Port Hub by Xalana — sempre a última release (atual v2.3.0):** os botões **Windows (.exe)** e **Linux (x86_64)** do tutorial GTA6 apontam diretamente para `releases/latest/download/...` de [github.com/xalanify/XalanaPorts](https://github.com/xalanify/XalanaPorts/releases) — o clique descarrega sempre a release mais recente e não passa pela função da Vercel. Ao abrir o tutorial a versão é atualizada através de `/api/gta6/ports/latest`, com cache de 5 min na Vercel, cache em memória no servidor e cache local no browser (5 min), para minimizar pedidos e proteger os limites da Vercel/GitHub. Nenhum binário do Port Hub fica guardado no GitHub do Locaus. A imagem ilustrativa do passo mostra apenas o **PengVIn** (o único port incluído).
-- **Paginação by Xalana — sempre a última release (atual v1.1.0):** o passo 03 (Preparar a memória) tem agora dois botões — **Windows (.exe)** e **Linux (x86_64)** — que apontam diretamente para `releases/latest/download/...` de [github.com/xalanify/XalanaPagefile](https://github.com/xalanify/XalanaPagefile/releases) (`XalanaPagefile.exe` e `xalana-pagefile-linux-x86_64`). A versão é atualizada via `/api/gta6/pagefile/latest` com o mesmo sistema de cache de 5 min; nenhum binário da Paginação fica guardado no GitHub do Locaus.
+- **Comunidade** — perfis personalizáveis, mural, chat em direto, clips, notícias e destaques.
+- **Cartas / Álbum** — cartas TCG da comunidade, raridades, trocas e mercado ao vivo.
+- **Moedas Locaus** — moeda diária, bónus, previsões, enigmas, prémios e loja de cosméticos.
+- **Jogar** — estatísticas e previsões de Rainbow Six, CS2, Fortnite, Battlefield e outros; torneios e enigmas.
+- **Ferramentas Windows** — otimização, manutenção e limpeza através do agente local (`LOCAUS-PC.bat`).
+- **Rádio Locaus** — rádio e reprodução de música integradas.
+- **PWA** — instalável em PC e telemóvel, com modo offline, notificações push e atualização automática.
+- **Guia GTA6** — passos de instalação com botões de download sempre ligados às releases oficiais mais recentes.
 
-## Atualização anterior — 25 de dezembro de 2026
+### Guia GTA6 — downloads
 
-- **Cores originais do site restauradas** — o tema vermelho de Natal foi removido.
-- **Mensagem inicial simplificada** — ao entrar na página inicial aparece apenas **“Bom Natal e Boas Festas”**.
-- **Neve mantida apenas em cima das cartas** do mercado e do card GTA6 da página inicial; a neve global no ecrã foi removida.
-- **Xalana Ports (Port Hub) para Windows e Linux:** o tutorial GTA6 tem agora dois botões — **Windows (.exe)** e **Linux (xalana-ports)** — com downloads atualizados.
-- **Aviso do VODKA na página do GTA6:** aviso fixo por baixo do título a informar que o VODKA foi descontinuado e já não é seguro, e que o Port Hub já não o inclui nem instala.
-- **Rádio Locaus com abrir/fechar:** botão **“Abrir rádio”** mostra a rádio com animação suave e o mesmo botão passa a **“Fechar rádio”** no mesmo sítio.
-- **Bio do perfil `xalana`** atualizada com o link do GitHub: [github.com/xalanify](https://github.com/xalanify).
-- Continua ativo o **bónus de 100 Moedas Locaus** para todos os membros existentes, com aviso único no próximo login, e o aviso foi feito para funcionar em **ecrãs grandes, tablets e telemóveis**.
-- O saldo de moedas é atualizado automaticamente depois de fechar o aviso.
+- **Port Hub by Xalana** (`PengVIn`): botões Windows (`.exe`) e Linux (x86_64) que descarregam sempre a última release de [xalanify/XalanaPorts](https://github.com/xalanify/XalanaPorts/releases).
+- **Paginação by Xalana**: botões Windows (`.exe`) e Linux (x86_64) que descarregam sempre a última release de [xalanify/XalanaPagefile](https://github.com/xalanify/XalanaPagefile/releases).
+- As versões e tamanhos são atualizados ao abrir o guia, com cache curto (5 min) no browser, na Vercel e no servidor para reduzir pedidos.
+- Estes binários não são guardados no repositório nem nas releases do site Locaus.
 
-## O que o site tem
+## Stack
 
-### Comunidade
-- **Início** com rádio Locaus, destaque GTA6, prévia do mercado e torneios.
-- **Clips** — vídeos da comunidade, com gostos, visualizações, downloads e clips privados.
-- **Chat em direto** da comunidade.
-- **Membros** — lista de membros, estado online e perfis públicos.
-- **Perfis personalizáveis** — avatar, banner, fundo, cores de nome, temas e cartão de perfil.
-- **Cartas / Álbum** — coleção de cartas TCG da comunidade.
-- **Publicações e novidades** da comunidade.
+- **Frontend:** React 18, Vite 5, Tailwind CSS, Framer Motion, Three.js, Lucide Icons
+- **Backend:** Node.js 20, Express (função serverless na Vercel), PostgreSQL/Supabase, JWT
+- **Conteúdo multimédia:** Supabase Storage
+- **Alojamento:** Vercel, com deploy automático a partir do branch `main`
+- **CI:** GitHub Actions para atualização periódica das estatísticas R6
 
-### Jogar
-- **Previsões R6 e CS2** — votos nos jogos, classificação e moedas por acertos.
-- **Estatísticas de jogos** — CS2, Rainbow Six, Fortnite, Battlefield e mais.
-- **Torneios** e informação competitiva.
-- **Enigmas** com desafios e prémios.
-- **Distinções e badges** para membros.
-- **Notícias e atualizações** dos jogos.
+## Estrutura do repositório
 
-### Mercado e Moedas Locaus
-- **Mercado ao vivo** — compra e venda de cartas e itens, com preços, gráficos e histórico.
-- **Loja de cosméticos** — estilos de perfil, cores, banners, fundos e cartas.
-- **Locaus Packs** e **edições limitadas** numeradas.
-- **Moedas Locaus** — moeda diária, bónus, prémios de previsões/enigmas e ajustes pelo admin.
+```
+.
+├─ api/index.js          # entrada da função serverless da Vercel
+├─ client/               # aplicação React/Vite + PWA
+│  ├─ public/            # imagens, ícones, sons, modelos e assets estáticos
+│  └─ src/               # páginas, componentes, estilos e lógica do site
+├─ server/               # API Express, rotas, dados e integrações
+├─ scripts/              # build e scripts auxiliares (ex.: R6, LOCAUS-PC)
+├─ supabase-schema.sql   # esquema base da base de dados
+├─ supabase-content-schema.sql
+├─ vercel.json           # configuração de build, rewrites e função
+└─ .github/workflows/    # automações GitHub Actions
+```
 
-### Sistema e ferramentas
-- **Ferramentas Windows** — otimização, manutenção, limpeza e desinstalação de programas.
-- **PCs dos membros** — informação dos computadores da comunidade.
-- **Agente local / InfoAoVivo (beta)** — ligação entre o site e o PC para ferramentas e overlays.
-- **Builds** — área de builds gerida pelo admin.
+## Desenvolvimento local
 
-### Conteúdo e apps
-- **Rádio Locaus** e reprodução de música.
-- **Vídeos do YouTube** e destaque de conteúdo.
-- **Guia GTA6** com novidades, downloads e tutoriais.
-- **PWA instalável** em PC e telemóvel, com modo offline, notificações push e atualização automática.
-- **Layout responsivo** para computador, tablet e telemóvel.
+Requisitos: **Node.js 20+** e, para as funcionalidades de base de dados, um projeto Supabase/PostgreSQL configurado.
 
-### Conta e administração
-- Registo, login, recuperação de palavra-passe e sessão automática no mesmo dispositivo/PWA.
-- **Painel de administração** para gerir membros, conteúdo, mercado, economia, packs, cartas, anúncios e ferramentas.
+```bash
+# dependências da raiz e do cliente
+npm install
+npm --prefix client install
 
-## Tecnologia
+# configuração local (não commitar)
+# cria server/.env com as variáveis necessárias (Supabase, SMTP, YouTube, etc.)
 
-- **Frontend:** React, Vite, Tailwind CSS, Framer Motion, Lucide Icons
-- **Backend:** Node.js, Express, PostgreSQL (Supabase), JWT
-- **Alojamento:** Vercel (deploy automático a partir do GitHub)
-- **Base de dados e ficheiros:** Supabase / armazenamento na nuvem
+# construir o frontend e arrancar a API
+npm run build
+npm start
+# API/site em http://localhost:3001
+
+# desenvolvimento do frontend com hot reload
+npm --prefix client run dev
+# em http://localhost:3000 (proxy /api -> localhost:3001)
+```
+
+As variáveis sensíveis (Supabase, SMTP, YouTube, etc.) devem ficar em `server/.env` localmente e nas **Environment Variables** da Vercel em produção. Nunca commitar `.env`.
+
+## Deploy
+
+O deploy é automático na Vercel a cada push para `main`:
+
+- **Build command:** `npm run build` — instala/compila o cliente e gera `client/dist`.
+- **Output directory:** `client/dist`.
+- **API:** `api/index.js` expõe o servidor Express como função serverless.
+- **Ficheiros necessários à função:** definidos em `includeFiles` no `vercel.json`.
+
+Os downloads do Port Hub e da Paginação são redirecionados diretamente para as releases oficiais no GitHub; o repositório do Locaus mantém-se leve e sem binários grandes de terceiros.

@@ -3352,8 +3352,7 @@ function R6Stats() {
           ))}
         </ul>
         <p className="mt-4 text-center text-xs text-gray-500">
-          Depois reinicia com o <code className="text-zinc-500">INICIAR.bat</code> e os dados
-          aparecem aqui.
+          Depois reinicia o servidor e os dados aparecem aqui.
         </p>
         <div className="mt-5 text-center">
           <button

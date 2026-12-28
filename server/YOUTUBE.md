@@ -5,8 +5,8 @@ vídeo vai **direto do browser para o YouTube**, como *não listado*. O site
 guarda **apenas o link** na BD do dono, em `clips.youtube_id` — o Supabase
 não guarda mais nada para os clips novos.
 
-O vídeo nunca passa pelo servidor, por isso funciona igualmente no local
-(`INICIAR.bat`) e na Vercel (que só aceita corpos de 4,5 MB).
+O vídeo nunca passa pelo servidor, por isso funciona igualmente em desenvolvimento local
+e na Vercel (que só aceita corpos de 4,5 MB).
 
 ---
 
@@ -81,7 +81,7 @@ YT_CHANNEL_ID_1=UC...               # opcional, confirma que o vídeo é vosso
 YT_UPLOADS_DIA=100                  # opcional (padrão 100)
 ```
 
-Depois reinicia o servidor (`INICIAR.bat`).
+Depois reinicia o servidor (`npm start`).
 
 ## 3. O que o site faz sozinho
 
