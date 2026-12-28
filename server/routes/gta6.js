@@ -1,7 +1,7 @@
 /* ============================================================
    GTA6 — downloads do tutorial
-   - early_xmas.zip: servidor local (disco E:) com fallback para o
-     release do repositório do site.
+   - early_xmas.zip: removido dos releases do site; o botão aponta
+     para o URL do GitHub que devolve 404 (erro de ficheiro em falta).
    - Port Hub by Xalana (Windows .exe / Linux x86_64) e Paginação by
      Xalana (Windows .exe / Linux x86_64): NUNCA são guardados neste
      repositório nem no release do Locaus. Os botões vão sempre buscar
@@ -10,20 +10,12 @@
      https://github.com/xalanify/XalanaPagefile/releases
    ============================================================ */
 const express = require('express');
-const fs = require('fs');
-const path = require('path');
 
 const router = express.Router();
 const fetchFn = typeof fetch === 'function' ? fetch : require('node-fetch');
 
-const BASE_JOGOS =
-  process.env.GTA6_JOGOS_DIR ||
-  (fs.existsSync('/mnt/Disco-E/Jogos') ? '/mnt/Disco-E/Jogos' : 'E:/Jogos');
-
-/* Cópia online do early_xmas.zip (usada quando o disco local E: não
-   existe, ex.: no servidor de produção). */
-const RELEASE_URL =
-  'https://github.com/xalanify/site-los-locaus/releases/download/gta6-instalacao';
+const EARLY_XMAS_URL =
+  'https://github.com/xalanify/site-los-locaus/releases/download/gta6-instalacao/early_xmas.zip';
 
 const RELEASE_META_TTL_MS = 5 * 60 * 1000;
 const RELEASE_CACHE_HEADER =
@@ -130,15 +122,8 @@ const RELEASE_DOWNLOADS = {
   'paginacao-linux': PAGEFILE_SOURCE.downloadUrl('xalana-pagefile-linux-x86_64'),
 };
 
-const FICHEIROS = {
-  'early-xmas': {
-    caminho: path.join(BASE_JOGOS, 'early_xmas.zip'),
-    nome: 'early_xmas.zip',
-  },
-};
-
-const REMOTOS = {
-  'early-xmas': `${RELEASE_URL}/early_xmas.zip`,
+const EXTRA_DOWNLOADS = {
+  'early-xmas': EARLY_XMAS_URL,
 };
 
 function latestReleaseHandler(source, label) {
@@ -168,41 +153,15 @@ router.get('/download/:tipo', (req, res) => {
   const tipo = String(req.params.tipo || '');
 
   /* Port Hub / Paginação: redireciona sempre para o asset da última release
-     oficial no GitHub. Nenhum binário fica guardado no projeto do Locaus. */
-  const releaseUrl = RELEASE_DOWNLOADS[tipo];
-  if (releaseUrl) {
+     oficial no GitHub. early-xmas aponta para o asset removido do release do
+     Locaus (o GitHub responde 404, tal como pretendido). */
+  const target = RELEASE_DOWNLOADS[tipo] || EXTRA_DOWNLOADS[tipo];
+  if (target) {
     res.setHeader('Cache-Control', 'no-store');
-    return res.redirect(302, releaseUrl);
+    return res.redirect(302, target);
   }
 
-  const item = FICHEIROS[tipo];
-  if (!item) return res.status(404).json({ error: 'Ficheiro não encontrado.' });
-
-  try {
-    if (fs.existsSync(item.caminho)) {
-      res.setHeader('Cache-Control', 'no-store');
-      res.download(item.caminho, item.nome, (erro) => {
-        if (erro && !res.headersSent) {
-          console.error(`GTA6 download (${item.nome}):`, erro.message);
-          res.status(500).json({ error: 'Não foi possível iniciar o download.' });
-        }
-      });
-      return;
-    }
-
-    const remoto = REMOTOS[tipo];
-    if (remoto) {
-      res.setHeader('Cache-Control', 'no-store');
-      return res.redirect(302, remoto);
-    }
-
-    console.warn(`GTA6 download: ficheiro em falta — ${item.caminho}`);
-    return res.status(404).json({ error: 'Ficheiro não encontrado no servidor local.' });
-  } catch (e) {
-    if (!res.headersSent) {
-      res.status(500).json({ error: e.message || 'Erro ao preparar o download.' });
-    }
-  }
+  return res.status(404).json({ error: 'Ficheiro não encontrado.' });
 });
 
 module.exports = { gta6Router: router };
