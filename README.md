@@ -7,6 +7,7 @@ Site da comunidade **Los Locaus** (Ashow e Jazer).
 ## Última atualização — 26 de dezembro de 2026
 
 - **Port Hub by Xalana — sempre a última release (atual v2.3.0):** os botões **Windows (.exe)** e **Linux (x86_64)** do tutorial GTA6 apontam diretamente para `releases/latest/download/...` de [github.com/xalanify/XalanaPorts](https://github.com/xalanify/XalanaPorts/releases) — o clique descarrega sempre a release mais recente e não passa pela função da Vercel. Ao abrir o tutorial a versão é atualizada através de `/api/gta6/ports/latest`, com cache de 5 min na Vercel, cache em memória no servidor e cache local no browser (5 min), para minimizar pedidos e proteger os limites da Vercel/GitHub. Nenhum binário do Port Hub fica guardado no GitHub do Locaus. A imagem ilustrativa do passo mostra apenas o **PengVIn** (o único port incluído).
+- **Paginação by Xalana — sempre a última release (atual v1.1.0):** o passo 03 (Preparar a memória) tem agora dois botões — **Windows (.exe)** e **Linux (x86_64)** — que apontam diretamente para `releases/latest/download/...` de [github.com/xalanify/XalanaPagefile](https://github.com/xalanify/XalanaPagefile/releases) (`XalanaPagefile.exe` e `xalana-pagefile-linux-x86_64`). A versão é atualizada via `/api/gta6/pagefile/latest` com o mesmo sistema de cache de 5 min; nenhum binário da Paginação fica guardado no GitHub do Locaus.
 
 ## Atualização anterior — 25 de dezembro de 2026
 

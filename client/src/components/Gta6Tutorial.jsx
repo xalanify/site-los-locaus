@@ -13,30 +13,89 @@ const MAGNET_BUILD =
 const EARLY_XMAS_PASSWORD = 'thankyoucyberleek'
 const DOWNLOAD_BASE = '/api/gta6/download'
 const XALANA_PORTS_LATEST_API = '/api/gta6/ports/latest'
+const XALANA_PAGEFILE_LATEST_API = '/api/gta6/pagefile/latest'
 const XALANA_PORTS_LATEST_BASE =
   'https://github.com/xalanify/XalanaPorts/releases/latest/download'
+const XALANA_PAGEFILE_LATEST_BASE =
+  'https://github.com/xalanify/XalanaPagefile/releases/latest/download'
 const PORTS_CACHE_KEY = 'locaus:gta6:ports-latest'
-const PORTS_CACHE_TTL_MS = 5 * 60 * 1000
+const PAGEFILE_CACHE_KEY = 'locaus:gta6:pagefile-latest'
+const RELEASE_CACHE_TTL_MS = 5 * 60 * 1000
 
-function lerCachePorts(permitirExpirado = false) {
+const RELEASE_RESOURCES = {
+  ports: {
+    label: 'Port Hub by Xalana',
+    latestBase: XALANA_PORTS_LATEST_BASE,
+    fallbackAssets: { win: 'XalanaPorts.exe', linux: 'xalana-ports-linux-x86_64' },
+    extra: 'O único port incluído é o PengVIn (exclusivo Linux + AMD). O VODKA foi descontinuado e não está incluído.',
+  },
+  pagefile: {
+    label: 'Paginação by Xalana',
+    latestBase: XALANA_PAGEFILE_LATEST_BASE,
+    fallbackAssets: { win: 'XalanaPagefile.exe', linux: 'xalana-pagefile-linux-x86_64' },
+    extra: 'Com 32 GB ou 64 GB não é necessário.',
+  },
+}
+
+function lerCacheRelease(cacheKey, permitirExpirado = false) {
   try {
-    const raw = localStorage.getItem(PORTS_CACHE_KEY)
+    const raw = localStorage.getItem(cacheKey)
     if (!raw) return null
     const parsed = JSON.parse(raw)
     if (!parsed?.data?.ok || !parsed?.at) return null
-    if (!permitirExpirado && Date.now() - parsed.at > PORTS_CACHE_TTL_MS) return null
+    if (!permitirExpirado && Date.now() - parsed.at > RELEASE_CACHE_TTL_MS) return null
     return parsed.data
   } catch {
     return null
   }
 }
 
-function guardarCachePorts(data) {
+function guardarCacheRelease(cacheKey, data) {
   try {
-    localStorage.setItem(PORTS_CACHE_KEY, JSON.stringify({ at: Date.now(), data }))
+    localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), data }))
   } catch {
     /* sem armazenamento */
   }
+}
+
+function useLatestRelease(apiUrl, cacheKey) {
+  const [release, setRelease] = useState(() => lerCacheRelease(cacheKey))
+
+  /* Busca a última release ao abrir o tutorial, com cache local de 5 min (a
+     maioria das visitas não faz pedido nenhum). Os botões usam sempre
+     releases/latest/download/... por isso o download é sempre a release mais
+     recente mesmo que a versão mostrada esteja em cache. */
+  useEffect(() => {
+    if (release?.ok) return undefined
+    let ativo = true
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 10000)
+    fetch(apiUrl, {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (ativo && data?.ok) {
+          setRelease(data)
+          guardarCacheRelease(cacheKey, data)
+        }
+      })
+      .catch(() => {
+        if (!ativo) return
+        const velho = lerCacheRelease(cacheKey, true)
+        if (velho) setRelease(velho)
+      })
+      .finally(() => clearTimeout(timer))
+    return () => {
+      ativo = false
+      clearTimeout(timer)
+      controller.abort()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiUrl, cacheKey])
+
+  return release
 }
 
 function formatarTamanho(bytes) {
@@ -69,12 +128,21 @@ const PASSOS = {
     {
       titulo: 'Preparar a memória',
       texto:
-        'Com 16 GB de RAM, descarrega o Paginação by Xalana e cria uma paginação num SSD. Segue as instruções do programa.',
-      nota: 'Com 32 GB ou 64 GB não é necessário.',
+        'Com 16 GB de RAM, descarrega o Paginação by Xalana (Windows ou Linux) e cria uma paginação num SSD. Segue as instruções do programa.',
+      nota: 'Paginação by Xalana — Windows x64 (.exe) e Linux x86_64 (última release). Com 32 GB ou 64 GB não é necessário.',
       imagem: '/gta6/tutorial/passo-03.svg',
       programaXalana: true,
-      botao: 'Descarregar Paginação',
-      acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/paginacao` },
+      recurso: 'pagefile',
+      botoes: [
+        {
+          botao: 'Windows (.exe)',
+          acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/paginacao-win` },
+        },
+        {
+          botao: 'Linux (x86_64)',
+          acao: { tipo: 'download', href: `${DOWNLOAD_BASE}/paginacao-linux` },
+        },
+      ],
     },
     {
       titulo: 'Instalar o Port Hub by Xalana',
@@ -85,6 +153,7 @@ const PASSOS = {
       nota: 'Port Hub by Xalana — Windows x64 (.exe) e Linux x86_64 (última release). O único port incluído é o PengVIn (exclusivo Linux + AMD). O VODKA foi descontinuado e não está incluído.',
       imagem: '/gta6/tutorial/passo-04.svg',
       programaXalana: true,
+      recurso: 'ports',
       botoes: [
         {
           botao: 'Windows (.exe)',
@@ -335,62 +404,35 @@ export default function Gta6Tutorial({ tema }) {
   const passos = PASSOS[tema] || PASSOS.liberdade
   const [imagemZoom, setImagemZoom] = useState(null)
   const [zoom, setZoom] = useState(1)
-  const [portsRelease, setPortsRelease] = useState(() => lerCachePorts())
+  const portsRelease = useLatestRelease(XALANA_PORTS_LATEST_API, PORTS_CACHE_KEY)
+  const pagefileRelease = useLatestRelease(XALANA_PAGEFILE_LATEST_API, PAGEFILE_CACHE_KEY)
 
-  /* Busca a última release do Port Hub ao abrir o tutorial, com cache local
-     de 5 min (a maioria das visitas não faz pedido nenhum). Os botões usam
-     sempre releases/latest/download/... por isso o download é sempre a
-     release mais recente mesmo que a versão mostrada esteja em cache. */
-  useEffect(() => {
-    if (portsRelease?.ok) return undefined
-    let ativo = true
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 10000)
-    fetch(XALANA_PORTS_LATEST_API, {
-      headers: { Accept: 'application/json' },
-      signal: controller.signal,
-    })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (ativo && data?.ok) {
-          setPortsRelease(data)
-          guardarCachePorts(data)
-        }
-      })
-      .catch(() => {
-        if (!ativo) return
-        const velho = lerCachePorts(true)
-        if (velho) setPortsRelease(velho)
-      })
-      .finally(() => clearTimeout(timer))
-    return () => {
-      ativo = false
-      clearTimeout(timer)
-      controller.abort()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const portsAsset = (kind) => portsRelease?.assets?.[kind] || null
-  const portHref = (href) => {
-    const kind = href.endsWith('/ports-win') ? 'win' : href.endsWith('/ports-linux') ? 'linux' : null
-    if (!kind) return href
-    const asset = portsAsset(kind)
-    if (asset?.latestUrl) return asset.latestUrl
-    return `${XALANA_PORTS_LATEST_BASE}/${kind === 'win' ? 'XalanaPorts.exe' : 'xalana-ports-linux-x86_64'}`
+  const releases = { ports: portsRelease, pagefile: pagefileRelease }
+  const buttonKind = (b) => (b.acao.href.endsWith('-win') ? 'win' : 'linux')
+  const buttonAsset = (p, b) => {
+    const release = p.recurso ? releases[p.recurso] : null
+    return release?.assets?.[buttonKind(b)] || null
   }
-  const portsNota = (() => {
-    if (!portsRelease?.ok) return null
-    const win = portsAsset('win')
-    const linux = portsAsset('linux')
-    const winSize = formatarTamanho(win?.size)
-    const linuxSize = formatarTamanho(linux?.size)
+  const buttonHref = (p, b) => {
+    const resource = p.recurso ? RELEASE_RESOURCES[p.recurso] : null
+    if (!resource) return b.acao.href
+    const asset = buttonAsset(p, b)
+    if (asset?.latestUrl) return asset.latestUrl
+    return `${resource.latestBase}/${resource.fallbackAssets[buttonKind(b)]}`
+  }
+  const stepNote = (p) => {
+    if (!p.recurso) return p.nota
+    const resource = RELEASE_RESOURCES[p.recurso]
+    const release = releases[p.recurso]
+    if (!resource || !release?.ok) return p.nota
+    const winSize = formatarTamanho(release.assets?.win?.size)
+    const linuxSize = formatarTamanho(release.assets?.linux?.size)
     const detalhes = [
       winSize ? `Windows x64 (.exe, ${winSize})` : 'Windows x64 (.exe)',
       linuxSize ? `Linux x86_64 (${linuxSize})` : 'Linux x86_64',
     ].join(' e ')
-    return `Port Hub by Xalana ${portsRelease.tag || `v${portsRelease.version}`} — ${detalhes}, última release. O único port incluído é o PengVIn (exclusivo Linux + AMD). O VODKA foi descontinuado e não está incluído.`
-  })()
+    return `${resource.label} ${release.tag || `v${release.version}`} — ${detalhes}, última release.${resource.extra ? ` ${resource.extra}` : ''}`
+  }
 
   const abrirZoom = (imagem, titulo, numero) => {
     setZoom(1)
@@ -459,9 +501,7 @@ export default function Gta6Tutorial({ tema }) {
                 </p>
               )}
               {p.aviso && <p className="tut-aviso">{p.aviso}</p>}
-              {p.botoes
-                ? (portsNota || p.nota) && <p className="tut-nota">{portsNota || p.nota}</p>
-                : p.nota && <p className="tut-nota">{p.nota}</p>}
+              {p.nota && <p className="tut-nota">{stepNote(p)}</p>}
               {p.imagem ? (
                 <figure className="tut-imagem">
                   <button
@@ -488,9 +528,8 @@ export default function Gta6Tutorial({ tema }) {
               {p.botoes && p.botoes.length > 0 && (
                 <span className="tut-btn-row tut-btn-row--versoes">
                   {p.botoes.map((b) => {
-                    const kind = b.acao.href.endsWith('/ports-win') ? 'win' : 'linux'
-                    const asset = portsAsset(kind)
-                    const href = portHref(b.acao.href)
+                    const asset = buttonAsset(p, b)
+                    const href = buttonHref(p, b)
                     const size = formatarTamanho(asset?.size)
                     const titulo = `Descarregar ${b.botao}${size ? ` (${size})` : ''} — última release`
                     return (
