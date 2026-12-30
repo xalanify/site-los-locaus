@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { Shield } from 'lucide-react'
 
 export default function Avatar({ isAdmin, onClick }) {

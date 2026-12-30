@@ -147,7 +147,7 @@
     "rank": 1,
     "nome": "Karambit | Case Hardened",
     "estado": "Pattern 387 · Blue Gem NF",
-    "img": "/img-skins/csf-01.png",
+    "img": "/img-skins/csf-01.webp",
     "tipo": "Faca",
     "por": "A faca mais rara e valiosa da história do CS. O padrão 387 deixa a lâmina completamente azul pura de um lado. Existe apenas UMA unidade conhecida em Nova de Fábrica — o dono já recusou 1,5 milhões de dólares."
    },
@@ -155,7 +155,7 @@
     "rank": 2,
     "nome": "M9 Bayonet | Case Hardened",
     "estado": "Pattern 601 · Blue Gem NF",
-    "img": "/img-skins/csf-02.png",
+    "img": "/img-skins/csf-02.webp",
     "tipo": "Faca",
     "por": "A Blue Gem definitiva para o M9 Bayonet: o azul cobre toda a extensão da lâmina."
    },
@@ -187,7 +187,7 @@
     "rank": 6,
     "nome": "Talon Knife | Case Hardened",
     "estado": "Pattern 555 · Blue Gem NF",
-    "img": "/img-skins/csf-06.png",
+    "img": "/img-skins/csf-06.webp",
     "tipo": "Faca",
     "por": "A resposta da Talon à raridade da Karambit: lâmina azulada impecável."
    },
@@ -203,7 +203,7 @@
     "rank": 8,
     "nome": "Nomad Knife | Case Hardened",
     "estado": "Pattern 555 · Blue Gem NF",
-    "img": "/img-skins/csf-08.png",
+    "img": "/img-skins/csf-08.webp",
     "tipo": "Faca",
     "por": "Ficou famosa por ser o modelo de escolha de s1mple, o melhor jogador do mundo."
    },
@@ -259,7 +259,7 @@
     "rank": 15,
     "nome": "Flip Knife | Case Hardened",
     "estado": "Pattern 670 · Blue Gem NF",
-    "img": "/img-skins/csf-15.png",
+    "img": "/img-skins/csf-15.webp",
     "tipo": "Faca",
     "por": "A Blue Gem perfeita para a clássica faca canivete."
    },
@@ -311,91 +311,91 @@
     "rank": 1,
     "nome": "Frontlines",
     "estado": "Só devs Ubisoft",
-    "img": "/img-skins/r6a-01.png",
+    "img": "/img-skins/r6a-01.webp",
     "por": "Skin exclusiva e restrita aos desenvolvedores ativos da Ubisoft Montreal que trabalham no Siege. Sai da equipa = perde o acesso."
    },
    {
     "rank": 2,
     "nome": "Glacier (Y1S1 — Black Ice original)",
     "estado": "Lançamento Y1S1",
-    "img": "/img-skins/r6a-02.png",
+    "img": "/img-skins/r6a-02.webp",
     "por": "Disponibilizada por pouquíssimo tempo na loja no lançamento do Ano 1 Temporada 1 e removida sem aviso. A skin mais procurada e cara do jogo."
    },
    {
     "rank": 3,
     "nome": "Peacock (Pavão)",
     "estado": "Fase Alpha (2015)",
-    "img": "/img-skins/r6a-03.png",
+    "img": "/img-skins/r6a-03.webp",
     "por": "Skin universal dada exclusivamente a quem participou na fase de Alpha do jogo."
    },
    {
     "rank": 4,
     "nome": "Fire (Fogo)",
     "estado": "Fase Beta (2015)",
-    "img": "/img-skins/r6a-04.png",
+    "img": "/img-skins/r6a-04.webp",
     "por": "Skin universal concedida apenas a quem jogou a fase de Beta do Rainbow Six Siege."
    },
    {
     "rank": 5,
     "nome": "Gold Dust (Pro League — Y1S1)",
     "estado": "Pro League Y1S1 · dinheiro real",
-    "img": "/img-skins/r6a-05.png",
+    "img": "/img-skins/r6a-05.webp",
     "por": "Dos pacotes originais de Pro League da 1.ª temporada (como na R4-C). Poucos compraram na altura porque custava dinheiro real num jogo novo — extremamente rara."
    },
    {
     "rank": 6,
     "nome": "Dust Line (Y1S2)",
     "estado": "Y1S2 · temporada estreia",
-    "img": "/img-skins/a06.png",
+    "img": "/img-skins/a06.webp",
     "por": "Skin sazonal lançada na temporada de estreia de Valkyrie e Blackbeard, com circulação baixíssima."
    },
    {
     "rank": 7,
     "nome": "Chupinazo (2017)",
     "estado": "Sazonal 2017",
-    "img": "/img-skins/r6a-07.png",
+    "img": "/img-skins/r6a-07.webp",
     "por": "Skin sazonal de vermelho vibrante com detalhes estilizados, muito cultuada pelos veteranos (Velvet Shell / Blood Orchid)."
    },
    {
     "rank": 8,
     "nome": "Obsidian",
     "estado": "Ano 2 · tempo limitado",
-    "img": "/img-skins/r6a-08.png",
+    "img": "/img-skins/r6a-08.webp",
     "por": "Skin universal preta texturizada em obsidiana, lançada por tempo limitado no segundo ano."
    },
    {
     "rank": 9,
     "nome": "Diamond (Diamante)",
     "estado": "100.000 Renown",
-    "img": "/img-skins/r6a-09.png",
+    "img": "/img-skins/r6a-09.webp",
     "por": "Skin universal comprada diretamente na loja pelo altíssimo valor de 100.000 de Renown — um grind gigante na época."
    },
    {
     "rank": 10,
     "nome": "Team Empire (removida)",
     "estado": "Removida (geopolítica)",
-    "img": "/img-skins/r6a-10.png",
+    "img": "/img-skins/r6a-10.webp",
     "por": "Skins de equipa do Programa Piloto retiradas da loja devido ao conflito geopolítico Rússia–Ucrânia."
    },
    {
     "rank": 11,
     "nome": "SI 2020 Sledge (L85A2 — Twitch Drop)",
     "estado": "Sorteio SI 2020",
-    "img": "/img-skins/r6a-11.png",
+    "img": "/img-skins/r6a-11.webp",
     "por": "Skin do Six Invitational 2020 obtida por sorteio nos Drops da Twitch durante as finais."
    },
    {
     "rank": 12,
     "nome": "Leon Furioso",
     "estado": "Sazonal · alta cotação",
-    "img": "/img-skins/r6a-12.png",
+    "img": "/img-skins/r6a-12.webp",
     "por": "Skin sazonal com forte apelo visual e alta cotação de créditos no Marketplace."
    },
    {
     "rank": 13,
     "nome": "Pina Colada (Ash R4-C)",
     "estado": "Alpha Packs antigos",
-    "img": "/img-skins/r6a-13.png",
+    "img": "/img-skins/r6a-13.webp",
     "por": "Skin icónica e clássica de espólio inicial dos Alpha Packs, escassa pela diluição de itens ao longo dos anos."
    }
   ],
@@ -404,7 +404,7 @@
     "rank": 1,
     "nome": "Golden Clover (Trevo de Ouro)",
     "estado": "9–10 no mundo",
-    "img": "/img-skins/c01.png",
+    "img": "/img-skins/c01.webp",
     "por": "O mais raro do jogo. Apenas 9 a 10 unidades no mundo, dadas aos primeiros que decifraram o Easter Egg de Emerald Plains."
    },
    {
@@ -418,35 +418,35 @@
     "rank": 3,
     "nome": "R6 DEV (Desenvolvedor)",
     "estado": "Só devs Ubisoft Montreal",
-    "img": "/img-skins/c03.png",
+    "img": "/img-skins/c03.webp",
     "por": "De uso exclusivo dos desenvolvedores ativos da Ubisoft Montreal."
    },
    {
     "rank": 4,
     "nome": "Jäger Black Ice Chibi",
     "estado": "<200 no mundo · físico+digital",
-    "img": "/img-skins/c04.png",
+    "img": "/img-skins/c04.webp",
     "por": "Menos de 200 no mundo. Código digital enviado apenas com a estátua física para criadores selecionados da Europa."
    },
    {
     "rank": 5,
     "nome": "Y1S1 Black Ice Diamond",
     "estado": "<30 contas ativas",
-    "img": "/img-skins/r6c-05.png",
+    "img": "/img-skins/r6c-05.webp",
     "por": "O amuleto de rank mais raro do jogo. Menos de 30 contas ativas no mundo devido à extrema dificuldade de subir de elo no lançamento."
    },
    {
     "rank": 6,
     "nome": "2017 Pro Player Charm (SI 2017)",
     "estado": "Só pros · SI 2017",
-    "img": "/img-skins/r6c-06.png",
+    "img": "/img-skins/r6c-06.webp",
     "por": "Dado estritamente aos jogadores profissionais que competiram no primeiro Six Invitational em 2017."
    },
    {
     "rank": 7,
     "nome": "2017 SI Attendee",
     "estado": "Código físico · SI 2017",
-    "img": "/img-skins/r6c-07.png",
+    "img": "/img-skins/r6c-07.webp",
     "por": "Distribuído via código físico apenas para quem foi assistir presencialmente ao primeiro Invitational em Montreal."
    },
    {
@@ -481,14 +481,14 @@
     "rank": 12,
     "nome": "MacieJay / Shroud / Pengu (Anos 2/3)",
     "estado": "Parcerias expiradas",
-    "img": "/img-skins/c14.png",
+    "img": "/img-skins/c14.webp",
     "por": "As versões originais antigas de canais que mudaram de foco ou cujas parcerias expiraram e não voltam mais via sub da Twitch."
    },
    {
     "rank": 13,
     "nome": "Kixstar Tribute Charm",
     "estado": "Homenagem eterna",
-    "img": "/img-skins/r6c-13.png",
+    "img": "/img-skins/r6c-13.webp",
     "por": "Amuleto eterno em homenagem ao lendário narrador Michael \"KiXSTAr\" Stockley, lançado de forma restrita e de valor histórico imenso."
    },
    {
@@ -502,21 +502,21 @@
     "rank": 15,
     "nome": "Bandeiras de Países Originais (2016)",
     "estado": "Ubisoft Club extinto",
-    "img": "/img-skins/c18.png",
+    "img": "/img-skins/c18.webp",
     "por": "Desafios antigos do Ubisoft Club em feriados nacionais para ganhar a bandeira dos operadores base. Descontinuados há quase uma década."
    },
    {
     "rank": 16,
     "nome": "Chibi de Ouro (primeiras edições)",
     "estado": "Loja Y1 · R6 Credits",
-    "img": "/img-skins/r6c-16.png",
+    "img": "/img-skins/r6c-16.webp",
     "por": "Os primeiros bonequinhos Chibi de ouro vendidos diretamente por R6 Credits na loja durante o Ano 1."
    },
    {
     "rank": 17,
     "nome": "Dust Line Charm (Cobre/Bronze)",
     "estado": "Patentes baixas Y1",
-    "img": "/img-skins/r6c-17.png",
+    "img": "/img-skins/r6c-17.webp",
     "por": "Curiosamente raríssimo: quase ninguém guardava (nem terminava de propósito) nos ranks baixos nas primeiras temporadas — quem jogava queria subir de elo."
    }
   ]
@@ -527,7 +527,7 @@
     "rank": 1,
     "nome": "Renegade Raider",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_028_athena_commando_f/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_028_athena_commando_f/icon.webp",
     "estado": null,
     "por": "Comprada na Temporada 1 (Capítulo 1) após atingir o nível 20. Nunca voltou."
    },
@@ -535,7 +535,7 @@
     "rank": 2,
     "nome": "Aerial Assault Trooper",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_017_athena_commando_m/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_017_athena_commando_m/icon.webp",
     "estado": null,
     "por": "Também da Temporada 1, exigia nível 15. Menos popular que a Renegade na época — o que a torna ainda mais escassa."
    },
@@ -543,7 +543,7 @@
     "rank": 3,
     "nome": "Black Knight",
     "raridade": "Legendary",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_035_athena_commando_m_medieval/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_035_athena_commando_m_medieval/icon.webp",
     "estado": null,
     "por": "Recompensa máxima do primeiríssimo Passe de Batalha (Temporada 2)."
    },
@@ -551,7 +551,7 @@
     "rank": 4,
     "nome": "Double Helix",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_183_athena_commando_m_modernmilitaryred/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_183_athena_commando_m_modernmilitaryred/icon.webp",
     "estado": null,
     "por": "Exclusiva de um feixe promocional do Nintendo Switch em 2018. Muito cara de conseguir hoje."
    },
@@ -559,7 +559,7 @@
     "rank": 5,
     "nome": "Eon",
     "raridade": "Legendary",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_174_athena_commando_f_carbidewhite/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_174_athena_commando_f_carbidewhite/icon.webp",
     "estado": null,
     "por": "Exclusiva de um pacote do Xbox One S em 2018."
    },
@@ -567,7 +567,7 @@
     "rank": 6,
     "nome": "Royale Bomber",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_113_athena_commando_m_blueace/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_113_athena_commando_m_blueace/icon.webp",
     "estado": null,
     "por": "Vinha exclusivamente num pacote do PlayStation 4 em 2018."
    },
@@ -575,7 +575,7 @@
     "rank": 7,
     "nome": "Honor Guard",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_342_athena_commando_m_streetracermetallic/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_342_athena_commando_m_streetracermetallic/icon.webp",
     "estado": null,
     "por": "Obtida apenas por quem comprou o Honor View 20 em 2019."
    },
@@ -583,7 +583,7 @@
     "rank": 8,
     "nome": "Wonder",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_434_athena_commando_f_stealthhonor/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_434_athena_commando_f_stealthhonor/icon.webp",
     "estado": null,
     "por": "Outra skin exclusiva de telemóvel (Honor 20), muito cobiçada por colecionadores."
    },
@@ -591,7 +591,7 @@
     "rank": 9,
     "nome": "Galaxy",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_175_athena_commando_m_celestial/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_175_athena_commando_m_celestial/icon.webp",
     "estado": null,
     "por": "Dada a quem jogou no Samsung Galaxy Note 9 / Tab S4 em 2018. A Epic substituiu-a depois pela skin Glow."
    },
@@ -599,7 +599,7 @@
     "rank": 10,
     "nome": "Reflex",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_259_athena_commando_m_streetops/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_259_athena_commando_m_streetops/icon.webp",
     "estado": null,
     "por": "Variante preta/vermelha dada como compensação a quem comprou placas Nvidia após a skin original ir para a loja por engano."
    },
@@ -607,7 +607,7 @@
     "rank": 11,
     "nome": "Rogue Agent",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_090_athena_commando_m_tactical/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_090_athena_commando_m_tactical/icon.webp",
     "estado": null,
     "por": "O primeiro Starter Pack do jogo, lançado na Temporada 3."
    },
@@ -615,7 +615,7 @@
     "rank": 12,
     "nome": "The Reaper",
     "raridade": "Legendary",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_084_athena_commando_m_assassin/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_084_athena_commando_m_assassin/icon.webp",
     "estado": null,
     "por": "O \"John Wick original\" — recompensa do nível 100 do Passe da Temporada 3."
    },
@@ -623,7 +623,7 @@
     "rank": 13,
     "nome": "Special Forces",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_020_athena_commando_m/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_020_athena_commando_m/icon.webp",
     "estado": null,
     "por": "Skin da loja que não aparece há mais de 1.600 dias."
    },
@@ -631,7 +631,7 @@
     "rank": 14,
     "nome": "Infiltrator",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_019_athena_commando_m/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_019_athena_commando_m/icon.webp",
     "estado": null,
     "por": "Outra skin clássica de loja desaparecida há mais de 4 anos."
    },
@@ -639,7 +639,7 @@
     "rank": 15,
     "nome": "Sledge",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_520_athena_commando_m_paddedarmor/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_520_athena_commando_m_paddedarmor/icon.webp",
     "estado": null,
     "por": "Ficou anos sem sair na loja — extremamente rara no inventário das pessoas."
    },
@@ -647,7 +647,7 @@
     "rank": 16,
     "nome": "Ragnarok",
     "raridade": "Legendary",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_165_athena_commando_m_darkviking/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_165_athena_commando_m_darkviking/icon.webp",
     "estado": null,
     "por": "Recompensa do nível 100 da Temporada 5, com os estilos progressivos icónicos."
    },
@@ -655,7 +655,7 @@
     "rank": 17,
     "nome": "Omega",
     "raridade": "Legendary",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_116_athena_commando_m_carbideblack/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_116_athena_commando_m_carbideblack/icon.webp",
     "estado": null,
     "por": "Da Temporada 4. Quem não desbloqueou o nível 80 ficou com a skin SEM as luzes, para sempre."
    },
@@ -663,7 +663,7 @@
     "rank": 18,
     "nome": "Purple Skull Trooper",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_030_athena_commando_m_halloween/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_030_athena_commando_m_halloween/icon.webp",
     "estado": null,
     "por": "Estilo exclusivo para quem comprou no Halloween ORIGINAL de 2017."
    },
@@ -671,7 +671,7 @@
     "rank": 19,
     "nome": "Pink Ghoul Trooper",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_029_athena_commando_f_halloween/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_029_athena_commando_f_halloween/icon.webp",
     "estado": null,
     "por": "Estilo exclusivo para donos originais de 2017 da skin Ghoul Trooper."
    },
@@ -679,7 +679,7 @@
     "rank": 20,
     "nome": "Wildcat",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/cid_757_athena_commando_f_wildcat/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/cid_757_athena_commando_f_wildcat/icon.webp",
     "estado": null,
     "por": "Vinha num código promocional da edição especial do Nintendo Switch de 2020."
    }
@@ -689,7 +689,7 @@
     "rank": 1,
     "nome": "Mako",
     "raridade": "Uncommon",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_warthog/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_warthog/icon.webp",
     "estado": null,
     "por": "Obtido na Loja da Temporada 1 no nível 25. Apareceu UMA única vez por engano na loja e nunca mais voltou."
    },
@@ -697,7 +697,7 @@
     "rank": 2,
     "nome": "Snowflake",
     "raridade": "Common",
-    "img": "https://fortnite-api.com/images/cosmetics/br/umbrella_snowflake/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/umbrella_snowflake/icon.webp",
     "estado": null,
     "por": "A asa-delta de vitória da Temporada 2: precisavas de vencer uma partida NAQUELA temporada."
    },
@@ -705,7 +705,7 @@
     "rank": 3,
     "nome": "The Umbrella",
     "raridade": "Common",
-    "img": "https://fortnite-api.com/images/cosmetics/br/solo_umbrella/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/solo_umbrella/icon.webp",
     "estado": null,
     "por": "O guarda-chuva original dado pela primeiríssima vitória no jogo, em 2017."
    },
@@ -713,7 +713,7 @@
     "rank": 4,
     "nome": "Founder's Umbrella",
     "raridade": "Common",
-    "img": "https://fortnite-api.com/images/cosmetics/br/founderglider/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/founderglider/icon.webp",
     "estado": null,
     "por": "Exclusivo para quem comprou o Salve o Mundo antes do Battle Royale estourar (fundadores)."
    },
@@ -721,7 +721,7 @@
     "rank": 5,
     "nome": "Sir Glider the Brave",
     "raridade": "Uncommon",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_002_medieval/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_002_medieval/icon.webp",
     "estado": null,
     "por": "Do Passe de Batalha da Temporada 2."
    },
@@ -729,7 +729,7 @@
     "rank": 6,
     "nome": "Get Down!",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_004_disco/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_004_disco/icon.webp",
     "estado": null,
     "por": "Asa-delta discoteca com luzes da Temporada 2."
    },
@@ -737,7 +737,7 @@
     "rank": 7,
     "nome": "Royale Dragon",
     "raridade": "Legendary",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_014_dragon/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_014_dragon/icon.webp",
     "estado": null,
     "por": "A primeira asa-delta LENDÁRIA a ir para a loja (custava impressionantes 2.000 V-Bucks). Pouquíssimos compraram."
    },
@@ -753,7 +753,7 @@
     "rank": 9,
     "nome": "Prismatic",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_prismatic/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_prismatic/icon.webp",
     "estado": null,
     "por": "Item muito antigo do Capítulo 1 que saiu de rotação."
    },
@@ -769,7 +769,7 @@
     "rank": 11,
     "nome": "Intrepid",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_034_carbideblue/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_034_carbideblue/icon.webp",
     "estado": null,
     "por": "Completando os desafios da skin Carbide na Temporada 4."
    },
@@ -777,7 +777,7 @@
     "rank": 12,
     "nome": "Wings of Valor",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_033_valor/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_033_valor/icon.webp",
     "estado": null,
     "por": "Do Passe de Batalha da Temporada 4."
    },
@@ -785,7 +785,7 @@
     "rank": 13,
     "nome": "Downshift",
     "raridade": "Uncommon",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_055_streetracerblack/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_055_streetracerblack/icon.webp",
     "estado": null,
     "por": "Item gratuito dos desafios da Temporada 5."
    },
@@ -793,7 +793,7 @@
     "rank": 14,
     "nome": "Slipstream",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_018_twitch/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_018_twitch/icon.webp",
     "estado": null,
     "por": "Do Passe de Batalha da Temporada 5."
    },
@@ -801,7 +801,7 @@
     "rank": 15,
     "nome": "Rhinestone Rider",
     "raridade": "Uncommon",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_052_bedazzled/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_052_bedazzled/icon.webp",
     "estado": null,
     "por": "Asa-delta de loja que não regressa há mais de 4 anos."
    },
@@ -809,7 +809,7 @@
     "rank": 16,
     "nome": "Fighter Kite",
     "raridade": "Uncommon",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_020_fighter/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_020_fighter/icon.webp",
     "estado": null,
     "por": "Planador simples da Temporada 1 que nunca mais foi visto."
    },
@@ -833,7 +833,7 @@
     "rank": 19,
     "nome": "Astroworld Cyclone",
     "raridade": "Icon Series",
-    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_196_cyclonemale/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/glider_id_196_cyclonemale/icon.webp",
     "estado": null,
     "por": "Montanha-russa do evento Travis Scott (2020) — os itens ficaram raros no mercado após a polémica."
    },
@@ -841,7 +841,7 @@
     "rank": 20,
     "nome": "One Shot",
     "raridade": "Common",
-    "img": "https://fortnite-api.com/images/cosmetics/br/umbrella_assassinsuit/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/umbrella_assassinsuit/icon.webp",
     "estado": null,
     "por": "O guarda-chuva totalmente preto por vencer uma partida no modo Bounty do John Wick."
    }
@@ -851,7 +851,7 @@
     "rank": 1,
     "nome": "Axe of Champions",
     "raridade": null,
-    "img": "/img-skins/fn-p-01.png",
+    "img": "/img-skins/fn-p-01.webp",
     "estado": null,
     "por": "A picareta \"física\" mais rara: pertence aos CAMPEÕES atuais da FNCS. Quando um trio novo vence, sai da conta do campeão antigo e vai para o novo."
    },
@@ -859,7 +859,7 @@
     "rank": 2,
     "nome": "Raider's Revenge",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_lockjaw/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_lockjaw/icon.webp",
     "estado": null,
     "por": "Comprada na Loja da Temporada 1 por 1.500 V-Bucks após o nível 35."
    },
@@ -867,7 +867,7 @@
     "rank": 3,
     "nome": "Permafrost",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_069_darkviking/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_069_darkviking/icon.webp",
     "estado": null,
     "por": "Parte dos desafios da Temporada 5 do Passe de Batalha."
    },
@@ -875,7 +875,7 @@
     "rank": 4,
     "nome": "AC/DC",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_013_teslacoil/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_013_teslacoil/icon.webp",
     "estado": null,
     "por": "Picareta elétrica de alto nível do Passe de Batalha da Temporada 2."
    },
@@ -883,7 +883,7 @@
     "rank": 5,
     "nome": "Pickaxe Padrao",
     "raridade": "Common",
-    "img": "https://fortnite-api.com/images/cosmetics/br/defaultpickaxe/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/defaultpickaxe/icon.webp",
     "estado": null,
     "por": "O modelo padrão original do Capítulo 1, substituído — hoje é um item de legado."
    },
@@ -891,7 +891,7 @@
     "rank": 6,
     "nome": "Candy Axe",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_015_holidaycandycane/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_015_holidaycandycane/icon.webp",
     "estado": null,
     "por": "Embora volte no Natal, as contas com o registo de compra ORIGINAL de 2017 são raríssimas."
    },
@@ -899,7 +899,7 @@
     "rank": 7,
     "nome": "Instigator",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_039_tacticalblack/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_039_tacticalblack/icon.webp",
     "estado": null,
     "por": "A primeiríssima picareta do Pacote Twitch Prime #1 (2018)."
    },
@@ -915,7 +915,7 @@
     "rank": 9,
     "nome": "Empire Axe",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_030_artdeco/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_030_artdeco/icon.webp",
     "estado": null,
     "por": "Clássico do Capítulo 1 que não vê a loja há muito tempo."
    },
@@ -923,7 +923,7 @@
     "rank": 10,
     "nome": "Onslaught",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_048_carbideblack/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_048_carbideblack/icon.webp",
     "estado": null,
     "por": "Desbloqueada pelos desafios progressivos do Omega na Temporada 4."
    },
@@ -931,7 +931,7 @@
     "rank": 11,
     "nome": "Scythe",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_grizzlydemise/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_grizzlydemise/icon.webp",
     "estado": null,
     "por": "A primeira picareta com som modificado do jogo (Halloween 2017)."
    },
@@ -939,7 +939,7 @@
     "rank": 12,
     "nome": "Crowbar",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_092_bling/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_092_bling/icon.webp",
     "estado": null,
     "por": "Recompensa do evento gratuito High Stakes (2018)."
    },
@@ -947,7 +947,7 @@
     "rank": 13,
     "nome": "Tat Axe",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_019_heart/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_019_heart/icon.webp",
     "estado": null,
     "por": "Sumida da loja há mais de mil dias."
    },
@@ -955,7 +955,7 @@
     "rank": 14,
     "nome": "Reckoning",
     "raridade": "Epic",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_104_cowgirl/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_104_cowgirl/icon.webp",
     "estado": null,
     "por": "Recompensa de desafios de eventos antigos descontinuados."
    },
@@ -963,7 +963,7 @@
     "rank": 15,
     "nome": "Lollipopper",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_046_candy/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_046_candy/icon.webp",
     "estado": null,
     "por": "Do Passe de Batalha da Temporada 4."
    },
@@ -971,7 +971,7 @@
     "rank": 16,
     "nome": "Lug Axe",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_071_streetracer/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_071_streetracer/icon.webp",
     "estado": null,
     "por": "Recompensa do Passe da Temporada 5."
    },
@@ -987,7 +987,7 @@
     "rank": 18,
     "nome": "Axe-O",
     "raridade": "Icon Series",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_speeddial/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_speeddial/icon.webp",
     "estado": null,
     "por": "Picareta futurista de loja esquecida pela Epic nas rotações."
    },
@@ -995,7 +995,7 @@
     "rank": 19,
     "nome": "Glow Stick",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_051_neonglow/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_051_neonglow/icon.webp",
     "estado": null,
     "por": "Item clássico do Capítulo 1 desaparecido há anos."
    },
@@ -1003,7 +1003,7 @@
     "rank": 20,
     "nome": "Vision",
     "raridade": "Rare",
-    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_140_streetgoth/icon.png",
+    "img": "https://fortnite-api.com/images/cosmetics/br/pickaxe_id_140_streetgoth/icon.webp",
     "estado": null,
     "por": "Muito usada por tryhards — a original de lançamento acumulou grande estatuto de antiguidade."
    }

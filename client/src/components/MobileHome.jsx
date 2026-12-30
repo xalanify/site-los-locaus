@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence } from '../lib/motion-lite'
 import {
   Eye,
   EyeOff,
@@ -69,7 +69,7 @@ const ROWS = [
 ]
 
 const CARTAS = [
-  { img: '/cartas/brilho.jpg', nome: 'Brilho', tag: 'Carta nova · com música' },
+  { img: '/cartas/brilho.jpg', nome: 'Brilho', tag: 'Carta com música' },
   { img: '/cartas/ferrari.jpg', nome: 'Ferrari', tag: 'Carta nova · com música' },
   { img: '/cartas/gta5g.jpg', nome: 'GTA V', tag: 'Carta nova · com música' },
   { img: '/cartas/supra.jpg', nome: 'Supra', tag: 'Carta com música' },
@@ -84,7 +84,7 @@ const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('pt-PT')
 export default function MobileHome({ user, onMenu }) {
   const [saldo, setSaldo] = useState(null)
   const [oculto, setOculto] = useState(false)
-  const [cartaIndex, setCartaIndex] = useState(0)
+  const cartaIndex = 0 // sem carrossel automático: cartaz fixo
   const [cartaoAberto, setCartaoAberto] = useState(false)
   const [extra, setExtra] = useState(null)
   const cartaoBtnRef = useRef(null)
@@ -107,14 +107,6 @@ export default function MobileHome({ user, onMenu }) {
       }
     }
   }, [cartaoAberto])
-
-  useEffect(() => {
-    const id = setInterval(
-      () => setCartaIndex((i) => (i + 1) % CARTAS.length),
-      3600,
-    )
-    return () => clearInterval(id)
-  }, [])
 
   useEffect(() => {
     if (!user) return undefined

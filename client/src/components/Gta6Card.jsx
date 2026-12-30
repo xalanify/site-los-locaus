@@ -91,14 +91,12 @@ export default function Gta6Card() {
       </span>
 
       <span className="g6n-card-txt">
-        <span className="g6n-card-kicker">GTA6</span>
+        <span className="g6n-card-kicker">Destaque · GTA6</span>
         <span className="g6n-card-title">
-          INSTALA AGORA
-          <br />
-          GTA 6
+          Instala agora <em>GTA 6</em>
         </span>
         <span className="g6n-card-cta">
-          INSTALAR <ArrowRight className="h-4 w-4" />
+          Ver guia de instalação <ArrowRight className="h-4 w-4" />
         </span>
       </span>
     </Link>

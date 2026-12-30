@@ -181,7 +181,7 @@ export default function MeusItens() {
                     className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-bold text-zinc-200 hover:border-[#d8b98a]/40 hover:text-white disabled:opacity-60"
                   >
                     {busy === item.id ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 " />
                     ) : (
                       <Coins className="h-3.5 w-3.5" />
                     )}

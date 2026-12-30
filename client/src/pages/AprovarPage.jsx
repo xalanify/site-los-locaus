@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { ShieldCheck, Loader2, CheckCircle2, AlertCircle, Monitor } from 'lucide-react'
 
 /* ============================================================
@@ -73,7 +73,7 @@ export default function AprovarPage({ token }) {
         <div className="glass rounded-2xl p-6 text-center">
           {estado === 'a_processar' && (
             <div className="space-y-3 py-2">
-              <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#e4cf9f]" />
+              <Loader2 className="mx-auto h-8 w-8 text-[#e4cf9f]" />
               <p className="text-sm font-bold text-zinc-200">A autorizar o computador…</p>
               <p className="text-xs text-gray-400">Só demora um instante.</p>
             </div>

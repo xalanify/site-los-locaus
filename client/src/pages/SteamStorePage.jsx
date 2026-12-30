@@ -55,7 +55,7 @@ export default function SteamStorePage() {
           disabled={noticias.loading}
           className="ui-btn ui-btn-ghost ui-btn-sm"
         >
-          <RefreshCw className={`h-3.5 w-3.5 ${noticias.loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-3.5 w-3.5 ${noticias.loading ? '' : ''}`} />
           Atualizar
         </button>
       </PageHeader>
@@ -73,7 +73,7 @@ export default function SteamStorePage() {
 
         {noticias.loading && noticias.lista.length === 0 ? (
           <p className="flex items-center justify-center gap-2 py-14 text-sm text-gray-400">
-            <Loader2 className="h-4 w-4 animate-spin" /> A carregar notícias…
+            <Loader2 className="h-4 w-4 " /> A carregar notícias…
           </p>
         ) : noticias.erro && noticias.lista.length === 0 ? (
           <div className="py-10 text-center">

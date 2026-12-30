@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { Search, Loader2, X, Award, Sparkles, CreditCard } from 'lucide-react'
 import AvatarImg from '../components/AvatarImg'
 import MoedaLocaus from '../components/MoedaLocaus'
@@ -60,31 +60,43 @@ export default function MembrosPage({ onProfile }) {
           </>
         }
       >
-        <div className="relative w-full sm:w-80">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Procurar membro…"
-            maxLength={30}
-            className="glass-chip w-full rounded-xl py-2.5 pl-10 pr-9 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-white/25"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="Limpar pesquisa"
-              className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-zinc-400 hover:bg-white/10 hover:text-white"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
+        <div className="st-field cartas-busca w-full sm:w-80">
+          <label className="st-label" htmlFor="membros-busca">
+            <span>Procurar membro</span>
+          </label>
+          <div className="cartas-busca-caixa relative">
+            <Search className="cartas-busca-ico pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+            <input
+              id="membros-busca"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Ex.: xalana"
+              maxLength={30}
+              autoComplete="off"
+              aria-describedby="membros-busca-ajuda"
+              className="glass-chip w-full rounded-xl py-2.5 pl-10 pr-9 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-white/25"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="Limpar pesquisa"
+                className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-zinc-400 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <p id="membros-busca-ajuda" className="st-help">
+            Filtra a lista pelo nome de utilizador.
+          </p>
         </div>
       </PageHeader>
 
       {aCarregar ? (
         <div className="flex justify-center py-16">
-          <Loader2 className="h-7 w-7 animate-spin text-zinc-500" />
+          <Loader2 className="h-7 w-7 text-zinc-500" />
         </div>
       ) : filtrados.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-16 text-center">

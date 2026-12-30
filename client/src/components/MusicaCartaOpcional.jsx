@@ -6,13 +6,17 @@ import { pararYoutube, tocarYoutube } from '../lib/youtubeAudio'
 let audioGlobal = null
 
 /* Música opcional para qualquer carta que não seja já uma "carta musical". */
-export default function MusicaCartaOpcional({ variant }) {
+export default function MusicaCartaOpcional({ variant, interativo = true }) {
   const [meta, setMeta] = useState(null)
   const [tocando, setTocando] = useState(false)
   const audioRef = useRef(null)
   const raizRef = useRef(null)
 
   useEffect(() => {
+    if (!interativo) {
+      setMeta(null)
+      return undefined
+    }
     let vivo = true
     const aplicar = (itens) => {
       const m = itens?.[variant]
@@ -26,7 +30,7 @@ export default function MusicaCartaOpcional({ variant }) {
       vivo = false
       window.removeEventListener('locaus:cartas-musica', aoMudar)
     }
-  }, [variant])
+  }, [variant, interativo])
 
   const parar = () => {
     pararYoutube()
@@ -97,7 +101,7 @@ export default function MusicaCartaOpcional({ variant }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta?.url])
 
-  if (!meta?.url) return null
+  if (!interativo || !meta?.url) return null
 
   return (
     <button

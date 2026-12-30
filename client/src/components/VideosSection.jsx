@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence } from '../lib/motion-lite'
 import {
   X,
   Play,
@@ -81,7 +81,7 @@ export default function VideosSection() {
   if (loading) {
     return (
       <section id="videos" className="flex min-h-[30vh] items-center justify-center px-4 py-10">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-500" />
+        <Loader2 className="h-8 w-8 text-zinc-500" />
       </section>
     )
   }
@@ -241,7 +241,7 @@ export default function VideosSection() {
               <div className="max-h-[45vh] overflow-y-auto px-4 py-4 sm:px-5">
                 {comentarios === null ? (
                   <div className="flex items-center justify-center gap-2 py-6 text-sm text-gray-500">
-                    <Loader2 className="h-4 w-4 animate-spin" /> A carregar comentários…
+                    <Loader2 className="h-4 w-4 " /> A carregar comentários…
                   </div>
                 ) : comentarios.length === 0 ? (
                   <p className="py-4 text-center text-sm text-gray-500">

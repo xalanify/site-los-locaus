@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from '../lib/motion-lite'
 import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
 
 /* ============================================================

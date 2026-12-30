@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   Cpu,
   MonitorPlay,
@@ -404,50 +404,65 @@ function PecaSelect({ icon: Icon, rotulo, tipo, lista, valor, onChange, custom =
         <option value="custom">Personalizado (qualquer peça)…</option>
       </select>
       {valor === 'custom' && (
-        <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg border border-zinc-400/20 bg-zinc-500/[0.05] p-1.5">
-          <input
-            value={c.nome || ''}
-            onChange={(e) => set('nome', e.target.value)}
-            placeholder={`Nome da ${rotulo.toLowerCase()} (ex.: RTX 4090)`}
-            className="col-span-2 w-full rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-[11px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
-          />
-          {tipo !== 'psu' && (
+        <div className="mt-1.5 grid grid-cols-2 gap-2 rounded-lg border border-zinc-400/20 bg-zinc-500/[0.05] p-2">
+          <label className="col-span-2 block text-[11px] font-bold text-gray-300">
+            <span className="mb-1 block">Nome da {rotulo.toLowerCase()}</span>
             <input
-              type="number"
-              value={c.score || ''}
-              onChange={(e) => set('score', e.target.value)}
-              placeholder="Desempenho (100 = ref.)"
-              title="Pontuação relativa: 100 = RTX 4060 / Ryzen 5 7600"
-              className="w-full rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-[11px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
+              value={c.nome || ''}
+              onChange={(e) => set('nome', e.target.value)}
+              placeholder="Ex.: RTX 4090"
+              className="w-full rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-[12px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
             />
+          </label>
+          {tipo !== 'psu' && (
+            <label className="block text-[11px] font-bold text-gray-300">
+              <span className="mb-1 block">Desempenho (100 = ref.)</span>
+              <input
+                type="number"
+                value={c.score || ''}
+                onChange={(e) => set('score', e.target.value)}
+                placeholder="100"
+                title="Pontuação relativa: 100 = RTX 4060 / Ryzen 5 7600"
+                className="w-full rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-[12px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
+              />
+            </label>
           )}
           {(tipo === 'cpu' || tipo === 'gpu') && (
-            <input
-              type="number"
-              value={c.consumo || ''}
-              onChange={(e) => set('consumo', e.target.value)}
-              placeholder="Consumo W"
-              className="w-full rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-[11px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
-            />
+            <label className="block text-[11px] font-bold text-gray-300">
+              <span className="mb-1 block">Consumo (W)</span>
+              <input
+                type="number"
+                value={c.consumo || ''}
+                onChange={(e) => set('consumo', e.target.value)}
+                placeholder="Ex.: 250"
+                className="w-full rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-[12px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
+              />
+            </label>
           )}
           {tipo === 'psu' && (
+            <label className="block text-[11px] font-bold text-gray-300">
+              <span className="mb-1 block">Potência (W)</span>
+              <input
+                type="number"
+                value={c.watts || ''}
+                onChange={(e) => set('watts', e.target.value)}
+                placeholder="Ex.: 750"
+                className="w-full rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-[12px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
+              />
+            </label>
+          )}
+          <label className="block text-[11px] font-bold text-gray-300">
+            <span className="mb-1 block">Preço (€)</span>
             <input
               type="number"
-              value={c.watts || ''}
-              onChange={(e) => set('watts', e.target.value)}
-              placeholder="Watts"
-              className="w-full rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-[11px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
+              value={c.preco || ''}
+              onChange={(e) => set('preco', e.target.value)}
+              placeholder="Ex.: 650"
+              className="w-full rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-[12px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
             />
-          )}
-          <input
-            type="number"
-            value={c.preco || ''}
-            onChange={(e) => set('preco', e.target.value)}
-            placeholder="Preço €"
-            className="w-full rounded-md border border-white/10 bg-black/40 px-2 py-1.5 text-[11px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
-          />
-          <p className="col-span-2 text-[9px] text-gray-500">
-            Pontuação: 100 = RTX 4060 / Ryzen 5 7600. Podes ajustar como quiseres.
+          </label>
+          <p className="col-span-2 text-[11px] leading-relaxed text-gray-400">
+            Pontuação: 100 = RTX 4060 / Ryzen 5 7600. Ajusta os valores para simular a tua peça.
           </p>
         </div>
       )}

@@ -41,7 +41,7 @@ export default function AtualizarApp() {
         onClick={atualizar}
         disabled={aAplicar}
       >
-        <RefreshCw className={`h-3.5 w-3.5 ${aAplicar ? 'animate-spin' : ''}`} />
+        <RefreshCw className={`h-3.5 w-3.5 ${aAplicar ? '' : ''}`} />
         {aAplicar ? 'A atualizar…' : 'Atualizar'}
       </button>
       <button

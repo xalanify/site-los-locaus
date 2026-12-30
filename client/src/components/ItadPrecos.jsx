@@ -49,7 +49,7 @@ export default function ItadPrecos({ titulo }) {
 
       {estado.loading ? (
         <p className="flex items-center gap-2 py-3 text-[11px] text-gray-400">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" /> A procurar melhores preços…
+          <Loader2 className="h-3.5 w-3.5 " /> A procurar melhores preços…
         </p>
       ) : estado.erro ? (
         <p className="py-2 text-[11px] text-gray-500">{estado.erro}</p>

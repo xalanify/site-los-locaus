@@ -1,114 +1,350 @@
-import { useEffect, useState } from 'react'
-import { Search, X } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Search, X, LayoutGrid, Sparkles, ShoppingBag, UserRound } from 'lucide-react'
 import PageShell from '../components/PageShell'
 import PageHeader from '../components/PageHeader'
 import CartasGaleria from '../components/CartasGaleria'
-import ProfileCard from '../components/ProfileCard'
+import ProfileCard, { estiloCarta } from '../components/ProfileCard'
+import Modal from '../components/ui/Modal'
 import { SkeletonPagina } from '../components/Skeleton'
-import { authHeaders } from '../lib/auth'
 
 /* ============================================================
-   Página das cartas — todas as cartas dos membros.
-   No telemóvel em miniaturas; no PC em cartas grandes.
+   Página das cartas — catálogo dos membros (Studio)
+   ------------------------------------------------------------
+   Pesquisa com label/ajuda visíveis, filtros por tipo de carta,
+   ordenação, estado vazio claro e pré-visualização acessível.
    ============================================================ */
+
+const FILTROS = [
+  { id: 'todas', nome: 'Todas' },
+  { id: 'essencial', nome: 'Essenciais' },
+  { id: 'arte', nome: 'Arte' },
+  { id: 'fotografia', nome: 'Fotografia' },
+  { id: 'especial', nome: 'Especiais' },
+]
+
+const ORDENS = [
+  { id: 'nome', nome: 'Nome (A–Z)' },
+  { id: 'nome-desc', nome: 'Nome (Z–A)' },
+  { id: 'estilo', nome: 'Estilo da carta' },
+  { id: 'online', nome: 'Online primeiro' },
+]
+
+const jogosDe = (m) =>
+  [
+    ...new Set([...(m.game_accounts || []), ...Object.keys(m.game_ranks || {})]),
+  ].filter((g) => g !== 'csgo')
+
 export default function CartasPage() {
   const [membros, setMembros] = useState([])
   const [aCarregar, setACarregar] = useState(true)
+  const [erro, setErro] = useState('')
   const [query, setQuery] = useState('')
+  const [filtro, setFiltro] = useState('todas')
+  const [ordem, setOrdem] = useState('nome')
   const [cartaZoom, setCartaZoom] = useState(null)
 
   useEffect(() => {
-    fetch('/api/users/list')
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setMembros(d?.users || []))
-      .catch(() => {})
-      .finally(() => setACarregar(false))
+    let vivo = true
+    fetch('/api/users/list', { cache: 'no-store' })
+      .then((r) => {
+        if (!r.ok) throw new Error('Não foi possível carregar o catálogo.')
+        return r.json()
+      })
+      .then((d) => {
+        if (vivo) setMembros(Array.isArray(d?.users) ? d.users : [])
+      })
+      .catch((e) => {
+        if (vivo) setErro(e.message || 'Não foi possível carregar o catálogo.')
+      })
+      .finally(() => {
+        if (vivo) setACarregar(false)
+      })
+    return () => {
+      vivo = false
+    }
   }, [])
 
-  const filtrados = membros.filter((m) =>
-    m.username.toLowerCase().includes(query.trim().toLowerCase()),
+  const contagens = useMemo(() => {
+    const base = { todas: membros.length }
+    for (const m of membros) {
+      const c = estiloCarta(m.card_style || 'padrao').categoria
+      base[c] = (base[c] || 0) + 1
+    }
+    return base
+  }, [membros])
+
+  const estilosUnicos = useMemo(
+    () => new Set(membros.map((m) => m.card_style || 'padrao')).size,
+    [membros],
   )
 
+  const online = useMemo(() => membros.filter((m) => m.online).length, [membros])
+
+  const filtrados = useMemo(() => {
+    const termo = query.trim().toLowerCase()
+    const lista = membros.filter((m) => {
+      const meta = estiloCarta(m.card_style || 'padrao')
+      const passaFiltro = filtro === 'todas' || meta.categoria === filtro
+      const passaBusca =
+        !termo ||
+        String(m.username || '').toLowerCase().includes(termo) ||
+        meta.nome.toLowerCase().includes(termo)
+      return passaFiltro && passaBusca
+    })
+    const valor = (m) => String(m.username || '').toLowerCase()
+    if (ordem === 'nome-desc') return lista.slice().sort((a, b) => valor(b).localeCompare(valor(a)))
+    if (ordem === 'estilo') {
+      return lista
+        .slice()
+        .sort(
+          (a, b) =>
+            estiloCarta(a.card_style).nome.localeCompare(estiloCarta(b.card_style).nome, 'pt') ||
+            valor(a).localeCompare(valor(b)),
+        )
+    }
+    if (ordem === 'online') {
+      return lista
+        .slice()
+        .sort((a, b) => Number(Boolean(b.online)) - Number(Boolean(a.online)) || valor(a).localeCompare(valor(b)))
+    }
+    return lista.slice().sort((a, b) => valor(a).localeCompare(valor(b)))
+  }, [membros, query, filtro, ordem])
+
+  const temFiltrosAtivos = Boolean(query.trim()) || filtro !== 'todas' || ordem !== 'nome'
+  const limparTudo = () => {
+    setQuery('')
+    setFiltro('todas')
+    setOrdem('nome')
+  }
+
+  const metaZoom = cartaZoom ? estiloCarta(cartaZoom.card_style || 'padrao') : null
+
   return (
-    <PageShell>
+    <PageShell className="cartas-page">
       <PageHeader
         title="Cartas"
-        subtitle={
-          <>
-            As cartas de perfil de todos os membros. Toca numa para ver em grande.{' '}
-            <span className="glass-chip ml-1 inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold text-zinc-300">
-              {membros.length} cartas
-            </span>
-          </>
-        }
+        eyebrow="Catálogo"
+        badge={`${membros.length} cartas`}
+        subtitle="Todas as cartas de perfil dos membros. Pesquisa, filtra por estilo e abre uma para ver em grande."
       >
-        <div className="relative w-full sm:w-80">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-          <input
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Procurar carta…"
-            maxLength={30}
-            className="glass-chip w-full rounded-xl py-2.5 pl-10 pr-9 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-white/25"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="Limpar pesquisa"
-              className="absolute right-2 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-zinc-400 hover:bg-white/10 hover:text-white"
+        <Link to="/cosmeticos" className="ui-btn ui-btn-ghost">
+          <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+          Mercado de cartas
+        </Link>
+      </PageHeader>
+
+      <section className="cartas-resumo" aria-label="Resumo do catálogo">
+        <div className="cartas-resumo-item">
+          <span className="cartas-resumo-ico" aria-hidden="true">
+            <LayoutGrid className="h-4 w-4" />
+          </span>
+          <span>
+            <strong>{membros.length}</strong>
+            <small>cartas no catálogo</small>
+          </span>
+        </div>
+        <div className="cartas-resumo-item">
+          <span className="cartas-resumo-ico" aria-hidden="true">
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <span>
+            <strong>{estilosUnicos}</strong>
+            <small>estilos em uso</small>
+          </span>
+        </div>
+        <div className="cartas-resumo-item">
+          <span className="cartas-resumo-ico" aria-hidden="true">
+            <UserRound className="h-4 w-4" />
+          </span>
+          <span>
+            <strong>{online}</strong>
+            <small>membros online</small>
+          </span>
+        </div>
+      </section>
+
+      <section className="cartas-ferramentas" aria-label="Pesquisa e filtros do catálogo">
+        <div className="cartas-linha">
+          <div className="st-field cartas-busca">
+            <label className="st-label" htmlFor="cartas-busca">
+              <span>Procurar membro</span>
+            </label>
+            <div className="cartas-busca-caixa">
+              <Search className="cartas-busca-ico h-4 w-4" aria-hidden="true" />
+              <input
+                id="cartas-busca"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Ex.: xalana ou Arte"
+                maxLength={40}
+                autoComplete="off"
+                aria-describedby="cartas-busca-ajuda"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="Limpar pesquisa"
+                  className="cartas-busca-limpar"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+            <p id="cartas-busca-ajuda" className="st-help">
+              Procura pelo nome do membro ou pelo estilo da carta.
+            </p>
+          </div>
+
+          <div className="st-field cartas-ordem">
+            <label className="st-label" htmlFor="cartas-ordem">
+              <span>Ordenar por</span>
+            </label>
+            <select
+              id="cartas-ordem"
+              value={ordem}
+              onChange={(e) => setOrdem(e.target.value)}
+              aria-describedby="cartas-ordem-ajuda"
             >
-              <X className="h-3.5 w-3.5" />
+              {ORDENS.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.nome}
+                </option>
+              ))}
+            </select>
+            <p id="cartas-ordem-ajuda" className="st-help">
+              A ordem aplica-se aos resultados filtrados.
+            </p>
+          </div>
+        </div>
+
+        <div className="cartas-filtros" role="group" aria-label="Filtrar por tipo de carta">
+          {FILTROS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className="cartas-filtro"
+              aria-pressed={filtro === f.id}
+              onClick={() => setFiltro(f.id)}
+            >
+              {f.nome}
+              <span aria-hidden="true">{contagens[f.id] || 0}</span>
+            </button>
+          ))}
+          {temFiltrosAtivos && (
+            <button type="button" className="cartas-limpar" onClick={limparTudo}>
+              Limpar filtros
             </button>
           )}
         </div>
-      </PageHeader>
 
-      {aCarregar ? (
+        <p className="cartas-resultado" role="status" aria-live="polite">
+          {aCarregar
+            ? 'A carregar cartas…'
+            : `${filtrados.length} ${filtrados.length === 1 ? 'carta encontrada' : 'cartas encontradas'}${
+                filtro !== 'todas' ? ` em ${FILTROS.find((f) => f.id === filtro)?.nome}` : ''
+              }.`}
+        </p>
+      </section>
+
+      {erro ? (
+        <div className="st-empty" role="alert">
+          <h2>Não foi possível abrir o catálogo</h2>
+          <p>{erro}</p>
+          <button type="button" className="ui-btn ui-btn-primary" onClick={() => window.location.reload()}>
+            Tentar novamente
+          </button>
+        </div>
+      ) : aCarregar ? (
         <SkeletonPagina linhas={6} />
       ) : filtrados.length === 0 ? (
-        <p className="py-16 text-center text-sm text-zinc-400">
-          {query.trim() ? `Nenhuma carta de “${query.trim()}”.` : 'Ainda sem cartas.'}
-        </p>
+        <div className="st-empty">
+          <h2>Nenhuma carta encontrada</h2>
+          <p>
+            {query.trim()
+              ? `Não há resultados para “${query.trim()}” com estes filtros.`
+              : 'Ainda não há cartas nesta categoria.'}
+          </p>
+          {temFiltrosAtivos && (
+            <button type="button" className="ui-btn ui-btn-primary" onClick={limparTudo}>
+              Limpar filtros
+            </button>
+          )}
+        </div>
       ) : (
         <CartasGaleria membros={filtrados} onVer={setCartaZoom} />
       )}
 
-      {cartaZoom && (
-        <div
-          className="fixed inset-0 z-[130] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm"
-          onClick={() => setCartaZoom(null)}
-        >
-          <div
-            className="relative w-full max-w-[560px]"
-            style={{ maxWidth: 'min(560px, calc((100dvh - 12rem) * 5 / 7))' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setCartaZoom(null)}
-              className="absolute -right-1 -top-1 z-20 grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20"
-              aria-label="Fechar carta"
-            >
-              <X className="h-4 w-4" />
-            </button>
-            <div className="origin-center scale-[0.92] sm:scale-100">
+      <Modal
+        open={Boolean(cartaZoom)}
+        onClose={() => setCartaZoom(null)}
+        labelledBy="carta-modal-titulo"
+        className="carta-modal-box"
+      >
+        {cartaZoom && metaZoom && (
+          <div className="carta-modal-conteudo">
+            <div className="carta-modal-arte">
               <ProfileCard
                 perfil={cartaZoom}
                 variant={cartaZoom.card_style || 'padrao'}
-                jogos={[
-                  ...new Set([
-                    ...(cartaZoom.game_accounts || []),
-                    ...Object.keys(cartaZoom.game_ranks || {}),
-                  ]),
-                ].filter((g) => g !== 'csgo')}
+                jogos={jogosDe(cartaZoom)}
                 className="w-full"
               />
             </div>
-            <p className="mt-3 text-center text-xs font-bold text-zinc-300">{cartaZoom.username}</p>
+            <div className="carta-modal-info">
+              <p className="carta-modal-eyebrow">Carta de membro</p>
+              <h2 id="carta-modal-titulo">{cartaZoom.username}</h2>
+              <p className="carta-modal-sub">
+                Membro Locaus #{cartaZoom.display_id ?? cartaZoom.id ?? '—'} ·{' '}
+                {cartaZoom.online ? 'Online agora' : 'Offline'}
+              </p>
+
+              <dl className="carta-modal-dados">
+                <div>
+                  <dt>Estilo</dt>
+                  <dd>
+                    <span
+                      className="carta-modal-cor"
+                      style={{ background: metaZoom.cor }}
+                      aria-hidden="true"
+                    />
+                    {metaZoom.nome}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Categoria</dt>
+                  <dd>
+                    {FILTROS.find((f) => f.id === metaZoom.categoria)?.nome || 'Especial'}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Jogos no perfil</dt>
+                  <dd>{jogosDe(cartaZoom).length || '—'}</dd>
+                </div>
+              </dl>
+
+              <div className="carta-modal-acoes">
+                <Link
+                  to={`/perfil/${encodeURIComponent(cartaZoom.username)}`}
+                  className="ui-btn ui-btn-primary"
+                  onClick={() => setCartaZoom(null)}
+                >
+                  Ver perfil
+                </Link>
+                <button
+                  type="button"
+                  className="ui-btn ui-btn-ghost"
+                  onClick={() => setCartaZoom(null)}
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </PageShell>
   )
 }

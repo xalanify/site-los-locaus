@@ -70,4 +70,4 @@ export default function Logo3D({ largura = 90, altura = 90 }) {
   )
 }
 
-useGLTF.preload('/2.glb')
+// Sem pré-carregamento global: o modelo só é pedido se o componente montar.

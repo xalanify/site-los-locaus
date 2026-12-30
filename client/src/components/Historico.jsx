@@ -151,6 +151,7 @@ export default function Historico() {
         {scope === 'todas' && (
           <div className="toolbar-acoes">
             <label className="select-regiao">
+              <span className="text-[12px] font-bold uppercase tracking-wide text-gray-400">Membro</span>
               <select
                 value={userFiltro}
                 onChange={(e) => setUserFiltro(e.target.value)}

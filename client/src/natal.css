@@ -3,41 +3,7 @@
    As cores do site ficam nas originais (sem tema vermelho).
    ============================================================ */
 
-/* ---------- Neve pousada nas cartas do mercado ---------- */
-body.kova .mk-item {
-  padding-top: 18px;
-}
-body.kova .mk-item::after {
-  content: '';
-  position: absolute;
-  left: -2px;
-  right: -2px;
-  top: -1px;
-  z-index: 6;
-  height: 15px;
-  pointer-events: none;
-  border-radius: 14px 14px 46% 46% / 14px 14px 10px 10px;
-  background:
-    radial-gradient(ellipse 22px 8px at 14% 1px, rgba(255, 255, 255, 0.94), transparent 72%),
-    radial-gradient(ellipse 30px 10px at 38% 3px, rgba(255, 255, 255, 0.9), transparent 74%),
-    radial-gradient(ellipse 24px 9px at 64% 2px, rgba(255, 255, 255, 0.92), transparent 72%),
-    radial-gradient(ellipse 28px 10px at 87% 3px, rgba(255, 255, 255, 0.88), transparent 74%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.28) 48%, rgba(255, 255, 255, 0) 100%);
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
-}
-body.kova .mk-item-arte {
-  position: relative;
-}
-body.kova .mk-item-arte::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  z-index: 3;
-  height: 24px;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 55%, transparent);
-  border-radius: 10px 10px 0 0;
-}
+/* ---------- Neve do mercado removida (Studio) ---------- */
 
 /* ---------- Neve pousada no card GTA6 da home ---------- */
 body.kova .g6n-card::after,
@@ -60,17 +26,6 @@ body.kova .g6n-card::after,
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
 }
 
-@media (max-width: 720px) {
-  body.kova .mk-item {
-    padding-top: 15px;
-  }
-  body.kova .mk-item::after {
-    height: 12px;
-  }
-  body.kova .mk-item-arte::after {
-    height: 20px;
-  }
-}
 
 /* ============================================================
    MENSAGEM INICIAL — apenas "Bom Natal e Boas Festas"

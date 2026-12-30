@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from '../lib/motion-lite'
 import { Coins } from 'lucide-react'
 import MoedaLocaus from './MoedaLocaus'
 import { authHeaders } from '../lib/auth'

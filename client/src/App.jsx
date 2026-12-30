@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence } from './lib/motion-lite'
 import { Loader2 } from 'lucide-react'
 import MobileAppBar from './components/MobileAppBar'
 import MobileTabBar from './components/MobileTabBar'
@@ -27,10 +27,8 @@ import AuthModal from './components/AuthModal'
 import AuthScreen from './components/AuthScreen'
 import Footer from './components/Footer'
 import BackToTop from './components/BackToTop'
-import BootScreen from './components/BootScreen'
 import ErrorBoundary from './components/ErrorBoundary'
 import KovaTopbar from './components/KovaTopbar'
-import FundoVivo from './components/FundoVivo'
 import { modeDe } from './data/navegacao'
 import { Toasts, Dialogos } from './components/Feedback'
 import {
@@ -116,17 +114,8 @@ function RotaPerfil({
 }
 
 function App() {
-  const [entered, setEntered] = useState(() => {
-    try {
-      if (sessionStorage.getItem('locaus:skip-boot') === '1') {
-        sessionStorage.removeItem('locaus:skip-boot')
-        return true
-      }
-    } catch {
-      /* sem sessionStorage */
-    }
-    return false
-  })
+  // Sem ecrã de arranque nem animação de entrada: o site aparece assim que a sessão está pronta.
+  const entered = true
   const [showAdminPanel, setShowAdminPanel] = useState(false)
   const [menuAberto, setMenuAberto] = useState(false)
   const [showVideos, setShowVideos] = useState(false) // janela flutuante dos vídeos
@@ -444,7 +433,7 @@ function App() {
       <Suspense
         fallback={
           <div className="flex min-h-screen items-center justify-center bg-black">
-            <Loader2 className="h-7 w-7 animate-spin text-zinc-500" />
+            <Loader2 className="h-7 w-7 text-zinc-500" />
           </div>
         }
       >
@@ -455,11 +444,6 @@ function App() {
 
   return (
     <div className="min-h-screen">
-      {/* Fundo animado (rosa salmão) */}
-      {authed && <FundoVivo />}
-      {/* Ecrã de carregamento — entra sozinho depois da barra encher */}
-      <BootScreen visible={!entered} onEnter={() => setEntered(true)} />
-
       {/* Site */}
       <AnimatePresence>
         {entered && (
@@ -476,7 +460,7 @@ function App() {
             {/* A verificar sessão guardada */}
             {!sessionChecked && (
               <div className="flex min-h-screen flex-col items-center justify-center gap-3" role="status" aria-live="polite">
-                <Loader2 className="h-6 w-6 animate-spin text-zinc-500" aria-hidden="true" />
+                <Loader2 className="h-6 w-6 text-zinc-500" aria-hidden="true" />
                 <p className="text-[11px] uppercase tracking-[0.3em] text-gray-500">
                   A verificar sessão
                 </p>
@@ -488,7 +472,7 @@ function App() {
               <Suspense
                 fallback={
                   <div className="flex min-h-screen items-center justify-center">
-                    <Loader2 className="h-7 w-7 animate-spin text-zinc-500" />
+                    <Loader2 className="h-7 w-7 text-zinc-500" />
                   </div>
                 }
               >

@@ -1,10 +1,9 @@
 import { useState, useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   LogIn,
   UserPlus,
   Loader2,
-  ShieldCheck,
   MailCheck,
   KeyRound,
   Eye,
@@ -13,6 +12,7 @@ import {
   Info,
 } from 'lucide-react'
 import AvatarImg from './AvatarImg'
+import { Field } from './ui/Field'
 import {
   guardarUltimoUser,
   inferirUltimoUserId,
@@ -40,6 +40,9 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
   const [verPass, setVerPass] = useState(false)
   const [verReset, setVerReset] = useState(false)
   const [verConfirm, setVerConfirm] = useState(false)
+  const [errosCampo, setErrosCampo] = useState({ username: '', email: '', password: '', confirm: '' })
+  const limparErroCampo = (campo) =>
+    setErrosCampo((e) => (e[campo] ? { ...e, [campo]: '' } : e))
 
   // Estado do pedido de recuperação
   const [sentInfo, setSentInfo] = useState(null) // { ok: true }
@@ -235,6 +238,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
     }
     setMode(m)
     setError('')
+    setErrosCampo({ username: '', email: '', password: '', confirm: '' })
     setSentInfo(null)
     if (m !== 'reset') {
       setPassword('')
@@ -246,6 +250,31 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
     e.preventDefault()
     if (busy) return
     if (mode === 'forgot' || mode === 'reset') return
+    const u = username.trim()
+    const emailLimpo = email.trim()
+    const novos = {
+      username: !u
+        ? 'Escreve o teu nome de utilizador.'
+        : mode === 'register' && (u.length < 3 || u.length > 20)
+          ? 'O nome precisa de 3 a 20 caracteres.'
+          : '',
+      email:
+        mode === 'register'
+          ? !emailLimpo
+            ? 'Escreve o teu email.'
+            : !/^\S+@\S+\.\S+$/.test(emailLimpo)
+              ? 'Escreve um email válido (ex.: nome@dominio.com).'
+              : ''
+          : '',
+      password: !password
+        ? 'Escreve a tua palavra-passe.'
+        : mode === 'register' && password.length < 6
+          ? 'A palavra-passe precisa de pelo menos 6 caracteres.'
+          : '',
+      confirm: '',
+    }
+    setErrosCampo(novos)
+    if (novos.username || novos.email || novos.password) return
     setBusy(true)
     setError('')
     try {
@@ -283,11 +312,22 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
     e.preventDefault()
     if (busy) return
     const u = username.trim()
-    if (!u) return setError('Escreve o teu nome.')
-    if (password.length < 6) {
-      return setError('A nova palavra-passe precisa de pelo menos 6 caracteres.')
+    const novos = {
+      username: !u ? 'Escreve o teu nome de utilizador.' : '',
+      email: '',
+      password:
+        password.length < 6
+          ? 'A nova palavra-passe precisa de pelo menos 6 caracteres.'
+          : '',
+      confirm:
+        !confirm
+          ? 'Repete a nova palavra-passe.'
+          : password !== confirm
+            ? 'As palavras-passe não coincidem.'
+            : '',
     }
-    if (password !== confirm) return setError('As palavras-passe não coincidem.')
+    setErrosCampo(novos)
+    if (novos.username || novos.password || novos.confirm) return
 
     setBusy(true)
     setError('')
@@ -316,9 +356,10 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
   const sendRecovery = async () => {
     const u = username.trim()
     if (!u) {
-      setError('Escreve primeiro o teu nome.')
+      setErrosCampo({ username: 'Escreve o teu nome de utilizador.', email: '', password: '', confirm: '' })
       return
     }
+    setErrosCampo({ username: '', email: '', password: '', confirm: '' })
     setBusy(true)
     setError('')
     setSentInfo(null)
@@ -359,7 +400,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
     <main className="auth-screen fixed inset-0 z-[70] overflow-y-auto px-4 py-8">
       <div
         className="auth-fundo"
-        style={{ backgroundImage: "url('/loading.png')" }}
+        style={{ backgroundImage: "url('/loading.webp')" }}
         aria-hidden="true"
       />
       <div className="auth-veu" aria-hidden="true" />
@@ -404,8 +445,8 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
 
         {/* Marca */}
         <div className="mb-6 text-center">
-          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-zinc-500/20 ring-1 ring-zinc-400/40 shadow-[0_0_34px_rgba(255,255,255,0.1)]">
-            <ShieldCheck className="h-7 w-7 text-zinc-200" />
+          <span className="auth-brand-logo mx-auto mb-4 block">
+            <img src="/logo-mark.png?v=1" alt="" width="72" height="72" />
           </span>
           <h1 className="auth-brand">
             locaus<span>.</span>
@@ -458,28 +499,37 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                 <p className="text-xs leading-relaxed text-gray-400">
                   Escreve o teu nome — enviamos um link de recuperação para o email associado à conta.
                 </p>
-                <input
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="O teu nome"
-                  aria-label="Nome de utilizador"
-                  maxLength={20}
-                  autoComplete="username"
-                  className={inputCls}
-                />
+                <Field
+                  id="forgot-username"
+                  label="Nome de utilizador"
+                  required
+                  help="O nome da conta que queres recuperar."
+                  error={errosCampo.username}
+                >
+                  <input
+                    value={username}
+                    onChange={(e) => {
+                      setUsername(e.target.value)
+                      limparErroCampo('username')
+                    }}
+                    placeholder="O teu nome"
+                    maxLength={20}
+                    autoComplete="username"
+                  />
+                </Field>
 
                 {error && (
-                  <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-400">
+                  <p className="st-error" role="alert">
                     {error}
                   </p>
                 )}
 
                 <button
                   type="submit"
-                  disabled={busy || !username.trim()}
+                  disabled={busy}
                   className="ui-btn ui-btn-primary ui-btn-lg w-full"
                 >
-                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Pedir recuperação'}
+                  {busy ? <Loader2 className="h-4 w-4 " aria-hidden="true" /> : 'Pedir recuperação'}
                 </button>
 
                 <button
@@ -501,70 +551,104 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                 A recuperação foi aprovada pelo admin — cria já a tua nova palavra-passe.
               </p>
 
-              <input
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="O teu nome"
-                aria-label="Nome de utilizador"
-                maxLength={20}
-                autoComplete="username"
-                readOnly={forceReset}
-                className={`${inputCls} ${forceReset ? 'opacity-70' : ''}`}
-              />
+              <Field
+                id="reset-username"
+                label="Nome de utilizador"
+                required
+                help={forceReset ? 'Conta em recuperação — o nome não pode ser alterado.' : 'Confirma o nome da conta.'}
+                error={errosCampo.username}
+              >
+                <input
+                  value={username}
+                  onChange={(e) => {
+                    setUsername(e.target.value)
+                    limparErroCampo('username')
+                  }}
+                  placeholder="O teu nome"
+                  maxLength={20}
+                  autoComplete="username"
+                  readOnly={forceReset}
+                  aria-readonly={forceReset}
+                  style={forceReset ? { opacity: 0.75 } : undefined}
+                />
+              </Field>
 
-              <div className="relative">
-                <input
-                  type={verReset ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Nova palavra-passe (mín. 6)"
-                  aria-label="Nova palavra-passe"
-                  maxLength={100}
-                  autoComplete="new-password"
-                  className={`${inputCls} pr-11`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setVerReset((v) => !v)}
-                  className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-gray-400 transition-colors hover:text-white"
-                  aria-label={verReset ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'}
-                >
-                  {verReset ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-              <div className="relative">
-                <input
-                  type={verConfirm ? 'text' : 'password'}
-                  value={confirm}
-                  onChange={(e) => setConfirm(e.target.value)}
-                  placeholder="Repete a nova palavra-passe"
-                  aria-label="Confirmar nova palavra-passe"
-                  maxLength={100}
-                  autoComplete="new-password"
-                  className={`${inputCls} pr-11`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setVerConfirm((v) => !v)}
-                  className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-gray-400 transition-colors hover:text-white"
-                  aria-label={verConfirm ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'}
-                >
-                  {verConfirm ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
+              <Field
+                id="reset-password"
+                label="Nova palavra-passe"
+                required
+                help="Mínimo 6 caracteres."
+                error={errosCampo.password}
+              >
+                <div className="st-password-wrap">
+                  <input
+                    type={verReset ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value)
+                      limparErroCampo('password')
+                    }}
+                    placeholder="Nova palavra-passe"
+                    maxLength={100}
+                    autoComplete="new-password"
+                    style={{ paddingRight: 44 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setVerReset((v) => !v)}
+                    className="st-password-toggle"
+                    aria-label={verReset ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'}
+                    aria-pressed={verReset}
+                  >
+                    {verReset ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                </div>
+              </Field>
+
+              <Field
+                id="reset-confirm"
+                label="Confirmar nova palavra-passe"
+                required
+                help="Repete exatamente a mesma palavra-passe."
+                error={errosCampo.confirm}
+              >
+                <div className="st-password-wrap">
+                  <input
+                    type={verConfirm ? 'text' : 'password'}
+                    value={confirm}
+                    onChange={(e) => {
+                      setConfirm(e.target.value)
+                      limparErroCampo('confirm')
+                    }}
+                    placeholder="Repete a nova palavra-passe"
+                    maxLength={100}
+                    autoComplete="new-password"
+                    style={{ paddingRight: 44 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setVerConfirm((v) => !v)}
+                    className="st-password-toggle"
+                    aria-label={verConfirm ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'}
+                    aria-pressed={verConfirm}
+                  >
+                    {verConfirm ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                </div>
+              </Field>
 
               {error && (
-                <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-400">
+                <p className="st-error" role="alert">
                   {error}
                 </p>
               )}
 
               <button
                 type="submit"
-                disabled={busy || !username.trim() || !password || !confirm}
+                disabled={busy}
                 className="ui-btn ui-btn-primary ui-btn-lg w-full"
               >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Criar nova palavra-passe'}
+                {busy ? <Loader2 className="h-4 w-4 " aria-hidden="true" /> : 'Criar nova palavra-passe'}
               </button>
 
               {!forceReset && (
@@ -603,91 +687,116 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                 </button>
               </div>
 
-              <form onSubmit={submit} className="space-y-3">
-                <input
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Nome (3 a 20 caracteres)"
-                  aria-label="Nome de utilizador"
-                  maxLength={20}
-                  autoComplete="username"
-                  className={inputCls}
-                />
+              <form onSubmit={submit} className="space-y-4" noValidate>
+                <Field
+                  id="auth-username"
+                  label="Nome de utilizador"
+                  required
+                  help={mode === 'register' ? 'Entre 3 e 20 caracteres.' : 'O nome da tua conta Locaus.'}
+                  error={errosCampo.username}
+                >
+                  <input
+                    value={username}
+                    onChange={(e) => {
+                      setUsername(e.target.value)
+                      limparErroCampo('username')
+                    }}
+                    placeholder="Ex.: xalana"
+                    maxLength={20}
+                    autoComplete="username"
+                  />
+                </Field>
 
                 {mode === 'register' && (
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email (ex: nome@dominio.com)"
-                    aria-label="Email"
-                    maxLength={254}
-                    autoComplete="email"
-                    className={inputCls}
-                  />
+                  <Field
+                    id="auth-email"
+                    label="Email"
+                    required
+                    help="Serve para recuperares a palavra-passe se a esqueceres."
+                    error={errosCampo.email}
+                  >
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value)
+                        limparErroCampo('email')
+                      }}
+                      placeholder="nome@dominio.com"
+                      maxLength={254}
+                      autoComplete="email"
+                    />
+                  </Field>
                 )}
 
-                <div className="relative">
-                  <input
-                    ref={passRef}
-                    type={verPass ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Palavra-passe (mín. 6)"
-                    aria-label="Palavra-passe"
-                    maxLength={100}
-                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    className={`${inputCls} pr-11`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setVerPass((v) => !v)}
-                    className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-gray-400 transition-colors hover:text-white"
-                    aria-label={verPass ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'}
-                  >
-                    {verPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
+                <Field
+                  id="auth-password"
+                  label="Palavra-passe"
+                  required
+                  help={mode === 'register' ? 'Mínimo 6 caracteres.' : 'A tua palavra-passe.'}
+                  error={errosCampo.password}
+                >
+                  <div className="st-password-wrap">
+                    <input
+                      ref={passRef}
+                      type={verPass ? 'text' : 'password'}
+                      value={password}
+                      onChange={(e) => {
+                        setPassword(e.target.value)
+                        limparErroCampo('password')
+                      }}
+                      placeholder={mode === 'login' ? 'A tua palavra-passe' : 'Mínimo 6 caracteres'}
+                      maxLength={100}
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      style={{ paddingRight: 44 }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setVerPass((v) => !v)}
+                      className="st-password-toggle"
+                      aria-label={verPass ? 'Esconder palavra-passe' : 'Mostrar palavra-passe'}
+                      aria-pressed={verPass}
+                    >
+                      {verPass ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                    </button>
+                  </div>
+                </Field>
 
                 {/* Link "Esqueci a pass" — só aparece se o nome existir */}
                 {mode === 'login' && showExists && (
-                  <p
+                  <button
+                    type="button"
                     onClick={() => {
                       setError('')
                       setSentInfo(null)
                       setMode('forgot')
                     }}
-                    className="text-center text-xs text-zinc-400 underline cursor-pointer hover:text-zinc-300"
+                    className="mx-auto block min-h-[36px] text-center text-xs font-semibold text-zinc-300 underline underline-offset-4 hover:text-white"
                   >
                     Esqueci a pass
-                  </p>
+                  </button>
                 )}
 
                 {aviso && (
-                  <p className="flex items-start gap-2 rounded-lg border border-[#c9a86a]/25 bg-[#c9a86a]/[0.08] px-3 py-2 text-xs font-semibold leading-relaxed text-[#e4cf9f]">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <p className="flex items-start gap-2 rounded-lg border border-[#c9a86a]/25 bg-[#c9a86a]/[0.08] px-3 py-2 text-xs font-semibold leading-relaxed text-[#e4cf9f]" role="status">
+                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>{aviso}</span>
                   </p>
                 )}
 
                 {error && (
-                  <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-400">
+                  <p className="st-error" role="alert">
                     {error}
                   </p>
                 )}
 
                 <button
                   type="submit"
-                  disabled={
-                    busy ||
-                    !username.trim() ||
-                    !password ||
-                    (mode === 'register' && !email.trim())
-                  }
+                  disabled={busy}
                   className="ui-btn ui-btn-primary ui-btn-lg w-full"
                 >
                   {busy ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 " />
                   ) : mode === 'login' ? (
                     <>
                       <LogIn className="h-4 w-4" /> Entrar
@@ -718,7 +827,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
                 {pairing && (
                   <div className="rounded-xl border border-[#c9a86a]/30 bg-[#c9a86a]/[0.08] px-3 py-3 text-center">
                     <p className="flex items-center justify-center gap-2 text-xs font-bold text-[#ffe9b8]">
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 " />
                       A aguardar autorização…
                     </p>
                     <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">

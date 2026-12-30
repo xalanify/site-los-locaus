@@ -20,7 +20,7 @@ export const BADGES = [  {
     light: '#FFB3BD',
     dark: '#B0001B',
     anim: 'pulse',
-    icone: '/distincoes/diamond-dev.png',
+    icone: '/distincoes/diamond-dev.webp',
   },
   {
     id: 'top1',
@@ -30,7 +30,7 @@ export const BADGES = [  {
     light: '#FFC084',
     dark: '#7A2A08',
     anim: 'shine',
-    icone: '/distincoes/diamond-top1.png',
+    icone: '/distincoes/diamond-top1.webp',
   },
   {
     id: 'previsao1',
@@ -43,7 +43,7 @@ export const BADGES = [  {
     labelColor: '#F3F4F6',
     anim: 'shine',
     arte: 'obsidian',
-    icone: '/distincoes/diamond-previsao.png',
+    icone: '/distincoes/diamond-previsao.webp',
   },
   {
     id: 'fortnite-rank1',
@@ -56,7 +56,7 @@ export const BADGES = [  {
     labelColor: '#C084FC',
     anim: 'float',
     arte: 'fortnite',
-    icone: '/distincoes/diamond-fortnite.png',
+    icone: '/distincoes/diamond-fortnite.webp',
   },
   {
     id: 'cs2-inventory',
@@ -67,7 +67,7 @@ export const BADGES = [  {
     dark: '#7A4D00',
     glow: '#F5C542',
     anim: 'shine',
-    icone: '/distincoes/gold-face.png',
+    icone: '/distincoes/gold-face.webp',
     iconeFit: 'cover',
     iconePos: 'center 32%',
   },
@@ -93,7 +93,7 @@ export function badgeDe(id) {
       glow: '#FF2D87',
       labelColor: '#F9A8D4',
       anim: 'shine',
-      icone: '/distincoes/diamond-top1.png',
+      icone: '/distincoes/diamond-top1.webp',
       iconeFilter: 'hue-rotate(305deg) saturate(1.55) brightness(1.08)',
       arte: 'enigma',
     }
@@ -114,7 +114,7 @@ export function badgeDe(id) {
     labelColor: '#FCA5A5',
     anim: 'pulse',
     arte: 'streak',
-    icone: '/distincoes/diamond-streak.png',
+    icone: '/distincoes/diamond-streak.webp',
     nivel,
   }
 }

@@ -56,7 +56,7 @@ export default function AnalyticsPainel() {
   if (!dados) {
     return (
       <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#121214]/80 py-16 text-sm text-zinc-400">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> A abrir as estatísticas…
+        <Loader2 className="mr-2 h-5 w-5 " /> A abrir as estatísticas…
       </div>
     )
   }

@@ -191,11 +191,12 @@ function EditorMusica({ variante, meta, onGuardado, nome }) {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Pesquisar música (YouTube)…"
+              aria-label="Pesquisar música no YouTube"
               className="w-full rounded-full bg-white/5 py-2 pl-9 pr-3 text-xs text-white outline-none placeholder:text-zinc-500"
             />
           </div>
           <button type="submit" disabled={aProcurar} className="ui-btn ui-btn-ghost ui-btn-sm">
-            {aProcurar ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : 'Procurar'}
+            {aProcurar ? <Loader2 className="h-3.5 w-3.5 " /> : 'Procurar'}
           </button>
         </form>
       </div>
@@ -224,6 +225,7 @@ function EditorMusica({ variante, meta, onGuardado, nome }) {
           value={titulo}
           onChange={(e) => setTitulo(e.target.value)}
           placeholder="Nome da música"
+          aria-label="Nome da música"
           className="min-w-[150px] flex-1 rounded-xl bg-white/5 px-3 py-2 text-xs text-white outline-none placeholder:text-zinc-500"
         />
         <label className="flex items-center gap-1 text-[10px] uppercase tracking-wider text-zinc-500">
@@ -342,7 +344,7 @@ export default function AdminCartas() {
 
       {!itens ? (
         <div className="flex justify-center py-14">
-          <Loader2 className="h-6 w-6 animate-spin text-zinc-500" />
+          <Loader2 className="h-6 w-6 text-zinc-500" />
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

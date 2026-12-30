@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from '../lib/motion-lite'
 import {
   ArrowLeft,
   Check,
@@ -436,28 +436,42 @@ function PainelEtapa({ etapa, payload, valor, setValor, aoSubmeter, erro, troll,
             e.preventDefault()
             aoSubmeter()
           }}
-          className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center"
+          className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start"
+          noValidate
         >
-          <input
-            value={valor}
-            onChange={(e) => setValor(e.target.value)}
-            placeholder="PALAVRA-SUFIXO"
-            autoComplete="off"
-            spellCheck={false}
-            className="w-full rounded-full border border-white/10 bg-black/50 px-4 py-2.5 font-mono text-[12px] uppercase tracking-[0.14em] text-white outline-none transition placeholder:text-white/20 focus:border-[#c9a86a]/60 focus:ring-2 focus:ring-[#c9a86a]/15 sm:max-w-[280px]"
-          />
+          <div className="st-field w-full sm:max-w-[320px]">
+            <label htmlFor="enigma-resposta" className="st-label">Resposta</label>
+            <input
+              id="enigma-resposta"
+              value={valor}
+              onChange={(e) => setValor(e.target.value)}
+              placeholder="PALAVRA-SUFIXO"
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={erro ? true : undefined}
+              aria-describedby={`enigma-resposta-ajuda${erro ? ' enigma-resposta-erro' : ''}`}
+              className="font-mono uppercase tracking-[0.14em]"
+            />
+            <p id="enigma-resposta-ajuda" className="st-help">
+              Escreve a palavra-sufixo desta etapa e carrega em continuar (ou Enter).
+            </p>
+          </div>
           <button
             type="submit"
             disabled={carregando}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#c9a86a] px-5 py-2.5 text-[12px] font-black uppercase tracking-[0.12em] text-black transition hover:bg-[#ff4a6b] active:scale-[.98] disabled:opacity-60"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#c9a86a] px-5 py-3 text-[12px] font-black uppercase tracking-[0.12em] text-black transition hover:bg-[#ff4a6b] disabled:opacity-60 sm:mt-[25px]"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             {carregando ? 'a validar…' : etapa.n === 5 ? 'concluir' : 'continuar'}
           </button>
         </form>
 
         {erro && (
-          <p className={`mt-2 text-[11px] ${troll ? 'text-amber-200' : 'text-[#e4cf9f]'}`}>
+          <p
+            id="enigma-resposta-erro"
+            role="alert"
+            className={`st-error mt-2 ${troll ? 'text-amber-200' : ''}`}
+          >
             {troll ? '☠ ' : ''}
             {erro}
           </p>

@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { Wrench, Clock3, Sparkles } from 'lucide-react'
 import PageShell from './PageShell'
 

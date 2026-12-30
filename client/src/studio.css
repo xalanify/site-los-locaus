@@ -1,0 +1,3337 @@
+/* ============================================================
+   LOCAUS — ESTILO "STUDIO" (experimental, localhost)
+   ------------------------------------------------------------
+   Camada final sobre kova/editorial: superfícies mais calmas,
+   tipografia editorial, dourado champanhe, cartões consistentes,
+   mais espaço e menos ruído visual (PC + telemóvel).
+
+   Para comparar com o estilo anterior: retirar a classe `studio`
+   do <body> (ou usar o botão local "Estilo" no canto inferior).
+   ============================================================ */
+
+body.kova.editorial.studio {
+  --st-bg: #090a0e;
+  --st-bg-2: #0d0f15;
+  --st-surface: #11131a;
+  --st-surface-2: #161922;
+  --st-surface-3: #1c202b;
+  --st-line: rgba(244, 238, 226, 0.09);
+  --st-line-strong: rgba(244, 238, 226, 0.18);
+  --st-text: #f4f0e8;
+  --st-muted: #b9b4ac;
+  --st-dim: #928e88;
+  --st-faint: #56534f;
+  --st-gold: #d9b674;
+  --st-gold-2: #f0ddb7;
+  --st-gold-soft: rgba(217, 182, 116, 0.13);
+  --st-gold-line: rgba(217, 182, 116, 0.36);
+  --st-ok: #8adbb2;
+  --st-danger: #f2a393;
+  --st-danger-soft: rgba(242, 163, 147, 0.12);
+  --st-info: #93bfe8;
+  --st-focus: #f3ddb0;
+  --st-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --st-body: 'Manrope', 'Inter Tight', Inter, system-ui, sans-serif;
+  --st-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Escala formal do design system (Studio) */
+  --st-text-2xs: 0.75rem;   /* 12px — mínimo legível */
+  --st-text-xs: 0.8125rem;  /* 13px */
+  --st-text-sm: 0.875rem;   /* 14px */
+  --st-text-md: 0.9375rem;  /* 15px */
+  --st-text-lg: 1.125rem;   /* 18px */
+  --st-space-1: 4px;
+  --st-space-2: 8px;
+  --st-space-3: 12px;
+  --st-space-4: 16px;
+  --st-space-5: 20px;
+  --st-space-6: 28px;
+  --st-space-7: 40px;
+  --st-radius-sm: 12px;
+  --st-radius: 20px;
+  --st-radius-lg: 24px;
+  --st-radius-pill: 999px;
+  --st-shadow-sm: 0 8px 22px rgba(0, 0, 0, 0.22);
+  --st-shadow: 0 18px 44px rgba(0, 0, 0, 0.3);
+  --st-shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.48);
+  --st-focus-ring: 0 0 0 3px rgba(243, 221, 176, 0.28);
+  --st-ease: 180ms ease;
+
+  --nv-bg: var(--st-bg);
+  --nv-bg-2: var(--st-bg-2);
+  --nv-panel: var(--st-surface);
+  --nv-panel-2: var(--st-surface-2);
+  --nv-panel-3: var(--st-surface-3);
+  --nv-line: var(--st-line);
+  --nv-line-2: var(--st-line-strong);
+  --nv-text: var(--st-text);
+  --nv-muted: var(--st-muted);
+  --nv-dim: var(--st-dim);
+  --nv-faint: var(--st-faint);
+  --nv-accent: var(--st-gold);
+  --nv-accent-2: var(--st-gold-2);
+  --nv-accent-3: #9d7c45;
+  --nv-ok: var(--st-ok);
+  --nv-bad: var(--st-danger);
+  --nv-display: var(--st-display);
+  --nv-body: var(--st-body);
+  --nv-mono: var(--st-mono);
+  --k-accent: var(--st-gold);
+  --k-accent-2: var(--st-gold-2);
+  --salmon: var(--st-gold);
+  --salmon-strong: var(--st-gold-2);
+  --crimson: #8a6b3a;
+  --crimson-hi: var(--st-gold);
+  --aj-bg: var(--st-bg);
+  --aj-card: var(--st-surface);
+
+  background-color: var(--st-bg) !important;
+  background-image:
+    radial-gradient(70rem 34rem at 50% -18rem, rgba(212, 175, 106, 0.075), transparent 68%),
+    radial-gradient(46rem 30rem at 96% 0%, rgba(86, 122, 184, 0.045), transparent 72%),
+    linear-gradient(180deg, #0b0c11 0%, #090a0e 42%, #08090c 100%) !important;
+  background-attachment: fixed !important;
+  color: var(--st-text);
+  font-family: var(--st-body);
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- fundo sem partículas/ruído nem animações contínuas ---------- */
+body.kova.editorial.studio *,
+body.kova.editorial.studio *::before,
+body.kova.editorial.studio *::after {
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
+body.kova.editorial.studio .fundo-vivo,
+body.kova.editorial.studio .liquid-bg,
+body.kova.editorial.studio .liquid-drop,
+body.kova.editorial.studio .liquid-ring,
+body.kova.editorial.studio .g6t-noise {
+  display: none !important;
+}
+
+body.kova.editorial.studio ::selection {
+  background: rgba(212, 175, 106, 0.28);
+  color: #fffdf8;
+}
+
+/* ---------- tipografia ---------- */
+body.kova.editorial.studio h1,
+body.kova.editorial.studio h2,
+body.kova.editorial.studio .font-display {
+  font-family: var(--st-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none;
+}
+
+body.kova.editorial.studio h3,
+body.kova.editorial.studio h4 {
+  font-family: var(--st-body);
+  letter-spacing: -0.015em;
+}
+
+body.kova.editorial.studio .gradient-text {
+  background: linear-gradient(96deg, #fffaf0 0%, var(--st-gold-2) 55%, var(--st-gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+body.kova.editorial.studio .site-wrap {
+  transform: none !important;
+}
+
+body.kova.editorial.studio .eyebrow,
+body.kova.editorial.studio .page-eyebrow {
+  font-family: var(--st-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--st-gold);
+}
+
+/* ============================================================
+   BARRA DESKTOP
+   ============================================================ */
+body.kova.editorial.studio .lv-bar {
+  background: transparent !important;
+  transition: background 0.3s ease, border-color 0.3s ease, backdrop-filter 0.3s ease;
+}
+body.kova.editorial.studio .lv-bar.is-scrolled {
+  background: rgba(9, 10, 14, 0.78) !important;
+  border-bottom: 1px solid var(--st-line) !important;
+  backdrop-filter: blur(18px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+}
+body.kova.editorial.studio .lv-bar-top {
+  height: 74px;
+  max-width: 1320px;
+  padding: 0 34px;
+  gap: 18px;
+}
+body.kova.editorial.studio .lv-brand {
+  font-family: var(--st-display) !important;
+  font-style: italic;
+  font-size: 1.62rem !important;
+  letter-spacing: -0.03em !important;
+  color: var(--st-text) !important;
+}
+body.kova.editorial.studio .lv-brand span {
+  color: var(--st-gold) !important;
+  font-style: normal;
+}
+body.kova.editorial.studio .mode-nav {
+  gap: 4px;
+  margin-left: auto;
+  margin-right: 4px;
+}
+body.kova.editorial.studio .mode-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px !important;
+  border-radius: 999px;
+  font-family: var(--st-body) !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--st-muted) !important;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+body.kova.editorial.studio .mode-link::after {
+  display: none !important;
+}
+body.kova.editorial.studio .mode-link:hover {
+  color: var(--st-text) !important;
+  background: rgba(255, 255, 255, 0.045);
+}
+body.kova.editorial.studio .mode-link[data-active='true'] {
+  color: var(--st-gold-2) !important;
+  background: var(--st-gold-soft);
+}
+body.kova.editorial.studio .mode-ico {
+  display: inline-block !important;
+  width: 14px !important;
+  height: 14px !important;
+  opacity: 0.9;
+}
+body.kova.editorial.studio .lv-actions {
+  gap: 8px;
+  margin-left: 12px;
+}
+body.kova.editorial.studio .lv-actions .btn-glass {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 36px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  color: var(--st-muted) !important;
+}
+body.kova.editorial.studio .lv-actions .btn-glass:hover {
+  color: var(--st-gold-2) !important;
+}
+body.kova.editorial.studio .lv-user {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--st-line-strong) !important;
+  background: var(--st-surface-2);
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+body.kova.editorial.studio .lv-user img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+body.kova.editorial.studio .lv-user:hover {
+  border-color: var(--st-gold-line) !important;
+  transform: translateY(-1px);
+}
+body.kova.editorial.studio .mode-menu {
+  margin-top: 8px;
+  padding: 8px !important;
+  background: rgba(17, 19, 26, 0.97) !important;
+  border: 1px solid var(--st-line-strong) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+}
+body.kova.editorial.studio .mode-menu-item {
+  padding: 10px 12px !important;
+  border-radius: 11px !important;
+  font-size: 12.5px;
+  color: var(--st-muted) !important;
+}
+body.kova.editorial.studio .mode-menu-item:hover,
+body.kova.editorial.studio .mode-menu-item[data-active='true'] {
+  background: var(--st-gold-soft) !important;
+  color: var(--st-gold-2) !important;
+}
+
+/* ============================================================
+   SUPERFÍCIES / BOTÕES / FORMULÁRIOS
+   ============================================================ */
+body.kova.editorial.studio .glass,
+body.kova.editorial.studio .right-card,
+body.kova.editorial.studio .ui-card,
+body.kova.editorial.studio .painel-fixo section {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 38%),
+    var(--st-surface) !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: var(--st-radius) !important;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.045) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.kova.editorial.studio .glass:hover {
+  border-color: var(--st-line-strong) !important;
+  transform: none !important;
+}
+
+body.kova.editorial.studio .ui-btn,
+body.kova.editorial.studio .btn-glass {
+  min-height: 40px;
+  padding-inline: 17px !important;
+  border-radius: 999px !important;
+  font-family: var(--st-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.15s ease,
+    filter 0.18s ease !important;
+}
+body.kova.editorial.studio .ui-btn::after {
+  display: none !important;
+}
+body.kova.editorial.studio .ui-btn-primary {
+  background: linear-gradient(180deg, #f7f0e2 0%, #e2d1b2 100%) !important;
+  color: #17130c !important;
+  border: 1px solid rgba(255, 250, 240, 0.35) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+body.kova.editorial.studio .ui-btn-primary:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+}
+body.kova.editorial.studio .ui-btn-ghost,
+body.kova.editorial.studio .btn-glass {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid var(--st-line-strong) !important;
+  color: var(--st-text) !important;
+  box-shadow: none !important;
+}
+body.kova.editorial.studio .ui-btn-ghost:hover,
+body.kova.editorial.studio .btn-glass:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: rgba(212, 175, 106, 0.4) !important;
+}
+
+body.kova.editorial.studio input:not([type='checkbox']):not([type='radio']),
+body.kova.editorial.studio textarea,
+body.kova.editorial.studio select {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 12px !important;
+  color: var(--st-text) !important;
+  font-family: var(--st-body);
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+body.kova.editorial.studio input:focus,
+body.kova.editorial.studio textarea:focus,
+body.kova.editorial.studio select:focus {
+  border-color: rgba(212, 175, 106, 0.55) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.12) !important;
+  outline: none !important;
+}
+
+body.kova.editorial.studio .ui-tabs {
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+}
+body.kova.editorial.studio .ui-tab {
+  border-radius: 999px !important;
+  font-family: var(--st-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--st-muted);
+}
+body.kova.editorial.studio .ui-tab[data-active='true'] {
+  background: var(--st-gold-soft) !important;
+  color: var(--st-gold-2) !important;
+}
+
+/* cabeçalho de página — editorial, sem cartão */
+body.kova.editorial.studio .page-shell {
+  padding: 12px 0 56px !important;
+}
+body.kova.editorial.studio .page-container {
+  max-width: 1280px;
+  padding-inline: 28px;
+}
+body.kova.editorial.studio .page-head {
+  padding: 4px 0 22px !important;
+  margin-bottom: 26px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--st-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+body.kova.editorial.studio .page-title {
+  font-family: var(--st-display) !important;
+  font-size: clamp(2.3rem, 4vw, 3.3rem) !important;
+  font-weight: 400 !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.025em !important;
+}
+body.kova.editorial.studio .page-subtitle {
+  margin-top: 8px;
+  max-width: 62ch;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+body.kova.editorial.studio .page-badge {
+  border-color: var(--st-gold-line);
+  background: var(--st-gold-soft);
+  color: var(--st-gold-2);
+  font-family: var(--st-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+}
+
+/* ============================================================
+   HOME — PC
+   ============================================================ */
+body.kova.editorial.studio .home-dash {
+  max-width: 1320px;
+  padding: 28px 34px 24px !important;
+  gap: 24px !important;
+}
+@media (min-width: 1280px) {
+  body.kova.editorial.studio .home-dash {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+}
+
+/* rádio — barra discreta */
+body.kova.editorial.studio .radio-locaus-shell {
+  margin-bottom: 0 !important;
+}
+body.kova.editorial.studio .radio-locaus-toggle {
+  min-height: 58px;
+  padding: 10px 16px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 16px !important;
+  background: var(--st-surface) !important;
+  box-shadow: none !important;
+}
+body.kova.editorial.studio .radio-locaus-toggle:hover {
+  border-color: var(--st-gold-line) !important;
+  background: var(--st-surface-2) !important;
+}
+body.kova.editorial.studio .radio-locaus-icone {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  color: #191307 !important;
+  background: linear-gradient(135deg, var(--st-gold), var(--st-gold-2)) !important;
+  box-shadow: none !important;
+}
+body.kova.editorial.studio .radio-locaus-toggle-txt strong {
+  font-family: var(--st-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.22em;
+  color: var(--st-text);
+}
+body.kova.editorial.studio .radio-locaus-toggle-txt small {
+  color: var(--st-dim);
+  font-size: 11px;
+}
+body.kova.editorial.studio .radio-locaus-toggle-acao {
+  color: var(--st-gold-2);
+  font-family: var(--st-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* GTA6 — cartão principal editorial */
+body.kova.editorial.studio .home-topo {
+  max-width: 100%;
+}
+body.kova.editorial.studio .g6n-card {
+  min-height: 280px;
+  margin-bottom: 0 !important;
+  border: 1px solid var(--st-gold-line) !important;
+  border-radius: 22px !important;
+  background: #0b0d13 !important;
+  box-shadow:
+    0 28px 70px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+body.kova.editorial.studio .g6n-card::after,
+body.kova.editorial.studio .g6n-natal {
+  display: none !important;
+}
+body.kova.editorial.studio .g6n-card-img {
+  width: 56%;
+  opacity: 0.86;
+  background-position: center 26%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 42%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 42%);
+}
+body.kova.editorial.studio .g6n-card-overlay {
+  background:
+    linear-gradient(90deg, rgba(9, 11, 16, 0.98) 0%, rgba(9, 11, 16, 0.88) 42%, rgba(9, 11, 16, 0.25) 100%),
+    linear-gradient(0deg, rgba(9, 11, 16, 0.55) 0%, transparent 45%) !important;
+}
+body.kova.editorial.studio .g6n-card-txt {
+  justify-content: flex-end;
+  gap: 12px;
+  min-height: 280px;
+  max-width: 68%;
+  padding: 30px 34px !important;
+}
+body.kova.editorial.studio .g6n-card-kicker {
+  font-family: var(--st-mono);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  color: var(--st-gold);
+}
+body.kova.editorial.studio .g6n-card-title {
+  font-family: var(--st-display) !important;
+  font-size: clamp(2.4rem, 4vw, 3.5rem) !important;
+  font-weight: 400 !important;
+  line-height: 0.98 !important;
+  letter-spacing: -0.025em !important;
+  text-transform: none !important;
+  color: #fffaf0 !important;
+  text-shadow: none !important;
+}
+body.kova.editorial.studio .g6n-card-title em {
+  color: var(--st-gold-2);
+  font-style: italic;
+}
+body.kova.editorial.studio .g6n-card-cta {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 10px 16px;
+  border: 1px solid var(--st-gold-line);
+  border-radius: 999px;
+  background: rgba(212, 175, 106, 0.09);
+  color: var(--st-gold-2);
+  font-family: var(--st-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+body.kova.editorial.studio .g6n-card:hover .g6n-card-cta {
+  background: rgba(212, 175, 106, 0.16);
+  border-color: rgba(212, 175, 106, 0.5);
+  transform: translateX(3px);
+}
+
+/* secções da home */
+body.kova.editorial.studio .home-dash > section .glass {
+  border-radius: 22px !important;
+}
+body.kova.editorial.studio .home-dash > section h2 {
+  font-family: var(--st-display) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em !important;
+  color: #fbf7ef !important;
+}
+body.kova.editorial.studio .mercado-home-lista li a {
+  padding: 12px 24px !important;
+  transition: background 0.18s ease;
+}
+body.kova.editorial.studio .mercado-home-lista li a:hover {
+  background: rgba(255, 255, 255, 0.035) !important;
+}
+body.kova.editorial.studio .home-torneios {
+  position: static !important;
+}
+
+/* rodapé */
+body.kova.editorial.studio footer,
+body.kova.editorial.studio footer.border-t {
+  margin-top: 18px;
+  border-top: 1px solid var(--st-line) !important;
+  background: transparent !important;
+  padding: 26px 24px 34px !important;
+}
+body.kova.editorial.studio footer p {
+  font-family: var(--st-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--st-dim);
+}
+
+/* ============================================================
+   GTA6 — PÁGINA
+   ============================================================ */
+body.kova.editorial.studio .g6t-fixed-bg.t-liberdade {
+  filter: brightness(0.38) saturate(0.65) !important;
+}
+body.kova.editorial.studio .g6t-fixed-bg.t-liberdade::after {
+  background:
+    linear-gradient(180deg, rgba(9, 10, 14, 0.62) 0%, rgba(9, 10, 14, 0.86) 45%, #090a0e 100%) !important;
+}
+body.kova.editorial.studio .g6m-shell.tut-shell {
+  max-width: 1200px;
+  padding: 112px 34px 72px !important;
+}
+body.kova.editorial.studio .g6m-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 26px;
+  padding: 8px 14px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--st-muted) !important;
+  font-family: var(--st-mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+body.kova.editorial.studio .g6m-back:hover {
+  color: var(--st-gold-2) !important;
+  border-color: var(--st-gold-line);
+}
+body.kova.editorial.studio .g6m-status {
+  margin-bottom: 34px !important;
+}
+body.kova.editorial.studio .g6m-line,
+body.kova.editorial.studio .tut-shell .g6m-line {
+  max-width: 900px;
+  font-family: var(--st-display) !important;
+  font-size: clamp(2.3rem, 4.6vw, 3.7rem) !important;
+  font-weight: 400 !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.025em !important;
+  text-transform: none !important;
+  color: #fbf7ef !important;
+}
+body.kova.editorial.studio .tut {
+  gap: 44px !important;
+  align-items: start;
+}
+body.kova.editorial.studio .tut-intro {
+  position: sticky;
+  top: 100px;
+  padding: 22px 22px 20px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 18px !important;
+  background: rgba(17, 19, 26, 0.72) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+}
+body.kova.editorial.studio .tut-intro h2 {
+  font-family: var(--st-display) !important;
+  font-size: 1.8rem !important;
+  font-weight: 400 !important;
+  color: var(--st-gold-2) !important;
+  margin-bottom: 10px;
+}
+body.kova.editorial.studio .tut-oficial {
+  margin-top: 10px !important;
+  padding: 12px 13px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+  font-size: 12.5px !important;
+  line-height: 1.62 !important;
+  color: var(--st-muted) !important;
+}
+body.kova.editorial.studio .tut-oficial b {
+  color: var(--st-text) !important;
+}
+body.kova.editorial.studio .tut-steps {
+  gap: 0 !important;
+}
+body.kova.editorial.studio .tut-step {
+  display: grid !important;
+  grid-template-columns: 58px minmax(0, 1fr) !important;
+  gap: 0 14px !important;
+  padding: 34px 0 !important;
+  border: 0 !important;
+  border-top: 1px solid var(--st-line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+body.kova.editorial.studio .tut-step:first-child {
+  border-top: 0 !important;
+  padding-top: 6px !important;
+}
+body.kova.editorial.studio .tut-num {
+  padding-top: 4px;
+  font-family: var(--st-display) !important;
+  font-size: 2.35rem !important;
+  font-style: italic;
+  line-height: 1;
+  color: var(--st-gold) !important;
+}
+body.kova.editorial.studio .tut-body h3 {
+  margin-bottom: 8px;
+  font-family: var(--st-display) !important;
+  font-size: clamp(1.55rem, 2.5vw, 2rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em !important;
+  color: #fbf7ef !important;
+}
+body.kova.editorial.studio .tut-body > p {
+  max-width: 70ch;
+  color: var(--st-muted) !important;
+  font-size: 13.5px !important;
+  line-height: 1.62 !important;
+}
+body.kova.editorial.studio .tut-detalhe {
+  color: var(--st-muted) !important;
+  font-size: 12.5px !important;
+  line-height: 1.6 !important;
+}
+body.kova.editorial.studio .tut-nota {
+  color: var(--st-gold) !important;
+  font-family: var(--st-mono);
+  font-size: 9.5px !important;
+  line-height: 1.65 !important;
+  letter-spacing: 0.03em;
+}
+body.kova.editorial.studio .tut-programa {
+  padding: 12px 14px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+  color: var(--st-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+body.kova.editorial.studio .tut-programa b {
+  color: var(--st-text);
+  font-weight: 700;
+}
+body.kova.editorial.studio .tut-aviso {
+  padding: 12px 14px !important;
+  border: 1px solid rgba(212, 175, 106, 0.28) !important;
+  border-radius: 12px !important;
+  background: rgba(212, 175, 106, 0.06) !important;
+  color: var(--st-gold-2) !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+body.kova.editorial.studio .tut-pass code {
+  border: 1px solid var(--st-gold-line);
+  border-radius: 6px;
+  background: var(--st-gold-soft);
+  color: var(--st-gold-2);
+}
+body.kova.editorial.studio .tut-imagem {
+  margin: 16px 0 14px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 18px !important;
+  background: #0c0d12 !important;
+  overflow: hidden;
+}
+body.kova.editorial.studio .tut-imagem-btn img {
+  border-radius: 0 !important;
+}
+body.kova.editorial.studio .tut-imagem-lupa {
+  border: 1px solid var(--st-line-strong);
+  background: rgba(9, 10, 14, 0.78);
+  color: var(--st-text);
+}
+body.kova.editorial.studio .tut-imagem figcaption {
+  padding: 9px 12px !important;
+  border-top: 1px solid var(--st-line);
+  background: rgba(255, 255, 255, 0.015);
+  color: var(--st-dim) !important;
+  font-family: var(--st-mono);
+  font-size: 8px !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+body.kova.editorial.studio .tut-btn-row {
+  gap: 8px !important;
+  margin-top: 12px !important;
+}
+body.kova.editorial.studio .tut-btn {
+  padding: 11px 17px !important;
+  border: 1px solid var(--st-line-strong) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+  color: var(--st-text) !important;
+  font-family: var(--st-body) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+body.kova.editorial.studio .tut-btn span {
+  color: var(--st-gold) !important;
+}
+body.kova.editorial.studio a.tut-btn:hover {
+  border-color: rgba(212, 175, 106, 0.55) !important;
+  background: var(--st-gold-soft) !important;
+  color: #fffaf0 !important;
+  transform: translateY(-1px);
+}
+body.kova.editorial.studio .tut-ajuda {
+  margin-top: 12px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+body.kova.editorial.studio .tut-ajuda summary {
+  color: var(--st-muted) !important;
+  font-size: 11.5px !important;
+}
+body.kova.editorial.studio .tut-ajuda-corpo {
+  color: var(--st-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+
+/* ============================================================
+   LOGIN / AUTH
+   ============================================================ */
+body.kova.editorial.studio .auth-screen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 90;
+  width: 100% !important;
+  height: 100dvh !important;
+  min-height: 100dvh !important;
+  background: var(--st-bg) !important;
+}
+body.kova.editorial.studio .auth-fundo,
+body.kova.editorial.studio .auth-veu {
+  position: absolute !important;
+  inset: 0 !important;
+}
+body.kova.editorial.studio .auth-fundo {
+  filter: brightness(0.42) saturate(0.7) !important;
+}
+body.kova.editorial.studio .auth-veu {
+  background:
+    radial-gradient(60rem 32rem at 50% 10%, rgba(212, 175, 106, 0.1), transparent 70%),
+    linear-gradient(180deg, rgba(9, 10, 14, 0.72) 0%, rgba(9, 10, 14, 0.94) 100%) !important;
+}
+body.kova.editorial.studio .auth-card {
+  padding: 26px 24px 24px !important;
+  border: 1px solid var(--st-line-strong) !important;
+  border-radius: 24px !important;
+  background: rgba(17, 19, 26, 0.9) !important;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+}
+body.kova.editorial.studio .auth-brand {
+  font-family: var(--st-display) !important;
+  font-style: italic;
+  font-weight: 400 !important;
+  letter-spacing: -0.03em;
+}
+body.kova.editorial.studio .auth-tabs {
+  border: 1px solid var(--st-line) !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+body.kova.editorial.studio .auth-tabs .auth-tab[data-active='true'] {
+  border-radius: 999px !important;
+  background: var(--st-gold-soft) !important;
+  color: var(--st-gold-2) !important;
+}
+body.kova.editorial.studio .auth-card input {
+  border-radius: 12px !important;
+}
+
+/* ============================================================
+   TELEMÓVEL
+   ============================================================ */
+@media (max-width: 1023px) {
+  body.kova.editorial.studio {
+    padding-bottom: 7.5rem;
+  }
+  body.kova.editorial.studio main.lv-main {
+    padding-top: calc(72px + env(safe-area-inset-top)) !important;
+    padding-bottom: calc(2.5rem + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* barra superior */
+  body.kova.editorial.studio .m-appbar {
+    display: flex;
+    height: calc(64px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 18px 0 !important;
+    background: linear-gradient(
+      180deg,
+      rgba(9, 10, 14, 0.96) 0%,
+      rgba(9, 10, 14, 0.78) 68%,
+      rgba(9, 10, 14, 0) 100%
+    ) !important;
+    backdrop-filter: blur(18px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(130%) !important;
+  }
+  body.kova.editorial.studio .m-avatar {
+    width: 40px;
+    height: 40px;
+    padding: 2px;
+    border: 1px solid var(--st-gold-line);
+    background: var(--st-surface-2);
+    box-shadow: none;
+  }
+  body.kova.editorial.studio .m-brand {
+    font-family: var(--st-display) !important;
+    font-style: italic;
+    font-size: 1.55rem !important;
+    letter-spacing: -0.03em !important;
+    color: var(--st-text) !important;
+  }
+  body.kova.editorial.studio .m-brand span {
+    color: var(--st-gold) !important;
+    font-style: normal;
+  }
+  body.kova.editorial.studio .m-appbar-pill {
+    gap: 1px;
+    padding: 3px;
+    border: 1px solid var(--st-line);
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: none;
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* barra inferior */
+  body.kova.editorial.studio .m-tabbar {
+    width: min(calc(100vw - 24px), 440px);
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    padding: 6px;
+    border: 1px solid var(--st-line-strong);
+    border-radius: 24px;
+    background: rgba(14, 16, 22, 0.9);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.52);
+    backdrop-filter: blur(22px) saturate(145%);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+  }
+  body.kova.editorial.studio .m-tab {
+    gap: 3px;
+    padding: 7px 0 5px;
+    border-radius: 18px;
+    color: var(--st-dim);
+    transition: color 0.18s ease, transform 0.16s ease;
+  }
+  body.kova.editorial.studio .m-tab.is-active {
+    color: var(--st-gold-2);
+  }
+  body.kova.editorial.studio .m-tab-pill {
+    border: 1px solid rgba(212, 175, 106, 0.24) !important;
+    border-radius: 18px !important;
+    background: rgba(212, 175, 106, 0.1) !important;
+    box-shadow: none !important;
+  }
+  body.kova.editorial.studio .m-tab-txt {
+    font-family: var(--st-body);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  /* home mobile */
+  body.kova.editorial.studio .m-home {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: 4px 16px 20px !important;
+  }
+  body.kova.editorial.studio .mobile-radio-holder {
+    margin-bottom: 10px;
+  }
+  body.kova.editorial.studio .radio-locaus-toggle {
+    min-height: 48px;
+    padding: 8px 12px !important;
+    border-radius: 15px !important;
+    background: rgba(17, 19, 26, 0.78) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+  body.kova.editorial.studio .radio-locaus-toggle .radio-locaus-icone {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 9px !important;
+  }
+  body.kova.editorial.studio .radio-locaus-toggle-txt strong {
+    font-size: 8.5px;
+    letter-spacing: 0.18em;
+  }
+
+  /* GTA6 mobile */
+  body.kova.editorial.studio .g6n-card {
+    min-height: 184px;
+    border-radius: 20px !important;
+    margin-bottom: 14px !important;
+  }
+  body.kova.editorial.studio .g6n-card-txt {
+    min-height: 184px;
+    max-width: 86%;
+    gap: 8px;
+    padding: 20px !important;
+  }
+  body.kova.editorial.studio .g6n-card-img {
+    width: 56%;
+    opacity: 0.66;
+  }
+  body.kova.editorial.studio .g6n-card-title {
+    font-size: 2.25rem !important;
+  }
+  body.kova.editorial.studio .g6n-card-cta {
+    margin-top: 2px;
+    padding: 8px 13px;
+    font-size: 10.5px;
+  }
+
+  /* banner instalar app */
+  body.kova.editorial.studio .install-app-card {
+    border: 1px solid var(--st-line) !important;
+    border-radius: 20px !important;
+    background: var(--st-surface) !important;
+    box-shadow: none !important;
+  }
+  body.kova.editorial.studio .install-app-card > span:first-child {
+    display: none !important;
+  }
+  body.kova.editorial.studio .install-app-card .ui-btn-primary {
+    min-height: 42px;
+    border-radius: 999px !important;
+  }
+
+  /* saldo — cartão principal */
+  body.kova.editorial.studio .m-hero {
+    margin-bottom: 12px;
+    padding: 18px 20px 17px !important;
+    border: 1px solid var(--st-line);
+    border-radius: 22px;
+    background:
+      radial-gradient(120% 100% at 0% 0%, rgba(212, 175, 106, 0.1), transparent 55%),
+      var(--st-surface);
+    text-align: left;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+  }
+  body.kova.editorial.studio .m-hero-label {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--st-dim);
+    font-family: var(--st-mono);
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  body.kova.editorial.studio .m-balance {
+    justify-content: flex-start;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  body.kova.editorial.studio .m-amount {
+    font-family: var(--st-display);
+    font-size: 3.2rem;
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    color: #fffaf0;
+  }
+  body.kova.editorial.studio .m-cur {
+    border: 1px solid var(--st-gold-line);
+    background: var(--st-gold-soft);
+    color: var(--st-gold-2);
+  }
+
+  /* cartão de membro */
+  body.kova.editorial.studio .m-card {
+    margin-bottom: 12px;
+    padding: 16px 17px !important;
+    border: 1px solid var(--st-line) !important;
+    border-radius: 22px !important;
+    background:
+      radial-gradient(120% 130% at 100% 0%, rgba(212, 175, 106, 0.12), transparent 55%),
+      linear-gradient(150deg, #171a23 0%, #101219 100%) !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24) !important;
+  }
+  body.kova.editorial.studio .m-card::after {
+    display: none !important;
+  }
+  body.kova.editorial.studio .m-card-top {
+    color: var(--st-muted);
+    font-family: var(--st-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  body.kova.editorial.studio .m-card-dot {
+    background: var(--st-gold) !important;
+    box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.16) !important;
+  }
+  body.kova.editorial.studio .m-card-user {
+    margin-top: 16px;
+  }
+  body.kova.editorial.studio .m-card-ident strong {
+    color: var(--st-text);
+    font-size: 14px;
+  }
+  body.kova.editorial.studio .m-card-ident small {
+    color: var(--st-dim);
+    font-size: 10.5px;
+  }
+  body.kova.editorial.studio .m-card-chip {
+    border: 1px solid rgba(212, 175, 106, 0.25);
+    background: rgba(212, 175, 106, 0.1);
+  }
+
+  /* ações rápidas */
+  body.kova.editorial.studio .m-actions {
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  body.kova.editorial.studio .m-action {
+    gap: 7px;
+    color: var(--st-muted);
+    font-family: var(--st-body);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  body.kova.editorial.studio .m-action-circle {
+    width: 54px;
+    height: 54px;
+    border-radius: 17px;
+    border: 1px solid var(--st-line);
+    background: var(--st-surface);
+    color: var(--st-text);
+    box-shadow: none;
+  }
+  body.kova.editorial.studio .m-action:first-child .m-action-circle,
+  body.kova.editorial.studio .m-action:active .m-action-circle {
+    border-color: var(--st-gold-line);
+    background: var(--st-gold-soft);
+    color: var(--st-gold-2);
+  }
+
+  /* cartas */
+  body.kova.editorial.studio .m-cards {
+    margin-bottom: 12px;
+    padding: 16px !important;
+    border: 1px solid var(--st-line) !important;
+    border-radius: 22px !important;
+    background: var(--st-surface) !important;
+    box-shadow: none !important;
+  }
+  body.kova.editorial.studio .m-cards-head {
+    margin-bottom: 12px;
+  }
+  body.kova.editorial.studio .m-cards-title {
+    font-family: var(--st-display);
+    font-size: 1.55rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: #fbf7ef;
+  }
+  body.kova.editorial.studio .m-cards-link {
+    color: var(--st-gold);
+    font-family: var(--st-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  body.kova.editorial.studio .m-cards-imgwrap {
+    width: 78px;
+    height: 108px;
+    border-radius: 13px;
+    overflow: hidden;
+    border: 1px solid var(--st-line);
+    background: #0b0c10;
+  }
+  body.kova.editorial.studio .m-cards-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  body.kova.editorial.studio .m-cards-info strong {
+    font-family: var(--st-body);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--st-text);
+  }
+  body.kova.editorial.studio .m-cards-info small {
+    color: var(--st-muted);
+    font-size: 11px;
+  }
+  body.kova.editorial.studio .m-cards-dots span.is-on {
+    background: var(--st-gold) !important;
+  }
+
+  /* torneios / listas mobile */
+  body.kova.editorial.studio .m-tour,
+  body.kova.editorial.studio .m-section {
+    margin-bottom: 14px;
+  }
+  body.kova.editorial.studio .m-tour {
+    padding: 16px !important;
+    border: 1px solid var(--st-line);
+    border-radius: 22px;
+    background: var(--st-surface);
+  }
+  body.kova.editorial.studio .m-tour-title,
+  body.kova.editorial.studio .m-section-head h2 {
+    font-family: var(--st-display);
+    font-size: 1.55rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: #fbf7ef;
+  }
+  body.kova.editorial.studio .m-section-head a {
+    color: var(--st-gold);
+    font-family: var(--st-mono);
+    font-size: 8.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  body.kova.editorial.studio .m-list {
+    overflow: hidden;
+    border: 1px solid var(--st-line);
+    border-radius: 20px;
+    background: var(--st-surface);
+  }
+  body.kova.editorial.studio .m-row {
+    padding: 13px 14px !important;
+    border-bottom: 1px solid var(--st-line);
+  }
+  body.kova.editorial.studio .m-row:last-child {
+    border-bottom: 0;
+  }
+  body.kova.editorial.studio .m-row:active {
+    background: rgba(255, 255, 255, 0.035);
+  }
+  body.kova.editorial.studio .m-row-ico {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--st-line);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--st-gold-2);
+  }
+  body.kova.editorial.studio .m-row-main strong {
+    color: var(--st-text);
+    font-family: var(--st-body);
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  body.kova.editorial.studio .m-row-main small {
+    color: var(--st-muted);
+    font-size: 11px;
+  }
+  body.kova.editorial.studio .m-row-arrow {
+    color: var(--st-dim);
+  }
+  body.kova.editorial.studio .m-row-tag {
+    border: 1px solid var(--st-line);
+    background: rgba(255, 255, 255, 0.035);
+    color: var(--st-muted);
+    font-family: var(--st-mono);
+    font-size: 8px;
+  }
+
+  /* GTA6 mobile */
+  body.kova.editorial.studio .g6m-shell.tut-shell {
+    padding: 16px 18px 44px !important;
+  }
+  body.kova.editorial.studio .g6m-line,
+  body.kova.editorial.studio .tut-shell .g6m-line {
+    font-size: clamp(2.1rem, 10vw, 2.7rem) !important;
+  }
+  body.kova.editorial.studio .tut {
+    gap: 22px !important;
+  }
+  body.kova.editorial.studio .tut-intro {
+    position: static;
+    padding: 17px !important;
+  }
+  body.kova.editorial.studio .tut-step {
+    grid-template-columns: 42px minmax(0, 1fr) !important;
+    gap: 0 10px !important;
+    padding: 26px 0 !important;
+  }
+  body.kova.editorial.studio .tut-num {
+    font-size: 1.9rem !important;
+  }
+  body.kova.editorial.studio .tut-body h3 {
+    font-size: 1.55rem !important;
+  }
+  body.kova.editorial.studio .tut-body > p {
+    font-size: 13px !important;
+  }
+  body.kova.editorial.studio .tut-btn-row {
+    flex-wrap: wrap;
+  }
+  body.kova.editorial.studio .tut-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 11px 14px !important;
+  }
+
+  /* outras páginas mobile */
+  body.kova.editorial.studio .page-shell {
+    min-height: auto !important;
+    padding: 0 16px calc(118px + env(safe-area-inset-bottom)) !important;
+  }
+  body.kova.editorial.studio .page-container {
+    max-width: 100% !important;
+    padding-inline: 0 !important;
+  }
+  body.kova.editorial.studio .ui-tabs {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  body.kova.editorial.studio .ui-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  body.kova.editorial.studio .ui-tab {
+    flex: 0 0 auto;
+    padding: 8px 12px !important;
+    font-size: 10.5px !important;
+  }
+  body.kova.editorial.studio .page-title {
+    font-size: clamp(2rem, 9vw, 2.6rem) !important;
+  }
+}
+
+/* ecrãs muito pequenos */
+@media (max-width: 380px) {
+  body.kova.editorial.studio .m-home {
+    padding-inline: 14px !important;
+  }
+  body.kova.editorial.studio .m-amount {
+    font-size: 2.7rem;
+  }
+  body.kova.editorial.studio .m-tab-txt {
+    font-size: 9px;
+  }
+}
+
+/* prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  body.kova.editorial.studio *,
+  body.kova.editorial.studio *::before,
+  body.kova.editorial.studio *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   PERFIL — organização editorial em duas colunas (Studio)
+   ============================================================ */
+body.kova.editorial.studio .profile-style .page-shell {
+  padding-top: 26px !important;
+}
+body.kova.editorial.studio .profile-style .page-container {
+  max-width: 1320px;
+}
+
+/* hero */
+body.kova.editorial.studio .pf-hero {
+  margin-bottom: 0 !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 24px !important;
+  background: var(--st-surface) !important;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.34) !important;
+}
+body.kova.editorial.studio .pf-cover {
+  height: 210px !important;
+}
+body.kova.editorial.studio .pf-cover::after {
+  background:
+    linear-gradient(180deg, rgba(9, 10, 14, 0.06) 0%, rgba(9, 10, 14, 0.46) 55%, var(--st-surface) 100%) !important;
+}
+body.kova.editorial.studio .pf-cover-name {
+  right: 30px;
+  bottom: 10px;
+  font-family: var(--st-display) !important;
+  font-style: italic;
+  font-size: clamp(3.4rem, 7vw, 5.8rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.04em !important;
+  color: rgba(212, 175, 106, 0.09) !important;
+}
+body.kova.editorial.studio .pf-main {
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  gap: 22px !important;
+  padding: 0 30px 26px !important;
+  margin-top: -56px !important;
+}
+body.kova.editorial.studio .pf-avatar-wrap {
+  width: 110px !important;
+  height: 110px !important;
+  border-radius: 50% !important;
+  border: 2px solid rgba(212, 175, 106, 0.55);
+  background: var(--st-surface) !important;
+  box-shadow: 0 0 0 6px var(--st-surface), 0 18px 38px rgba(0, 0, 0, 0.45) !important;
+  overflow: visible;
+}
+body.kova.editorial.studio .pf-avatar {
+  border-radius: 50% !important;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+body.kova.editorial.studio .pf-avatar-edit {
+  right: -2px !important;
+  bottom: -2px !important;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 999px !important;
+  border: 1px solid var(--st-gold-line) !important;
+  background: var(--st-surface-2) !important;
+  color: var(--st-gold-2) !important;
+}
+body.kova.editorial.studio .pf-eyebrow {
+  font-family: var(--st-mono) !important;
+  font-size: 8.5px !important;
+  letter-spacing: 0.16em !important;
+  color: var(--st-dim) !important;
+}
+body.kova.editorial.studio .pf-name-row {
+  gap: 10px !important;
+  margin-top: 6px !important;
+}
+body.kova.editorial.studio .pf-name {
+  font-family: var(--st-display) !important;
+  font-size: clamp(2.2rem, 4vw, 3.15rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.03em !important;
+  line-height: 1 !important;
+  color: #fffaf0 !important;
+}
+body.kova.editorial.studio .pf-bio {
+  margin-top: 8px !important;
+  max-width: 60ch;
+  color: var(--st-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+body.kova.editorial.studio .pf-bio a {
+  color: var(--st-gold-2) !important;
+  text-decoration-color: rgba(212, 175, 106, 0.45) !important;
+}
+body.kova.editorial.studio .pf-badges {
+  gap: 6px !important;
+  margin-top: 12px !important;
+  font-family: var(--st-mono) !important;
+  font-size: 7.5px !important;
+  letter-spacing: 0.08em !important;
+  color: var(--st-muted) !important;
+}
+body.kova.editorial.studio .pf-badges > span {
+  gap: 5px !important;
+  padding: 5px 9px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+}
+body.kova.editorial.studio .pf-side {
+  gap: 12px !important;
+  padding-bottom: 4px;
+}
+body.kova.editorial.studio .pf-actions {
+  gap: 8px !important;
+}
+body.kova.editorial.studio .pf-stats {
+  border: 1px solid var(--st-line) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+body.kova.editorial.studio .pf-stat {
+  padding: 9px 16px !important;
+  gap: 3px !important;
+}
+body.kova.editorial.studio .pf-stat + .pf-stat {
+  border-left: 1px solid var(--st-line) !important;
+}
+body.kova.editorial.studio .pf-stat b {
+  font-family: var(--st-display) !important;
+  font-size: 1.25rem !important;
+  font-weight: 400 !important;
+  color: var(--st-gold-2) !important;
+}
+body.kova.editorial.studio .pf-stat span {
+  font-family: var(--st-mono) !important;
+  font-size: 7px !important;
+  letter-spacing: 0.14em !important;
+  color: var(--st-dim) !important;
+}
+
+/* cartões laterais / secções */
+body.kova.editorial.studio .pf-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+body.kova.editorial.studio .pf-games,
+body.kova.editorial.studio .pf-mouse {
+  margin-bottom: 0 !important;
+  padding: 18px;
+  border: 1px solid var(--st-line);
+  border-radius: 20px;
+  background: var(--st-surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+}
+body.kova.editorial.studio .pf-games .nv-label,
+body.kova.editorial.studio .pf-mouse .nv-label {
+  margin: 0;
+  font-family: var(--st-mono);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--st-gold);
+}
+body.kova.editorial.studio .pf-games .pf-tiles {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 8px !important;
+  margin-top: 14px !important;
+}
+body.kova.editorial.studio .pf-games .pf-tile {
+  width: 100% !important;
+  height: 52px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 13px !important;
+  background: var(--st-surface-2) !important;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease !important;
+}
+body.kova.editorial.studio .pf-games .pf-tile:hover {
+  border-color: var(--st-gold-line) !important;
+  background: var(--st-gold-soft) !important;
+  transform: translateY(-1px);
+}
+body.kova.editorial.studio .pf-games .pf-tile img {
+  max-width: 28px;
+  max-height: 28px;
+  opacity: 0.95;
+}
+body.kova.editorial.studio .pf-games .pf-tile-abbr {
+  font-family: var(--st-mono) !important;
+  font-size: 8px !important;
+  color: var(--st-dim) !important;
+}
+body.kova.editorial.studio .pf-mouse .pf-mouse-card {
+  max-width: none !important;
+  margin-top: 14px !important;
+  padding: 12px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 16px !important;
+  background: var(--st-surface-2) !important;
+  grid-template-columns: 1fr 112px !important;
+  gap: 12px !important;
+}
+body.kova.editorial.studio .pf-mouse .pf-mouse-meta {
+  font-family: var(--st-mono) !important;
+  font-size: 7.5px !important;
+  letter-spacing: 0.1em !important;
+  color: var(--st-dim) !important;
+}
+body.kova.editorial.studio .pf-mouse .pf-mouse-nome {
+  margin-top: 7px !important;
+  font-family: var(--st-body);
+  font-size: 13px !important;
+  font-weight: 700;
+}
+body.kova.editorial.studio .pf-mouse .pf-mouse-img {
+  height: 82px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 12px !important;
+  background: #0b0c11 !important;
+}
+body.kova.editorial.studio .pf-mouse .pf-mouse-img img {
+  max-height: 70px !important;
+}
+
+/* cabeçalhos das secções */
+body.kova.editorial.studio .pf-section,
+body.kova.editorial.studio .pf-album {
+  margin-bottom: 0 !important;
+}
+body.kova.editorial.studio .pf-album {
+  padding: 20px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 22px !important;
+  background: var(--st-surface) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+}
+body.kova.editorial.studio .pf-section-head {
+  gap: 12px !important;
+  padding-bottom: 14px !important;
+  border-bottom: 1px solid var(--st-line) !important;
+  margin-bottom: 16px !important;
+}
+body.kova.editorial.studio .pf-section-head h2,
+body.kova.editorial.studio .pf-album h2,
+body.kova.editorial.studio .profile-style .page-container h2 {
+  font-family: var(--st-display) !important;
+  font-size: 1.75rem !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em !important;
+  color: #fbf7ef !important;
+}
+body.kova.editorial.studio .pf-section-count {
+  font-family: var(--st-mono) !important;
+  font-size: 8.5px !important;
+  letter-spacing: 0.1em !important;
+  color: var(--st-dim) !important;
+}
+body.kova.editorial.studio .pf-album .pf-section-count {
+  color: var(--st-muted) !important;
+}
+body.kova.editorial.studio .pf-album > .h-1 {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+body.kova.editorial.studio .pf-album > .h-1 > div {
+  background: linear-gradient(90deg, var(--st-gold), var(--st-gold-2)) !important;
+}
+body.kova.editorial.studio .pf-album .mt-4 {
+  margin-top: 16px !important;
+}
+body.kova.editorial.studio .pf-album button.relative {
+  border-color: var(--st-line) !important;
+  border-radius: 14px !important;
+  transition: border-color 0.18s ease, transform 0.18s ease !important;
+}
+body.kova.editorial.studio .pf-album button.relative:hover {
+  border-color: var(--st-gold-line) !important;
+  transform: translateY(-2px);
+}
+body.kova.editorial.studio .pf-section#publicacoes,
+body.kova.editorial.studio #publicacoes.pf-section {
+  padding: 20px;
+  border: 1px solid var(--st-line);
+  border-radius: 22px;
+  background: var(--st-surface);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+}
+body.kova.editorial.studio #publicacoes .glass {
+  background: var(--st-surface-2) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+body.kova.editorial.studio #publicacoes .glass select {
+  background: var(--st-surface) !important;
+}
+body.kova.editorial.studio #publicacoes .rounded-3xl.border-dashed {
+  border-color: var(--st-line-strong) !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.02) !important;
+}
+
+/* dock discreto */
+body.kova.editorial.studio .perfil-dock {
+  border: 1px solid var(--st-line) !important;
+  border-radius: 14px !important;
+  background: var(--st-surface) !important;
+  padding: 5px !important;
+}
+body.kova.editorial.studio .perfil-dock button {
+  border-radius: 10px !important;
+  font-family: var(--st-body) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  color: var(--st-muted) !important;
+}
+body.kova.editorial.studio .perfil-dock button:hover {
+  background: var(--st-gold-soft) !important;
+  color: var(--st-gold-2) !important;
+}
+
+@media (min-width: 1100px) {
+  body.kova.editorial.studio .profile-style > .page-container {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: 22px 24px;
+    align-items: start;
+  }
+  body.kova.editorial.studio .profile-style .pf-hero {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  body.kova.editorial.studio .profile-style .pf-aside {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+    align-self: start;
+  }
+  body.kova.editorial.studio .profile-style .pf-album {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+  }
+  body.kova.editorial.studio .profile-style #publicacoes {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: start;
+  }
+  body.kova.editorial.studio .profile-style .perfil-dock {
+    grid-column: 1;
+    grid-row: 4;
+    align-self: end;
+    margin: 0 !important;
+    width: fit-content !important;
+    max-width: 100%;
+  }
+}
+
+/* mobile */
+@media (max-width: 1099px) {
+  body.kova.editorial.studio .profile-style .pf-hero {
+    border-radius: 22px !important;
+  }
+  body.kova.editorial.studio .pf-cover {
+    height: 146px !important;
+  }
+  body.kova.editorial.studio .pf-cover-name {
+    font-size: 2.6rem !important;
+    right: 14px;
+  }
+  body.kova.editorial.studio .pf-main {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    gap: 14px !important;
+    padding: 0 16px 18px !important;
+    margin-top: -40px !important;
+  }
+  body.kova.editorial.studio .pf-avatar-wrap {
+    width: 78px !important;
+    height: 78px !important;
+    box-shadow: 0 0 0 4px var(--st-surface), 0 14px 28px rgba(0, 0, 0, 0.45) !important;
+  }
+  body.kova.editorial.studio .pf-name {
+    font-size: 2rem !important;
+  }
+  body.kova.editorial.studio .pf-bio {
+    font-size: 12px !important;
+    margin-top: 5px !important;
+  }
+  body.kova.editorial.studio .pf-badges {
+    margin-top: 8px !important;
+  }
+  body.kova.editorial.studio .pf-badges > span {
+    padding: 4px 7px;
+    font-size: 7px;
+  }
+  body.kova.editorial.studio .pf-side {
+    grid-column: 1 / -1 !important;
+    align-items: stretch !important;
+    gap: 10px !important;
+    padding-bottom: 0 !important;
+  }
+  body.kova.editorial.studio .pf-actions {
+    justify-content: flex-start !important;
+  }
+  body.kova.editorial.studio .pf-stats {
+    width: 100% !important;
+  }
+  body.kova.editorial.studio .pf-stat {
+    flex: 1;
+    align-items: center;
+    padding: 9px 6px !important;
+  }
+  body.kova.editorial.studio .pf-aside {
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  body.kova.editorial.studio .pf-games,
+  body.kova.editorial.studio .pf-mouse {
+    padding: 16px !important;
+    margin-bottom: 0 !important;
+    border-radius: 20px;
+  }
+  body.kova.editorial.studio .pf-games .pf-tiles {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px !important;
+  }
+  body.kova.editorial.studio .pf-games .pf-tile {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  body.kova.editorial.studio .pf-mouse .pf-mouse-card {
+    grid-template-columns: 1fr 110px !important;
+  }
+  body.kova.editorial.studio .pf-album,
+  body.kova.editorial.studio #publicacoes.pf-section {
+    padding: 16px !important;
+    border-radius: 20px !important;
+    margin-bottom: 14px !important;
+  }
+  body.kova.editorial.studio .pf-album .mt-4 {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  body.kova.editorial.studio .pf-album .mt-4::-webkit-scrollbar {
+    display: none;
+  }
+  body.kova.editorial.studio .pf-section-head h2,
+  body.kova.editorial.studio .pf-album h2 {
+    font-size: 1.5rem !important;
+  }
+  body.kova.editorial.studio .pf-music {
+    left: auto !important;
+    right: 10px !important;
+    bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+    max-width: calc(100vw - 20px) !important;
+    padding: 6px 8px !important;
+    border-radius: 14px !important;
+    z-index: 78 !important;
+  }
+  body.kova.editorial.studio .pf-music input[type='range'] {
+    width: 52px !important;
+  }
+  body.kova.editorial.studio .carta-flutuante {
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(90px + env(safe-area-inset-bottom)) !important;
+    transform: none !important;
+    z-index: 78 !important;
+    height: 36px !important;
+    border-radius: 999px !important;
+    border-color: var(--st-line-strong) !important;
+    background: rgba(17, 19, 26, 0.92) !important;
+  }
+  body.kova.editorial.studio .carta-flutuante:hover {
+    transform: none !important;
+  }
+  body.kova.editorial.studio .carta-flutuante svg {
+    color: var(--st-gold) !important;
+  }
+}
+
+/* ============================================================
+   DESIGN SYSTEM STUDIO — componentes formais
+   ------------------------------------------------------------
+   Tokens no topo do ficheiro. Documentação em docs/DESIGN-SYSTEM.md.
+   ============================================================ */
+
+/* ---------- Campos de formulário ---------- */
+body.kova.editorial.studio .st-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+body.kova.editorial.studio .st-label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  color: var(--st-text);
+  font-family: var(--st-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.005em;
+}
+body.kova.editorial.studio .st-req {
+  color: var(--st-gold);
+  font-weight: 800;
+}
+body.kova.editorial.studio .st-opcional {
+  color: var(--st-dim);
+  font-size: 12px;
+  font-weight: 500;
+}
+body.kova.editorial.studio .st-field :is(input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']), textarea, select) {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 1px solid var(--st-line-strong);
+  border-radius: var(--st-radius-sm);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--st-text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+body.kova.editorial.studio .st-field textarea {
+  min-height: 112px;
+  resize: vertical;
+}
+body.kova.editorial.studio .st-field :is(input, textarea, select)::placeholder {
+  color: var(--st-dim);
+  opacity: 0.9;
+}
+body.kova.editorial.studio .st-field :is(input, textarea, select):hover {
+  border-color: rgba(244, 238, 226, 0.28);
+}
+body.kova.editorial.studio .st-field :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--st-focus) !important;
+  outline-offset: 2px !important;
+  border-color: var(--st-gold-line) !important;
+  box-shadow: var(--st-focus-ring) !important;
+}
+body.kova.editorial.studio .st-field :is(input, textarea, select).st-input--error,
+body.kova.editorial.studio .st-field :is(input, textarea, select)[aria-invalid='true'] {
+  border-color: rgba(242, 163, 147, 0.8) !important;
+  background: var(--st-danger-soft) !important;
+}
+body.kova.editorial.studio .st-help {
+  margin: 0;
+  color: var(--st-dim);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+body.kova.editorial.studio .st-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: var(--st-danger);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+body.kova.editorial.studio .st-error::before {
+  content: '!';
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: var(--st-danger-soft);
+  border: 1px solid rgba(242, 163, 147, 0.5);
+  font-family: var(--st-mono);
+  font-size: 11px;
+  line-height: 1;
+}
+body.kova.editorial.studio .st-check-field {
+  gap: 6px;
+}
+body.kova.editorial.studio .st-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 36px;
+  color: var(--st-text);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+body.kova.editorial.studio .st-check input[type='checkbox'],
+body.kova.editorial.studio .st-check input[type='radio'] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--st-gold);
+}
+
+/* ---------- Modal acessível ---------- */
+body.kova.editorial.studio .st-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(4, 5, 8, 0.84);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+body.kova.editorial.studio .st-modal-box {
+  position: relative;
+  width: min(100%, 960px);
+  max-height: calc(100dvh - 40px);
+  padding: 24px;
+  overflow-y: auto;
+  border: 1px solid var(--st-line-strong);
+  border-radius: var(--st-radius-lg);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0) 30%),
+    var(--st-surface);
+  box-shadow: var(--st-shadow-lg);
+  outline: none;
+}
+body.kova.editorial.studio .st-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  min-height: 42px;
+  padding: 0;
+  border: 1px solid var(--st-line-strong);
+  border-radius: 999px;
+  background: rgba(9, 10, 14, 0.86);
+  color: var(--st-text);
+  cursor: pointer;
+  transition: border-color var(--st-ease), background var(--st-ease), color var(--st-ease);
+}
+body.kova.editorial.studio .st-modal-close:hover {
+  border-color: var(--st-gold-line);
+  background: var(--st-surface-3);
+  color: var(--st-gold-2);
+}
+
+/* ---------- Tabelas e classificações ---------- */
+body.kova.editorial.studio .st-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--st-line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.012);
+  -webkit-overflow-scrolling: touch;
+}
+body.kova.editorial.studio .st-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+body.kova.editorial.studio .st-table thead th {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--st-line-strong);
+  background: rgba(255, 255, 255, 0.032);
+  color: var(--st-dim);
+  font-family: var(--st-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .st-table tbody td {
+  padding: 12px 14px;
+  border-top: 1px solid var(--st-line);
+  vertical-align: middle;
+}
+body.kova.editorial.studio .st-table tbody tr:first-child td {
+  border-top: 0;
+}
+body.kova.editorial.studio .st-table tbody tr:hover td {
+  background: rgba(255, 255, 255, 0.028);
+}
+body.kova.editorial.studio .st-table :is(th, td).num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .st-table :is(th, td).center {
+  text-align: center;
+}
+body.kova.editorial.studio .st-table tbody td :is(strong, .font-black, .font-bold) {
+  color: var(--st-text);
+}
+body.kova.editorial.studio .st-table-wrap--compact .st-table {
+  min-width: 420px;
+}
+
+/* ---------- Catálogo de cartas ---------- */
+body.kova.editorial.studio .cartas-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+body.kova.editorial.studio .cartas-resumo-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--st-line);
+  border-radius: 18px;
+  background: var(--st-surface);
+  box-shadow: var(--st-shadow-sm);
+}
+body.kova.editorial.studio .cartas-resumo-ico {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--st-gold-line);
+  border-radius: 12px;
+  background: var(--st-gold-soft);
+  color: var(--st-gold-2);
+}
+body.kova.editorial.studio .cartas-resumo-item strong {
+  display: block;
+  font-family: var(--st-display);
+  font-size: 1.55rem;
+  font-weight: 400;
+  line-height: 1;
+  color: #fffaf0;
+}
+body.kova.editorial.studio .cartas-resumo-item small {
+  display: block;
+  margin-top: 4px;
+  color: var(--st-dim);
+  font-family: var(--st-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+body.kova.editorial.studio .cartas-ferramentas {
+  margin-bottom: 22px;
+  padding: 18px;
+  border: 1px solid var(--st-line);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 50%),
+    var(--st-surface);
+  box-shadow: var(--st-shadow-sm);
+}
+body.kova.editorial.studio .cartas-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(220px, 0.75fr);
+  gap: 16px;
+  align-items: start;
+}
+body.kova.editorial.studio .cartas-busca-caixa {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+body.kova.editorial.studio .cartas-busca-caixa input {
+  padding-left: 40px !important;
+  padding-right: 42px !important;
+}
+body.kova.editorial.studio .cartas-busca-ico {
+  position: absolute;
+  left: 13px;
+  color: var(--st-dim);
+  pointer-events: none;
+}
+body.kova.editorial.studio .cartas-busca-limpar {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--st-muted);
+  cursor: pointer;
+}
+body.kova.editorial.studio .cartas-busca-limpar:hover {
+  background: var(--st-gold-soft);
+  color: var(--st-gold-2);
+}
+body.kova.editorial.studio .cartas-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--st-line);
+}
+body.kova.editorial.studio .cartas-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.028);
+  color: var(--st-muted);
+  font-family: var(--st-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--st-ease), background var(--st-ease), color var(--st-ease);
+}
+body.kova.editorial.studio .cartas-filtro span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--st-dim);
+  font-family: var(--st-mono);
+  font-size: 11px;
+  line-height: 1;
+}
+body.kova.editorial.studio .cartas-filtro:hover {
+  border-color: var(--st-line-strong);
+  color: var(--st-text);
+}
+body.kova.editorial.studio .cartas-filtro[aria-pressed='true'] {
+  border-color: var(--st-gold-line);
+  background: var(--st-gold-soft);
+  color: var(--st-gold-2);
+}
+body.kova.editorial.studio .cartas-filtro[aria-pressed='true'] span {
+  background: rgba(217, 182, 116, 0.2);
+  color: var(--st-gold-2);
+}
+body.kova.editorial.studio .cartas-limpar {
+  margin-left: auto;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--st-gold-2);
+  font-family: var(--st-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+body.kova.editorial.studio .cartas-limpar:hover {
+  background: var(--st-gold-soft);
+}
+body.kova.editorial.studio .cartas-resultado {
+  margin: 12px 0 0;
+  color: var(--st-dim);
+  font-family: var(--st-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+body.kova.editorial.studio .st-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px 24px;
+  border: 1px dashed var(--st-line-strong);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.02);
+  text-align: center;
+}
+body.kova.editorial.studio .st-empty h2 {
+  margin: 0;
+  font-family: var(--st-display);
+  font-size: 1.9rem;
+  font-weight: 400;
+  color: #fbf7ef;
+}
+body.kova.editorial.studio .st-empty p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--st-muted);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+body.kova.editorial.studio .cartas-grade {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body.kova.editorial.studio .cartas-grade--mobile {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+body.kova.editorial.studio .cartas-grade--desktop {
+  display: none;
+}
+body.kova.editorial.studio .carta-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+body.kova.editorial.studio .carta-thumb-arte {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 380 / 492;
+  overflow: hidden;
+  border: 1px solid var(--st-line);
+  border-radius: 16px;
+  background: #0b0c10;
+  box-shadow: var(--st-shadow-sm);
+  transition: border-color var(--st-ease), transform var(--st-ease);
+}
+body.kova.editorial.studio .carta-thumb-escala {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 380px;
+  transform-origin: top left;
+  transform: scale(calc((100vw - 44px) / 760));
+  pointer-events: none;
+}
+body.kova.editorial.studio .carta-thumb-arte .profile-card {
+  box-shadow: none !important;
+  transform: none !important;
+}
+body.kova.editorial.studio .carta-thumb:hover .carta-thumb-arte,
+body.kova.editorial.studio .carta-thumb:focus-visible .carta-thumb-arte {
+  border-color: var(--carta-cor, var(--st-gold-line));
+  transform: translateY(-2px);
+}
+body.kova.editorial.studio .carta-thumb:focus-visible {
+  outline: 2px solid var(--st-focus) !important;
+  outline-offset: 4px !important;
+  border-radius: 16px;
+}
+body.kova.editorial.studio .carta-thumb-online {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  padding: 4px 8px;
+  border: 1px solid rgba(138, 219, 178, 0.35);
+  border-radius: 999px;
+  background: rgba(9, 10, 14, 0.82);
+  color: var(--st-ok);
+  font-family: var(--st-mono);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+body.kova.editorial.studio .carta-thumb-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 3px 2px;
+}
+body.kova.editorial.studio .carta-thumb-nome {
+  overflow: hidden;
+  color: var(--st-text);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .carta-thumb-estilo {
+  overflow: hidden;
+  color: var(--st-dim);
+  font-family: var(--st-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .carta-catalogo-item {
+  min-width: 0;
+}
+body.kova.editorial.studio .carta-catalogo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 12px;
+  overflow: hidden;
+  border: 1px solid var(--st-line);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 32%),
+    var(--st-surface);
+  box-shadow: var(--st-shadow-sm);
+  transition: border-color var(--st-ease), transform var(--st-ease);
+}
+body.kova.editorial.studio .carta-catalogo::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--carta-cor, var(--st-gold)), transparent);
+  opacity: 0.65;
+}
+body.kova.editorial.studio .carta-catalogo:hover {
+  border-color: var(--st-line-strong);
+  transform: translateY(-2px);
+}
+body.kova.editorial.studio .carta-catalogo-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+body.kova.editorial.studio .carta-catalogo-btn:focus-visible {
+  outline: 2px solid var(--st-focus) !important;
+  outline-offset: 3px !important;
+}
+body.kova.editorial.studio .carta-catalogo-btn .profile-card {
+  box-shadow: none !important;
+  transform: none !important;
+}
+body.kova.editorial.studio .carta-catalogo-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px 2px;
+}
+body.kova.editorial.studio .carta-catalogo-ident {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+body.kova.editorial.studio .carta-catalogo-ident strong {
+  overflow: hidden;
+  color: var(--st-text);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .carta-catalogo-ident span {
+  overflow: hidden;
+  color: var(--st-dim);
+  font-family: var(--st-mono);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .carta-catalogo-ver {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 6px;
+  color: var(--st-gold-2);
+  font-family: var(--st-mono);
+  font-size: 11px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+/* modal da carta (catálogo + álbum) */
+body.kova.editorial.studio .st-modal-box.carta-modal-box {
+  width: min(100%, 960px);
+  padding: 24px;
+}
+body.kova.editorial.studio .carta-modal-conteudo {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: 30px;
+  align-items: center;
+}
+body.kova.editorial.studio .carta-modal-arte {
+  min-width: 0;
+  padding-right: 8px;
+}
+body.kova.editorial.studio .carta-modal-arte .profile-card {
+  transform: none !important;
+}
+body.kova.editorial.studio .carta-modal-info {
+  min-width: 0;
+  padding: 10px 8px 10px 0;
+}
+body.kova.editorial.studio .carta-modal-eyebrow {
+  margin: 0 0 8px;
+  color: var(--st-gold);
+  font-family: var(--st-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+body.kova.editorial.studio .carta-modal-info h2 {
+  margin: 0;
+  font-family: var(--st-display) !important;
+  font-size: clamp(2.1rem, 4vw, 3rem) !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  color: #fffaf0 !important;
+  overflow-wrap: anywhere;
+}
+body.kova.editorial.studio .carta-modal-sub {
+  margin: 10px 0 0;
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+body.kova.editorial.studio .carta-modal-dados {
+  display: grid;
+  gap: 1px;
+  margin: 20px 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--st-line);
+  border-radius: 14px;
+  background: var(--st-line);
+}
+body.kova.editorial.studio .carta-modal-dados > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 14px;
+  background: var(--st-surface-2);
+}
+body.kova.editorial.studio .carta-modal-dados dt {
+  color: var(--st-dim);
+  font-family: var(--st-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+body.kova.editorial.studio .carta-modal-dados dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--st-text);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: right;
+}
+body.kova.editorial.studio .carta-modal-cor {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+body.kova.editorial.studio .carta-modal-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* ---------- Álbum de cartas (perfil) ---------- */
+body.kova.editorial.studio .pf-album {
+  padding: 20px !important;
+  border: 1px solid var(--st-line) !important;
+  border-radius: 22px !important;
+  background: var(--st-surface) !important;
+  box-shadow: var(--st-shadow-sm) !important;
+}
+body.kova.editorial.studio .pf-album-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--st-line);
+}
+body.kova.editorial.studio .pf-album-titulo-bloco {
+  min-width: 0;
+}
+body.kova.editorial.studio .pf-album-eyebrow {
+  margin: 0 0 6px;
+  color: var(--st-gold);
+  font-family: var(--st-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+body.kova.editorial.studio .pf-album h2 {
+  margin: 0;
+  font-family: var(--st-display) !important;
+  font-size: 1.8rem !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.02em !important;
+  line-height: 1.05 !important;
+  color: #fbf7ef !important;
+}
+body.kova.editorial.studio .pf-album-sub {
+  margin: 8px 0 0;
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+body.kova.editorial.studio .pf-album-progresso {
+  display: flex;
+  flex: 0 0 170px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+body.kova.editorial.studio .pf-album-pct {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+body.kova.editorial.studio .pf-album-pct strong {
+  font-family: var(--st-display);
+  font-size: 1.9rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--st-gold-2);
+}
+body.kova.editorial.studio .pf-album-pct span {
+  color: var(--st-dim);
+  font-family: var(--st-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+body.kova.editorial.studio .pf-album-barra {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+body.kova.editorial.studio .pf-album-barra span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--st-gold), var(--st-gold-2));
+}
+body.kova.editorial.studio .pf-album-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+body.kova.editorial.studio .pf-album-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid var(--st-line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--st-muted);
+  font-family: var(--st-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+body.kova.editorial.studio .pf-album-chip--valor {
+  border-color: var(--st-gold-line);
+  background: var(--st-gold-soft);
+  color: var(--st-gold-2);
+}
+body.kova.editorial.studio .pf-album-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 132px);
+  justify-content: flex-start;
+  gap: 14px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+body.kova.editorial.studio .pf-album-carta {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+body.kova.editorial.studio .pf-album-carta-arte {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 176px;
+  overflow: hidden;
+  border: 1px solid var(--st-line);
+  border-radius: 13px;
+  background: #0b0c10;
+  transition: border-color var(--st-ease), transform var(--st-ease);
+}
+body.kova.editorial.studio .pf-album-carta-escala {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 380px;
+  transform: scale(0.3474);
+  transform-origin: top left;
+  pointer-events: none;
+}
+body.kova.editorial.studio .pf-album-carta-escala .profile-card {
+  box-shadow: none !important;
+  transform: none !important;
+}
+body.kova.editorial.studio .pf-album-carta:hover .pf-album-carta-arte,
+body.kova.editorial.studio .pf-album-carta:focus-visible .pf-album-carta-arte {
+  border-color: var(--carta-cor, var(--st-gold-line));
+  transform: translateY(-2px);
+}
+body.kova.editorial.studio .pf-album-carta:focus-visible {
+  outline: 2px solid var(--st-focus) !important;
+  outline-offset: 4px !important;
+  border-radius: 13px;
+}
+body.kova.editorial.studio .pf-album-equipada {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  z-index: 2;
+  padding: 4px 7px;
+  border: 1px solid var(--st-gold-line);
+  border-radius: 999px;
+  background: rgba(9, 10, 14, 0.86);
+  color: var(--st-gold-2);
+  font-family: var(--st-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+body.kova.editorial.studio .pf-album-carta-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 2px 0;
+}
+body.kova.editorial.studio .pf-album-carta-meta strong {
+  overflow: hidden;
+  color: var(--st-text);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .pf-album-carta-meta small {
+  overflow: hidden;
+  color: var(--st-dim);
+  font-family: var(--st-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .pf-album-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+body.kova.editorial.studio .pf-album-slot-arte {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 176px;
+  border: 1px dashed var(--st-line-strong);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.018);
+  color: var(--st-dim);
+}
+body.kova.editorial.studio .pf-album-slot--mais .pf-album-slot-arte {
+  border-style: solid;
+  background: var(--st-gold-soft);
+  color: var(--st-gold);
+}
+body.kova.editorial.studio .pf-album-slot-txt {
+  padding: 0 2px;
+  color: var(--st-dim);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+body.kova.editorial.studio .pf-album-completo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(138, 219, 178, 0.28);
+  border-radius: 14px;
+  background: rgba(138, 219, 178, 0.07);
+  color: var(--st-ok);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+body.kova.editorial.studio .pf-album-nota {
+  margin: 0;
+  color: var(--st-dim);
+  font-size: 13px;
+}
+body.kova.editorial.studio .pf-album--vazio {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  min-height: 170px;
+}
+body.kova.editorial.studio .pf-album-esqueleto {
+  width: 55%;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.055);
+}
+body.kova.editorial.studio .pf-album-esqueleto--curto {
+  width: 34%;
+  height: 12px;
+}
+
+/* ---------- Legibilidade e contraste (auditoria Studio) ---------- */
+body.kova.editorial.studio :is(
+  .text-\[7px\],
+  .text-\[8px\],
+  .text-\[8\.5px\],
+  .text-\[9px\],
+  .text-\[9\.5px\],
+  .text-\[10px\],
+  .text-\[10\.5px\]
+) {
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+body.kova.editorial.studio .text-\[11px\],
+body.kova.editorial.studio .text-\[11\.5px\] {
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+body.kova.editorial.studio .eyebrow,
+body.kova.editorial.studio .page-eyebrow,
+body.kova.editorial.studio .pf-eyebrow,
+body.kova.editorial.studio .pf-badges,
+body.kova.editorial.studio .pf-stat span,
+body.kova.editorial.studio .pf-section-count,
+body.kova.editorial.studio .pf-mouse .pf-mouse-meta,
+body.kova.editorial.studio .pf-mouse .pf-mouse-meta,
+body.kova.editorial.studio .m-tab-txt,
+body.kova.editorial.studio .m-card-top,
+body.kova.editorial.studio .m-cards-link,
+body.kova.editorial.studio .m-section-head a,
+body.kova.editorial.studio .m-row-tag,
+body.kova.editorial.studio .tut-imagem figcaption,
+body.kova.editorial.studio .tut-nota,
+body.kova.editorial.studio .g6n-card-kicker,
+body.kova.editorial.studio .radio-locaus-toggle-txt strong,
+body.kova.editorial.studio .radio-locaus-toggle-txt small,
+body.kova.editorial.studio .radio-locaus-toggle-acao,
+body.kova.editorial.studio .page-badge,
+body.kova.editorial.studio .m-hero-label,
+body.kova.editorial.studio .m-amount + .m-cur,
+body.kova.editorial.studio .m-action,
+body.kova.editorial.studio .pf-games .nv-label,
+body.kova.editorial.studio .pf-mouse .nv-label {
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+}
+body.kova.editorial.studio .m-tab-txt {
+  font-size: 11px !important;
+  letter-spacing: 0 !important;
+}
+body.kova.editorial.studio .pf-badges > span {
+  padding: 5px 9px !important;
+}
+body.kova.editorial.studio :is(.text-gray-500, .text-zinc-500, .text-gray-600, .text-zinc-600, .text-gray-700, .text-zinc-700, .text-gray-800) {
+  color: var(--st-dim) !important;
+}
+body.kova.editorial.studio :is(.text-gray-400, .text-zinc-400) {
+  color: var(--st-muted) !important;
+}
+body.kova.editorial.studio :is(a, button, summary, [role='button'], [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid var(--st-focus) !important;
+  outline-offset: 3px !important;
+}
+body.kova.editorial.studio :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--st-focus) !important;
+  outline-offset: 2px !important;
+  box-shadow: var(--st-focus-ring) !important;
+}
+body.kova.editorial.studio .sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+body.kova.editorial.studio .ui-btn,
+body.kova.editorial.studio button.ui-btn {
+  min-height: 44px;
+}
+body.kova.editorial.studio :is(a, button)[disabled],
+body.kova.editorial.studio .ui-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+/* Cartas — responsivo */
+@media (min-width: 480px) and (max-width: 767px) {
+  body.kova.editorial.studio .cartas-grade--mobile {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  body.kova.editorial.studio .carta-thumb-escala {
+    transform: scale(calc((100vw - 56px) / 1140));
+  }
+}
+@media (min-width: 768px) {
+  body.kova.editorial.studio .cartas-grade--mobile {
+    display: none;
+  }
+  body.kova.editorial.studio .cartas-grade--desktop {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+@media (min-width: 1280px) {
+  body.kova.editorial.studio .cartas-grade--desktop {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+@media (max-width: 767px) {
+  body.kova.editorial.studio .cartas-resumo {
+    gap: 8px;
+  }
+  body.kova.editorial.studio .cartas-resumo-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+  }
+  body.kova.editorial.studio .cartas-resumo-item strong {
+    font-size: 1.35rem;
+  }
+  body.kova.editorial.studio .cartas-resumo-item small {
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+  }
+  body.kova.editorial.studio .cartas-linha {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  body.kova.editorial.studio .cartas-ferramentas {
+    padding: 15px;
+    border-radius: 20px;
+  }
+  body.kova.editorial.studio .cartas-limpar {
+    margin-left: 0;
+  }
+  body.kova.editorial.studio .carta-modal-conteudo,
+  body.kova.editorial.studio .carta-modal-conteudo--album {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  body.kova.editorial.studio .carta-modal-arte {
+    max-width: 320px;
+    margin: 0 auto;
+    padding: 0;
+  }
+  body.kova.editorial.studio .carta-modal-info {
+    padding: 0;
+  }
+  body.kova.editorial.studio .st-modal-box.carta-modal-box {
+    padding: 18px;
+    border-radius: 20px;
+  }
+  body.kova.editorial.studio .pf-album-head {
+    flex-direction: column;
+    gap: 14px;
+  }
+  body.kova.editorial.studio .pf-album-progresso {
+    flex: 0 0 auto;
+    width: 100%;
+    align-items: flex-start;
+  }
+  body.kova.editorial.studio .pf-album-grade {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+  body.kova.editorial.studio .pf-album-slot-arte,
+  body.kova.editorial.studio .pf-album-carta-arte {
+    height: 164px;
+  }
+  body.kova.editorial.studio .pf-album-carta-escala {
+    transform: scale(0.322);
+  }
+  body.kova.editorial.studio .st-modal-box {
+    padding: 18px;
+    border-radius: 20px;
+  }
+}
+@media (max-width: 420px) {
+  body.kova.editorial.studio .cartas-grade--mobile {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  body.kova.editorial.studio .carta-thumb-escala {
+    transform: scale(calc((100vw - 42px) / 760));
+  }
+}
+@media (prefers-contrast: more) {
+  body.kova.editorial.studio {
+    --st-muted: #ddd8cf;
+    --st-dim: #b7b2aa;
+    --st-line: rgba(244, 238, 226, 0.22);
+    --st-line-strong: rgba(244, 238, 226, 0.38);
+  }
+}
+
+/* ---------- Complementos dos componentes de formulário ---------- */
+body.kova.editorial.studio .st-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+body.kova.editorial.studio .st-password-wrap input {
+  width: 100%;
+}
+body.kova.editorial.studio .st-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--st-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+body.kova.editorial.studio .st-password-toggle:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--st-gold-2);
+}
+body.kova.editorial.studio .st-modal-box.auth-modal-box {
+  width: min(100%, 450px);
+  padding: 24px;
+}
+body.kova.editorial.studio .st-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+body.kova.editorial.studio .st-sort:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--st-text);
+}
+body.kova.editorial.studio .st-table :is(th, td).text-right {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .pub-comentario-form {
+  display: grid;
+  grid-template-columns: minmax(140px, 190px) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+}
+body.kova.editorial.studio .pub-comentario-form > .ui-btn {
+  margin-top: 29px;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .clip-tempo-linha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+body.kova.editorial.studio .chat-composer .st-help {
+  font-size: 12px;
+}
+body.kova.editorial.studio .radio-locaus-toggle-txt small {
+  font-size: 12px !important;
+}
+@media (max-width: 640px) {
+  body.kova.editorial.studio .pub-comentario-form {
+    grid-template-columns: 1fr;
+  }
+  body.kova.editorial.studio .pub-comentario-form > .ui-btn {
+    margin-top: 0;
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ---------- Auditoria de legibilidade: pisos mínimos (Studio) ---------- */
+body.kova.editorial.studio footer p,
+body.kova.editorial.studio .ui-btn-sm,
+body.kova.editorial.studio .ui-tab,
+body.kova.editorial.studio .tab-texto,
+body.kova.editorial.studio .page-nota,
+body.kova.editorial.studio .carta-thumb-estilo,
+body.kova.editorial.studio .carta-thumb-online,
+body.kova.editorial.studio .carta-catalogo-ident span,
+body.kova.editorial.studio .carta-catalogo-ver,
+body.kova.editorial.studio .carta-modal-eyebrow,
+body.kova.editorial.studio .carta-modal-dados dt,
+body.kova.editorial.studio .carta-modal-sub,
+body.kova.editorial.studio .cartas-resultado,
+body.kova.editorial.studio .cartas-resumo-item small,
+body.kova.editorial.studio .cartas-filtro span,
+body.kova.editorial.studio .pf-album-eyebrow,
+body.kova.editorial.studio .pf-album-pct span,
+body.kova.editorial.studio .pf-album-chip,
+body.kova.editorial.studio .pf-album-slot-txt,
+body.kova.editorial.studio .pf-album-carta-meta small {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+body.kova.editorial.studio .pf-album-equipada,
+body.kova.editorial.studio .pf-album-carta-meta strong {
+  font-size: 11.5px !important;
+}
+body.kova.editorial.studio footer p {
+  letter-spacing: 0.12em !important;
+}
+body.kova.editorial.studio .radio-locaus-shell :is(small, .radio-locaus-live, .radio-locaus-nome-estacao) {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.04em !important;
+}
+body.kova.editorial.studio .radio-locaus-shell .radio-locaus-live {
+  letter-spacing: 0.08em !important;
+}
+body.kova.editorial.studio .ui-tab,
+body.kova.editorial.studio .tab-texto {
+  min-height: 40px;
+}
+body.kova.editorial.studio .tab-texto {
+  display: inline-flex;
+  align-items: center;
+}
+body.kova.editorial.studio .ui-btn-sm {
+  min-height: 40px;
+  padding-inline: 14px !important;
+}
+body.kova.editorial.studio .st-field input[type='search'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+body.kova.editorial.studio .st-field input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}
+
+body.kova.editorial.studio .radio-locaus-shell :is(
+  .radio-locaus-genero,
+  .radio-locaus-seguinte,
+  .radio-locaus-tempos,
+  .radio-locaus-tempos span,
+  .radio-locaus-lista small,
+  .radio-locaus-lista button,
+  .radio-locaus-lista span
+) {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+body.kova.editorial.studio .novo-tag,
+body.kova.editorial.studio .ui-chip {
+  font-size: 12px !important;
+  line-height: 1.2 !important;
+  padding: 4px 9px !important;
+  letter-spacing: 0.04em !important;
+}
+body.kova.editorial.studio .perfil-dock button,
+body.kova.editorial.studio .perfil-dock button span,
+body.kova.editorial.studio .carta-flutuante span {
+  font-size: 12px !important;
+}
+
+body.kova.editorial.studio .st-modal-box.carta-modal-box--perfil {
+  width: min(100%, 460px);
+  padding: 20px;
+}
+body.kova.editorial.studio .carta-perfil-modal {
+  width: min(78vw, 380px);
+  max-width: 100%;
+  margin: 0 auto;
+  padding-top: 6px;
+}
+body.kova.editorial.studio .radio-locaus-lista-btn,
+body.kova.editorial.studio .radio-locaus-lista-btn span {
+  font-size: 12px !important;
+}
+
+body.kova.editorial.studio .g6m-back,
+body.kova.editorial.studio .tut-imagem-lupa,
+body.kova.editorial.studio .tut-btn,
+body.kova.editorial.studio .mk-chip,
+body.kova.editorial.studio .mk-chip-dim,
+body.kova.editorial.studio .mk-alta-tag,
+body.kova.editorial.studio .mk-alta-nome,
+body.kova.editorial.studio .mk-alta-var,
+body.kova.editorial.studio .mk-total {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+body.kova.editorial.studio .ui-tab,
+body.kova.editorial.studio .ui-btn-sm,
+body.kova.editorial.studio .tab-texto {
+  min-height: 44px;
+}
+body.kova.editorial.studio .cartas-filtro {
+  min-height: 42px;
+}
+@media (max-width: 1023px) {
+  body.kova.editorial.studio .cartas-filtro,
+  body.kova.editorial.studio .st-modal-close,
+  body.kova.editorial.studio .st-password-toggle {
+    min-height: 44px;
+  }
+  body.kova.editorial.studio .st-password-toggle {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ============================================================
+   MARCA — logótipo em fotografia (01 carro/sandwich)
+   ============================================================ */
+body.kova.editorial.studio .brand-mark {
+  display: block;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--st-gold-line);
+  border-radius: 11px;
+  object-fit: cover;
+  object-position: center;
+  background: var(--st-surface-2);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+body.kova.editorial.studio .brand-mark--sm {
+  flex-basis: 30px;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+body.kova.editorial.studio .lv-brand {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0 !important;
+}
+body.kova.editorial.studio .m-brand {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0 !important;
+  white-space: nowrap;
+}
+body.kova.editorial.studio .brand-mark {
+  margin-right: 9px;
+}
+body.kova.editorial.studio .brand-mark--sm {
+  margin-right: 7px;
+}
+body.kova.editorial.studio .mapa-top .lv-brand {
+  gap: 0 !important;
+}
+body.kova.editorial.studio .auth-brand-logo {
+  width: 72px;
+  height: 72px;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid var(--st-gold-line);
+  border-radius: 20px;
+  background: var(--st-surface-2);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+body.kova.editorial.studio .auth-brand-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  object-fit: cover;
+}
+@media (max-width: 1023px) {
+  body.kova.editorial.studio .brand-mark--sm {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+}

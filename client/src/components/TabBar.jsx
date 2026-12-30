@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 
 /* ============================================================
    Barra de abas em "segmented control" (estilo iOS): uma pista

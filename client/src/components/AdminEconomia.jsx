@@ -73,7 +73,7 @@ export default function AdminEconomia() {
           erro
         ) : (
           <>
-            <Loader2 className="mr-2 h-5 w-5 animate-spin" /> A calcular a economia…
+            <Loader2 className="mr-2 h-5 w-5 " /> A calcular a economia…
           </>
         )}
       </div>
@@ -173,41 +173,54 @@ export default function AdminEconomia() {
               Valor positivo dá moedas; negativo retira. Fica registado no extrato com o motivo.
             </p>
 
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <select
-                value={userId}
-                onChange={(e) => setUserId(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
-              >
-                <option value="">Escolher membro…</option>
-                {users.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.username}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="number"
-                value={valor}
-                onChange={(e) => setValor(e.target.value)}
-                placeholder="Ex.: 50 ou -20"
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
-              />
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <div className="st-field">
+                <label className="st-label" htmlFor="admin-eco-membro">Membro</label>
+                <select
+                  id="admin-eco-membro"
+                  value={userId}
+                  onChange={(e) => setUserId(e.target.value)}
+                >
+                  <option value="">Escolher membro…</option>
+                  {users.map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.username}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="st-field">
+                <label className="st-label" htmlFor="admin-eco-valor">Quantidade de moedas</label>
+                <input
+                  id="admin-eco-valor"
+                  type="number"
+                  value={valor}
+                  onChange={(e) => setValor(e.target.value)}
+                  placeholder="Ex.: 50 ou -20"
+                  aria-describedby="admin-eco-valor-ajuda"
+                />
+                <p id="admin-eco-valor-ajuda" className="st-help">Positivo dá moedas; negativo retira.</p>
+              </div>
             </div>
-            <input
-              type="text"
-              value={motivo}
-              onChange={(e) => setMotivo(e.target.value)}
-              placeholder="Motivo (ex.: prémio do torneio)"
-              className="mt-2 w-full rounded-xl border border-white/10 bg-black/40 px-3 py-2 text-sm text-white"
-            />
+            <div className="st-field mt-3">
+              <label className="st-label" htmlFor="admin-eco-motivo">Motivo</label>
+              <input
+                id="admin-eco-motivo"
+                type="text"
+                value={motivo}
+                onChange={(e) => setMotivo(e.target.value)}
+                placeholder="Ex.: prémio do torneio"
+                aria-describedby="admin-eco-motivo-ajuda"
+              />
+              <p id="admin-eco-motivo-ajuda" className="st-help">Fica registado no extrato do membro.</p>
+            </div>
             <button
               type="button"
               onClick={aplicar}
               disabled={busy}
               className="ui-btn ui-btn-primary ui-btn-sm mt-2 w-full justify-center"
             >
-              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Coins className="h-4 w-4" />}
+              {busy ? <Loader2 className="h-4 w-4 " /> : <Coins className="h-4 w-4" />}
               Aplicar
             </button>
           </div>

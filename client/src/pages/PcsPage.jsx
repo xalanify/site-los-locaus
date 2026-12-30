@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   Cpu,
   Monitor,
@@ -270,7 +270,7 @@ function TerminalPassos({ passos, aCorrer }) {
   return (
     <div className="scroll-forte max-h-52 overflow-y-auto rounded-xl border border-emerald-500/20 bg-black/70 p-3 font-mono text-[12px] leading-relaxed">
       <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400/80">
-        <span className={`h-2 w-2 rounded-full ${aCorrer ? 'animate-pulse bg-emerald-400' : 'bg-gray-600'}`} />
+        <span className={`h-2 w-2 rounded-full ${aCorrer ? 'bg-emerald-400' : 'bg-gray-600'}`} />
         PowerShell
       </div>
       <ul className="space-y-0.5">
@@ -565,7 +565,7 @@ export default function PcsPage({ isAdmin = false, embedded = false }) {
               disabled={aLigarApp}
               className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-black text-black transition-colors hover:bg-emerald-400 disabled:opacity-60"
             >
-              {aLigarApp ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {aLigarApp ? <Loader2 className="h-4 w-4 " /> : <Download className="h-4 w-4" />}
               {aLigarApp ? 'A preparar…' : 'Ligar este PC'}
             </button>
           </motion.div>
@@ -587,23 +587,23 @@ export default function PcsPage({ isAdmin = false, embedded = false }) {
 
           {!carregado ? (
             <div className="flex items-center justify-center gap-3 py-10 text-sm text-gray-400">
-              <RefreshCcw className="h-4 w-4 animate-spin text-zinc-400" /> A carregar specs…
+              <RefreshCcw className="h-4 w-4 text-zinc-400" /> A carregar specs…
             </div>
           ) : lista.length === 0 ? (
             <div className="py-10 text-center text-sm text-gray-400">
               Ainda sem specs tuas. Liga este PC ao site com o LOCAUS-PC.bat para as ler.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-left text-sm sm:min-w-[720px]">
+            <div className="st-table-wrap" style={{ border: 0, borderRadius: 0 }}>
+              <table className="st-table min-w-[720px]">
                 <thead>
-                  <tr className="text-[11px] uppercase tracking-wider text-gray-400">
-                    <th className="px-4 py-2.5 font-bold">Membro</th>
-                    <th className="px-4 py-2.5 font-bold">Sistema</th>
-                    <th className="px-4 py-2.5 font-bold">CPU</th>
-                    <th className="px-4 py-2.5 font-bold">RAM</th>
-                    <th className="px-4 py-2.5 font-bold">Placa gráfica</th>
-                    <th className="px-4 py-2.5 text-right font-bold">Estado</th>
+                  <tr>
+                    <th scope="col">Membro</th>
+                    <th scope="col">Sistema</th>
+                    <th scope="col">CPU</th>
+                    <th scope="col">RAM</th>
+                    <th scope="col">Placa gráfica</th>
+                    <th scope="col" className="num">Estado</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -614,11 +614,19 @@ export default function PcsPage({ isAdmin = false, embedded = false }) {
                       <Fragment key={s.user_id}>
                         <tr
                           onClick={() => setAberto(expandido ? null : s.user_id)}
-                          className={`cursor-pointer border-t border-white/5 transition-colors hover:bg-white/5 ${
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault()
+                              setAberto(expandido ? null : s.user_id)
+                            }
+                          }}
+                          tabIndex={0}
+                          aria-expanded={expandido}
+                          className={`cursor-pointer transition-colors hover:bg-white/5 ${
                             expandido ? 'bg-white/5' : ''
                           }`}
                         >
-                          <td className="px-4 py-3">
+                          <td >
                             <span className="flex items-center gap-2">
                               <AvatarImg
                                 src={s.avatar_url}
@@ -628,8 +636,8 @@ export default function PcsPage({ isAdmin = false, embedded = false }) {
                               <span className="font-bold text-white">{s.username}</span>
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-gray-300">{s.os || '—'}</td>
-                          <td className="px-4 py-3 text-gray-300">
+                          <td className="text-gray-300">{s.os || '—'}</td>
+                          <td className="text-gray-300">
                             {av?.cpu?.relogio_mhz ? (
                               <span className="font-black text-white">
                                 {ghz(av.cpu.relogio_mhz)}
@@ -638,7 +646,7 @@ export default function PcsPage({ isAdmin = false, embedded = false }) {
                               '—'
                             )}
                           </td>
-                          <td className="px-4 py-3 text-gray-300">
+                          <td className="text-gray-300">
                             {av?.ram?.aplicada_mhz ? (
                               <>
                                 <span className="font-black text-white">
@@ -655,10 +663,10 @@ export default function PcsPage({ isAdmin = false, embedded = false }) {
                               '—'
                             )}
                           </td>
-                          <td className="max-w-[220px] truncate px-4 py-3 text-gray-300">
+                          <td className="max-w-[240px] truncate text-gray-300">
                             {s.gpu || '—'}
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="num">
                             <span className="inline-flex items-center gap-1.5">
                               {badgeDe(s)}
                               <ChevronDown
@@ -671,7 +679,7 @@ export default function PcsPage({ isAdmin = false, embedded = false }) {
                         {/* detalhe da máquina */}
                         {expandido && (
                           <tr>
-                            <td colSpan={7} className="bg-black/40 px-4 py-4">
+                            <td colSpan={6} className="bg-black/40 px-4 py-4">
                               <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                                 <div className="space-y-1.5">
                                   <p className="mb-2 text-[11px] font-black uppercase tracking-wider text-gray-400">
@@ -738,7 +746,7 @@ export default function PcsPage({ isAdmin = false, embedded = false }) {
                 disabled={lendo}
                 className="flex items-center gap-2 rounded-full bg-emerald-500 px-5 py-2.5 text-sm font-black text-black transition-colors hover:bg-emerald-400 disabled:opacity-60"
               >
-                <RefreshCcw className={`h-4 w-4 ${lendo ? 'animate-spin' : ''}`} />
+                <RefreshCcw className={`h-4 w-4 ${lendo ? '' : ''}`} />
                 {lendo ? 'A ler o PC…' : 'Ler o meu PC agora'}
               </button>
             )}
@@ -749,7 +757,7 @@ export default function PcsPage({ isAdmin = false, embedded = false }) {
             <div className="mt-4 rounded-xl border border-white/10 bg-white/5 px-4 py-3">
               {bench.aCorrer ? (
                 <p className="flex items-center gap-2 text-[13px] font-bold text-gray-300">
-                  <Activity className="h-4 w-4 animate-pulse text-zinc-400" />
+                  <Activity className="h-4 w-4 text-zinc-400" />
                   A medir a CPU (single-thread e multi-thread)… não corras outras coisas.
                 </p>
               ) : bench.resultado ? (
@@ -812,7 +820,7 @@ export default function PcsPage({ isAdmin = false, embedded = false }) {
               disabled={saude.aCarregar}
               className="ui-btn ui-btn-primary"
             >
-              <Activity className={`h-4 w-4 ${saude.aCarregar ? 'animate-pulse' : ''}`} />
+              <Activity className={`h-4 w-4 ${saude.aCarregar ? '' : ''}`} />
               {saude.aCarregar ? 'A ler…' : saude.dados ? 'Atualizar saúde' : 'Ver saúde do PC'}
             </button>
           </div>

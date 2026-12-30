@@ -118,6 +118,7 @@ export default function Mapa({ open, onClose, user, isAdmin = false, onLogout })
       <div className="mapa-shell">
         <header className="mapa-top">
           <Link to="/" className="lv-brand" onClick={onClose}>
+            <img className="brand-mark brand-mark--sm" src="/logo-mark.png?v=1" alt="" width="30" height="30" />
             locaus<span>.</span>
           </Link>
           <span className="mapa-title">Menu</span>

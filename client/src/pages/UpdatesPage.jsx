@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { Trophy, Users, Loader2 } from 'lucide-react'
 import { BADGES, BadgeGem, OVERCLOCK_BADGES, STREAK_BADGE } from '../components/BadgeGem'
 import { authHeaders } from '../lib/auth'
@@ -96,7 +96,7 @@ export default function UpdatesPage() {
 
         {loading && (
           <div className="flex items-center gap-2 text-sm text-gray-500">
-            <Loader2 className="h-4 w-4 animate-spin" /> a carregar detentores…
+            <Loader2 className="h-4 w-4 " /> a carregar detentores…
           </div>
         )}
 

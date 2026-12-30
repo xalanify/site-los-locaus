@@ -60,7 +60,7 @@ export default function EnigmasPage() {
 
         {!arquivo ? (
           <div className="flex justify-center py-10">
-            <Loader2 className="h-4 w-4 animate-spin text-[#6b665d]" />
+            <Loader2 className="h-4 w-4 text-[#6b665d]" />
           </div>
         ) : vencedores.length === 0 ? (
           <p className="px-5 py-8 text-sm text-[#948e84]">Ainda não há vencedores.</p>

@@ -1,32 +1,18 @@
-import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { CreditCard, X } from 'lucide-react'
+import { useState } from 'react'
+import { CreditCard } from 'lucide-react'
 import ProfileCard from './ProfileCard'
+import Modal from './ui/Modal'
 
 /* ============================================================
    Carta flutuante do perfil
    ------------------------------------------------------------
    Um botão pequeno, no canto inferior, que abre a carta do
-   utilizador numa janela. Serve tanto o próprio perfil como o
-   perfil público de outro membro.
+   utilizador numa janela acessível (Escape, foco preso, etc.).
+   Serve tanto o próprio perfil como o perfil público.
    ============================================================ */
 
 export default function CartaDoPerfil({ perfil = {}, jogos = null }) {
   const [aberto, setAberto] = useState(false)
-
-  useEffect(() => {
-    if (!aberto) return undefined
-    const anterior = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    const onKey = (e) => {
-      if (e.key === 'Escape') setAberto(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = anterior
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [aberto])
 
   return (
     <>
@@ -35,40 +21,29 @@ export default function CartaDoPerfil({ perfil = {}, jogos = null }) {
         className="carta-flutuante"
         onClick={() => setAberto(true)}
         aria-label="Ver carta"
+        aria-haspopup="dialog"
+        aria-expanded={aberto}
         title="Ver carta"
       >
-        <CreditCard className="h-4 w-4" />
+        <CreditCard className="h-4 w-4" aria-hidden="true" />
         <span>Carta</span>
       </button>
 
-      {aberto &&
-        createPortal(
-          <div
-            className="carta-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Carta de ${perfil.username || 'membro'}`}
-            onClick={() => setAberto(false)}
-          >
-            <div className="carta-modal-box" onClick={(e) => e.stopPropagation()}>
-              <button
-                type="button"
-                className="carta-modal-close"
-                onClick={() => setAberto(false)}
-                aria-label="Fechar carta"
-              >
-                <X className="h-4 w-4" />
-              </button>
-              <ProfileCard
-                perfil={perfil}
-                variant={perfil.card_style || 'padrao'}
-                jogos={jogos}
-                className="w-full"
-              />
-            </div>
-          </div>,
-          document.body,
-        )}
+      <Modal
+        open={aberto}
+        onClose={() => setAberto(false)}
+        label={`Carta de ${perfil.username || 'membro'}`}
+        className="carta-modal-box carta-modal-box--perfil"
+      >
+        <div className="carta-perfil-modal">
+          <ProfileCard
+            perfil={perfil}
+            variant={perfil.card_style || 'padrao'}
+            jogos={jogos}
+            className="w-full"
+          />
+        </div>
+      </Modal>
     </>
   )
 }

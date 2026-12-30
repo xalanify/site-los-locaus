@@ -14,8 +14,8 @@ import './mobile.css'
 import './gta6.css'
 import './radio.css'
 import './a11y.css'
+import './studio.css'
 import { registarSW } from './lib/pwa'
-import { initLiquidSite } from './lib/liquidSite'
 
 /* Links de autorização antigos (Railway/Vercel) ainda podem circular
    em notificações já enviadas: manda sempre para o domínio oficial.
@@ -37,11 +37,11 @@ import { initLiquidSite } from './lib/liquidSite'
   }
 })()
 
-// Tema experimental (localhost) — tira as classes para voltar ao anterior.
+// Tema único do site: Studio (o antigo estilo Clássico foi retirado).
 document.body.classList.add('kova')
 document.body.classList.add('editorial')
+document.body.classList.add('studio')
 document.documentElement.classList.add('editorial-scroll')
-initLiquidSite()
 
 // PWA: regista o service worker (cache do site + notificações push)
 registarSW()

@@ -283,7 +283,7 @@ export default function RadioLocaus({ variante = 'desktop' }) {
             aria-label={aTocar ? `Pausar ${est.nome}` : `Ouvir ${est.nome}`}
           >
             {aTocar && carregando ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
+              <Loader2 className="h-5 w-5 " />
             ) : aTocar ? (
               <Pause className="h-5 w-5" fill="currentColor" />
             ) : (

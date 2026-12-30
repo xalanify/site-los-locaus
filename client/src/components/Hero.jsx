@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { Youtube, ArrowUpRight, Play } from 'lucide-react'
 import { svgAvatar } from '../lib/avatar'
 
@@ -22,7 +22,7 @@ export default function Hero({ onVerVideos }) {
   if (loading) {
     return (
       <section id="home" className="flex min-h-[45vh] items-center justify-center pt-20">
-        <div className="h-10 w-10 animate-spin rounded-full border-t-2 border-b-2 border-zinc-500" />
+        <div className="h-10 w-10 rounded-full border-t-2 border-b-2 border-zinc-500" />
       </section>
     )
   }
@@ -105,10 +105,7 @@ export default function Hero({ onVerVideos }) {
         </motion.div>
 
         <p className="mt-3 flex items-center justify-center gap-2 text-[11px] font-semibold text-gray-500">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-          </span>
+          <span className="inline-flex h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
           Informações do canal <span className="text-emerald-400">ao vivo</span> — atualizadas em
           tempo real
         </p>

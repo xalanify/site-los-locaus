@@ -36,6 +36,21 @@ export default function Panorama360({ desktopSrc, mobileSrc, className = '' }) {
       const el = caixa.current
       if (!el) return
 
+      const aplicarVista = () => {
+        if (!vivo || !renderer || !sphere || !camera) return
+        atualY = alvoY
+        atualX = alvoX
+        sphere.rotation.y = atualY
+        sphere.rotation.x = atualX
+        if (texto3D) {
+          const parallax = Math.max(-0.32, Math.min(0.32, atualY * 0.16))
+          texto3D.rotation.y = parallax
+          texto3D.position.x = Math.max(-0.8, Math.min(0.8, atualY * 0.3))
+          texto3D.position.y = textoBaseY
+        }
+        renderer.render(scene, camera)
+      }
+
       let THREE
       try {
         THREE = await import('three')
@@ -62,6 +77,7 @@ export default function Panorama360({ desktopSrc, mobileSrc, className = '' }) {
             if (vivo && renderer && renderer.domElement) {
               renderer.domElement.style.opacity = '1'
             }
+            aplicarVista()
             try {
               const texturaEnv = textura.clone()
               texturaEnv.mapping = THREE.EquirectangularReflectionMapping
@@ -155,6 +171,7 @@ export default function Panorama360({ desktopSrc, mobileSrc, className = '' }) {
 
               scene.add(modelo)
               texto3D = modelo
+              aplicarVista()
             })
           } catch {
             /* sem texto 3D — fica só o panorama */
@@ -173,6 +190,7 @@ export default function Panorama360({ desktopSrc, mobileSrc, className = '' }) {
             ultimoY = e.clientY
             alvoY += dx * 0.0042
             alvoX = Math.max(-0.4, Math.min(0.4, alvoX + dy * 0.0028))
+            aplicarVista()
             return
           }
           if (e.pointerType === 'touch') return
@@ -180,6 +198,7 @@ export default function Panorama360({ desktopSrc, mobileSrc, className = '' }) {
           const y = (e.clientY / altura()) * 2 - 1
           alvoY = x * 1.35
           alvoX = Math.max(-0.32, Math.min(0.32, y * 0.32))
+          aplicarVista()
         }
 
         const aoPremir = (e) => {
@@ -210,6 +229,7 @@ export default function Panorama360({ desktopSrc, mobileSrc, className = '' }) {
           if (delta > 180) delta -= 360
           if (delta < -180) delta += 360
           alvoY = -delta * (Math.PI / 180)
+          aplicarVista()
         }
 
         function pedirGyro() {
@@ -239,6 +259,7 @@ export default function Panorama360({ desktopSrc, mobileSrc, className = '' }) {
           camera.aspect = largura() / Math.max(1, altura())
           camera.updateProjectionMatrix()
           renderer.setSize(largura(), altura())
+          aplicarVista()
         }
 
         const aoPedirGyro = () => {
@@ -259,23 +280,8 @@ export default function Panorama360({ desktopSrc, mobileSrc, className = '' }) {
         limpar.push(() => window.removeEventListener('pointercancel', aoLargar))
         limpar.push(() => window.removeEventListener('resize', aoRedimensionar))
 
-        const animar = () => {
-          if (!vivo) return
-          raf = requestAnimationFrame(animar)
-          atualY += (alvoY - atualY) * 0.055
-          atualX += (alvoX - atualX) * 0.055
-          sphere.rotation.y = atualY
-          sphere.rotation.x = atualX
-          if (texto3D) {
-            const t = performance.now() * 0.001
-            const parallax = Math.max(-0.32, Math.min(0.32, atualY * 0.16))
-            texto3D.rotation.y = Math.sin(t * 0.55) * 0.06 + parallax
-            texto3D.position.x = Math.max(-0.8, Math.min(0.8, atualY * 0.3))
-            texto3D.position.y = textoBaseY + Math.sin(t * 0.9) * 0.045
-          }
-          renderer.render(scene, camera)
-        }
-        animar()
+        // Sem rotação automática: só redesenha quando o utilizador interage.
+        aplicarVista()
       } catch {
         if (vivo) setSemWebgl(true)
       }

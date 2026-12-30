@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   Swords,
   Trophy,
@@ -92,7 +92,7 @@ function StatusPill({ match }) {
   if (match.status === 2) {
     return (
       <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-red-300 ring-1 ring-red-400/30">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" /> Ao vivo
+        <span className="h-1.5 w-1.5 rounded-full bg-red-400" /> Ao vivo
       </span>
     )
   }
@@ -700,12 +700,6 @@ function FortniteTorneiosTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regiao, tick])
 
-  /* calendário ao vivo: atualiza sozinho a cada 60s */
-  useEffect(() => {
-    const iv = setInterval(() => setTick((n) => n + 1), 60000)
-    return () => clearInterval(iv)
-  }, [])
-
   const remotos = Array.isArray(dados?.torneios) ? dados.torneios : []
 
   const futuros = useMemo(() => {
@@ -747,7 +741,7 @@ function FortniteTorneiosTab() {
         </h2>
         <p className="mx-auto mt-1 max-w-md text-sm text-gray-400">
           Todos os torneios do calendário oficial — FNCS, Cash Cups, Ranked Cups e copas
-          diárias/semanais — atualizados automaticamente.
+          diárias/semanais. Usa o botão Atualizar para renovar o calendário.
         </p>
       </div>
 
@@ -802,7 +796,7 @@ function FortniteTorneiosTab() {
               className="flex items-center gap-3 rounded-2xl border border-red-400/30 bg-red-500/[0.08] px-3 py-2.5"
             >
               <span className="relative flex h-2.5 w-2.5 shrink-0">
-                <span className="absolute h-2.5 w-2.5 animate-ping rounded-full bg-red-400 opacity-60" />
+                <span className="absolute h-2.5 w-2.5 rounded-full bg-red-400 opacity-60" />
                 <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
               </span>
               <div className="min-w-0 flex-1">
@@ -880,7 +874,7 @@ function FortniteTorneiosTab() {
               disabled={carregando}
               className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-gray-300 hover:bg-white/10 disabled:opacity-40"
             >
-              <Loader2 className={`h-3 w-3 ${carregando ? 'animate-spin' : ''}`} /> Atualizar
+              <Loader2 className={`h-3 w-3 ${carregando ? '' : ''}`} /> Atualizar
             </button>
           </div>
         </div>
@@ -888,7 +882,7 @@ function FortniteTorneiosTab() {
         {erro && (
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200">
             <span className="min-w-0 flex-1">
-              {erro} O calendário tenta novamente sozinho a cada minuto.
+              {erro} Usa o botão Atualizar para tentar novamente.
             </span>
             <button
               type="button"
@@ -975,7 +969,7 @@ function FortniteTorneiosTab() {
           >
             FNJPNews
           </a>{' '}
-          · nomes oficiais em inglês · atualiza sozinho ·{' '}
+          · nomes oficiais em inglês ·{' '}
           <a
             href="https://fortnitetracker.com/events"
             target="_blank"
@@ -1038,10 +1032,8 @@ function CS2PrevisoesTab({ user }) {
       .then((r) => r.json())
       .then((d) => vivo && setProx(d && d.jogo ? d.jogo : null))
       .catch(() => {})
-    const t = setInterval(() => vivo && carregar(), 300000)
     return () => {
       vivo = false
-      clearInterval(t)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -1246,9 +1238,6 @@ function CS2PrevisoesTab({ user }) {
       <section>
         <h2 className="ui-section-title font-display mb-2">
           <Target className="h-4 w-4 text-sky-300" /> Próximos jogos CS2
-          <span className="ml-auto rounded-full bg-white/5 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-gray-500">
-            Atualiza sozinho
-          </span>
         </h2>
         {dados.loading ? (
           <SkeletonLinhas n={3} />
@@ -1268,7 +1257,7 @@ function CS2PrevisoesTab({ user }) {
           </div>
         ) : proximos.length === 0 ? (
           <p className="rounded-2xl border border-white/10 bg-[#121214]/80 px-4 py-10 text-center text-sm text-gray-500">
-            Sem jogos CS2 marcados neste momento. Atualizamos automaticamente.
+            Sem jogos CS2 marcados neste momento. Usa o botão de atualizar para rever.
           </p>
         ) : (
           <div className="space-y-3">
@@ -1388,7 +1377,6 @@ export default function PrevisoesPage({ user }) {
 
   useEffect(() => {
     let vivo = true
-    let n = 0
     const carregar = async () => {
       try {
         const r = await fetch('/api/previsoes', {
@@ -1416,20 +1404,9 @@ export default function PrevisoesPage({ user }) {
     carregar().finally(() => {
       if (vivo) carregarResultadosNovos()
     })
-    const t = setInterval(async () => {
-      if (document.hidden) return
-      n++
-      if (n % 5 === 0) {
-        await carregar()
-        if (vivo) carregarResultadosNovos()
-      } else {
-        carregar()
-      }
-    }, 300000)
     const relogio = setInterval(() => setTick((x) => x + 1), 30000)
     return () => {
       vivo = false
-      clearInterval(t)
       clearInterval(relogio)
     }
   }, [])
@@ -1562,9 +1539,6 @@ export default function PrevisoesPage({ user }) {
         <span className="page-nota">
           <TrendingUp className="h-3 w-3" /> Com aposta: recebes o dobro
         </span>
-        <span className="page-nota">
-          <RefreshCw className="h-3 w-3" /> Atualiza sozinho
-        </span>
       </div>
 
       {/* seletor de jogo: Rainbow Six · CS2 · Fortnite */}
@@ -1601,7 +1575,7 @@ export default function PrevisoesPage({ user }) {
         extra={
           aoVivo.length > 0 ? (
             <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-red-500/10 px-2.5 py-1 text-[10px] font-black text-red-300 ring-1 ring-red-400/20">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-400" /> {aoVivo.length} ao vivo
+              <span className="h-1.5 w-1.5 rounded-full bg-red-400" /> {aoVivo.length} ao vivo
             </span>
           ) : null
         }
@@ -1648,8 +1622,13 @@ export default function PrevisoesPage({ user }) {
         <div className="toolbar-acoes">
           {regioesDisponiveis.length > 0 && (
             <label className="select-regiao">
-              <MapPin className="h-3.5 w-3.5" />
-              <select value={regiao} onChange={(e) => setRegiao(e.target.value)}>
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="text-[12px] font-bold uppercase tracking-wide text-gray-400">Região</span>
+              <select
+                value={regiao}
+                onChange={(e) => setRegiao(e.target.value)}
+                aria-label="Filtrar por região"
+              >
                 <option value="Todas">Todas as regiões</option>
                 {regioesDisponiveis.map((r) => (
                   <option key={r} value={r}>
@@ -1674,7 +1653,7 @@ export default function PrevisoesPage({ user }) {
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-gray-500">
         <span className="inline-flex items-center gap-1">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          {sync && sync.ok === false ? 'A sincronização falhou — mostro os últimos dados.' : 'Atualização automática a cada 20 segundos'}
+          {sync && sync.ok === false ? 'A sincronização falhou — mostro os últimos dados.' : 'Atualização manual — usa o botão ↻ para atualizar'}
         </span>
         {sync && sync.last_ok && <span>· Última sincronização: {fmtHora(sync.last_ok)}</span>}
         {minhaClass && (
@@ -1718,7 +1697,7 @@ export default function PrevisoesPage({ user }) {
               </h3>
               <p className="mx-auto mt-1 max-w-md text-xs font-semibold text-gray-400">
                 {regiao === 'Todas'
-                  ? 'Quando a Ubisoft anunciar os próximos jogos, eles aparecem aqui automaticamente. Voltamos a verificar a cada minuto.'
+                  ? 'Quando a Ubisoft anunciar os próximos jogos, eles aparecem aqui. Usa o botão de atualizar para rever.'
                   : 'Quando houver jogos nesta região, aparecem aqui. Tenta outra região ou "Todas".'}
               </p>
             </div>
@@ -1842,6 +1821,9 @@ export default function PrevisoesPage({ user }) {
           onClick={() => setClassificacaoAberta(false)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Classificação das previsões"
             className="w-full max-w-3xl overflow-hidden rounded-3xl border border-zinc-400/25 bg-[#141416] shadow-2xl shadow-black/60"
             onClick={(e) => e.stopPropagation()}
           >

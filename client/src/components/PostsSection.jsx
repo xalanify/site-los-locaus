@@ -1,13 +1,15 @@
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence } from '../lib/motion-lite'
 import { Heart, Calendar, Plus, Trash2, Image as ImageIcon } from 'lucide-react'
 import { confirmar, toast } from './Feedback'
+import { Field } from './ui/Field'
 
 export default function PostsSection({ isAdmin }) {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
   const [newPost, setNewPost] = useState({ title: '', content: '', image_url: '' })
+  const [tentou, setTentou] = useState(false)
 
   useEffect(() => {
     fetch('/api/posts')
@@ -35,8 +37,19 @@ export default function PostsSection({ isAdmin }) {
     }
   }
 
+  const errosPost = {
+    title: !newPost.title.trim() ? 'Escreve um título para a publicação.' : '',
+    content: !newPost.content.trim() ? 'Escreve o conteúdo da publicação.' : '',
+    image_url:
+      newPost.image_url.trim() && !/^https?:\/\/\S+$/i.test(newPost.image_url.trim())
+        ? 'Escreve um URL completo começado por https://.'
+        : '',
+  }
+
   const handleCreatePost = async (e) => {
     e.preventDefault()
+    setTentou(true)
+    if (errosPost.title || errosPost.content || errosPost.image_url) return
     try {
       const res = await fetch('/api/posts', {
         method: 'POST',
@@ -53,6 +66,7 @@ export default function PostsSection({ isAdmin }) {
         setPosts((prev) => [post, ...prev])
       }
       setNewPost({ title: '', content: '', image_url: '' })
+      setTentou(false)
       setShowForm(false)
     } catch (error) {
       console.error('Erro ao criar publicação:', error)
@@ -122,7 +136,7 @@ export default function PostsSection({ isAdmin }) {
     return (
       <section id="posts" className="px-4 py-20">
         <div className="mx-auto max-w-7xl">
-          <div className="mx-auto h-16 w-16 animate-spin rounded-full border-t-2 border-b-2 border-zinc-500" />
+          <div className="mx-auto h-16 w-16 rounded-full border-t-2 border-b-2 border-zinc-500" />
         </div>
       </section>
     )
@@ -177,46 +191,62 @@ export default function PostsSection({ isAdmin }) {
                 className="mx-auto max-w-2xl rounded-2xl p-4 glass sm:p-6"
               >
                 <div className="space-y-4">
-                  <input
-                    type="text"
-                    placeholder="Título da publicação"
-                    value={newPost.title}
-                    onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
-                    className="w-full rounded-xl border border-gray-700 bg-dark/50 px-4 py-3 text-white placeholder-gray-500 transition-colors focus:border-zinc-500 focus:outline-none"
+                  <Field
+                    id="post-titulo"
+                    label="Título da publicação"
                     required
-                    maxLength={150}
-                  />
-                  <textarea
-                    placeholder="Escreve a tua mensagem..."
-                    value={newPost.content}
-                    onChange={(e) => setNewPost({ ...newPost, content: e.target.value })}
-                    rows={4}
-                    className="w-full resize-none rounded-xl border border-gray-700 bg-dark/50 px-4 py-3 text-white placeholder-gray-500 transition-colors focus:border-zinc-500 focus:outline-none"
+                    help="Máx. 150 caracteres. Aparece em destaque na lista."
+                    error={tentou ? errosPost.title : ''}
+                  >
+                    <input
+                      type="text"
+                      placeholder="Ex.: Nova época de previsões"
+                      value={newPost.title}
+                      onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
+                      maxLength={150}
+                    />
+                  </Field>
+                  <Field
+                    id="post-conteudo"
+                    label="Mensagem"
                     required
-                    maxLength={5000}
-                  />
-                  <div className="flex items-center gap-2">
-                    <ImageIcon className="h-5 w-5 text-gray-400" />
+                    help="Máx. 5000 caracteres. As quebras de linha são mantidas."
+                    error={tentou ? errosPost.content : ''}
+                  >
+                    <textarea
+                      placeholder="Escreve a tua mensagem…"
+                      value={newPost.content}
+                      onChange={(e) => setNewPost({ ...newPost, content: e.target.value })}
+                      rows={5}
+                      maxLength={5000}
+                    />
+                  </Field>
+                  <Field
+                    id="post-imagem"
+                    label="URL da imagem"
+                    optional
+                    help="Ligação direta https:// para uma imagem (JPG, PNG ou WebP)."
+                    error={tentou ? errosPost.image_url : ''}
+                  >
                     <input
                       type="url"
-                      placeholder="URL da imagem (opcional)"
+                      placeholder="https://…"
                       value={newPost.image_url}
                       onChange={(e) => setNewPost({ ...newPost, image_url: e.target.value })}
-                      className="flex-1 rounded-xl border border-gray-700 bg-dark/50 px-4 py-3 text-white placeholder-gray-500 transition-colors focus:border-zinc-500 focus:outline-none"
                       maxLength={2000}
                     />
-                  </div>
+                  </Field>
                   <div className="flex gap-3">
                     <button
                       type="submit"
-                      className="flex-1 rounded-xl bg-zinc-500 py-3 font-bold text-white transition-all duration-300 hover:bg-zinc-600"
+                      className="ui-btn ui-btn-primary flex-1 justify-center"
                     >
                       Publicar
                     </button>
                     <button
                       type="button"
                       onClick={() => setShowForm(false)}
-                      className="rounded-xl bg-gray-700 px-6 py-3 font-bold text-white transition-all duration-300 hover:bg-gray-600"
+                      className="ui-btn ui-btn-ghost justify-center px-6"
                     >
                       Cancelar
                     </button>

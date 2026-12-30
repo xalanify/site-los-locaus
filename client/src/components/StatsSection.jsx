@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { Users, Calendar, TrendingUp, Globe } from 'lucide-react'
 
 export default function StatsSection() {
@@ -20,7 +20,7 @@ export default function StatsSection() {
     return (
       <section id="stats" className="py-20 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-zinc-500 mx-auto"></div>
+          <div className="rounded-full h-16 w-16 border-t-2 border-b-2 border-zinc-500 mx-auto"></div>
         </div>
       </section>
     )

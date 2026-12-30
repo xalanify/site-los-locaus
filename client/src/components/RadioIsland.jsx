@@ -61,7 +61,7 @@ export default function RadioIsland() {
         aria-label={aTocar ? `Pausar ${est.nome}` : `Ouvir ${est.nome}`}
       >
         {aTocar && carregando ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <Loader2 className="h-4 w-4 " />
         ) : aTocar ? (
           <Pause className="h-4 w-4" fill="currentColor" />
         ) : (

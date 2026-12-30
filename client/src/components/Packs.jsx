@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { Gift, Loader2, Sparkles, Coins, X, ArrowRight } from 'lucide-react'
 import { authHeaders } from '../lib/auth'
 import { toast } from './Feedback'
@@ -165,7 +165,7 @@ export default function Packs() {
   if (packs === null) {
     return (
       <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#121214]/80 py-20 text-sm text-gray-400">
-        <Loader2 className="mr-2 h-5 w-5 animate-spin" /> A abrir os packs…
+        <Loader2 className="mr-2 h-5 w-5 " /> A abrir os packs…
       </div>
     )
   }

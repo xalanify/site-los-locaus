@@ -24,11 +24,11 @@ Site da comunidade **Los Locaus** (Ashow e Jazer): PWA mobile-first com área de
 
 ## Stack
 
-- **Frontend:** React 18, Vite 5, Tailwind CSS, Framer Motion, Three.js, Lucide Icons
+- **Frontend:** React 18, Vite 5, Tailwind CSS, Three.js, Lucide Icons (sem biblioteca de animação — `lib/motion-lite.jsx`)
 - **Backend:** Node.js 20, Express (função serverless na Vercel), PostgreSQL/Supabase, JWT
 - **Conteúdo multimédia:** Supabase Storage
 - **Alojamento:** Vercel, com deploy automático a partir do branch `main`
-- **CI:** GitHub Actions para atualização periódica das estatísticas R6
+- **Estatísticas:** atualização manual (sem workflows/cron automáticos nem auto-refresh nas páginas de estatísticas)
 
 ## Estrutura do repositório
 
@@ -69,6 +69,15 @@ npm --prefix client run dev
 ```
 
 As variáveis sensíveis (Supabase, SMTP, YouTube, etc.) devem ficar em `server/.env` localmente e nas **Environment Variables** da Vercel em produção. Nunca commitar `.env`.
+
+O tema **Studio** é o tema único do site: superfícies escuras (`#090a0e`), dourado champanhe (`#d9b674`), tipografia editorial (Instrument Serif + Manrope + JetBrains Mono), sem animações contínuas e com foco em acessibilidade. Os tokens, componentes e regras estão documentados em [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md).
+
+### Tema, desempenho e PWA
+
+- **Identidade:** logo e ícones PWA (`logo-mark.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png`, `icon.svg`) gerados a partir de `design-pessoas-logo/01-carro-sandwich.jpg`.
+- **Performance:** imagens grandes convertidas para WebP, fontes decorativas adiadas, *boot splash* removido, `framer-motion` substituído por `motion-lite`, animações CSS desligadas no Studio, carrossel/canvas/3D adiados na Home mobile e Panorama360 carregado por evento.
+- **Acessibilidade:** tabelas e formulários com rótulos/ajuda/erros, contraste e tamanho mínimo de texto auditados, foco visível e `prefers-reduced-motion` respeitado.
+- **PWA:** service worker `locaus-v45` com os novos ícones e `offline.html` atualizado.
 
 ## Deploy
 

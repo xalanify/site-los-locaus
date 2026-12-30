@@ -7,23 +7,95 @@
   "scope": "/",
   "id": "/",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "background_color": "#05060a",
   "theme_color": "#05060a",
-  "categories": ["entertainment", "social", "games"],
+  "categories": [
+    "entertainment",
+    "social",
+    "games"
+  ],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+    {
+      "src": "/icon-192.png?v=3",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/maskable-512.png?v=3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg?v=3",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ],
   "shortcuts": [
-    { "name": "Início", "url": "/", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Chat", "url": "/chat", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Mercado", "url": "/cosmeticos", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Previsões", "url": "/previsoes", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Ferramentas", "url": "/ferramentas", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Início",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/icon-192.png?v=3",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Chat",
+      "url": "/chat",
+      "icons": [
+        {
+          "src": "/icon-192.png?v=3",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mercado",
+      "url": "/cosmeticos",
+      "icons": [
+        {
+          "src": "/icon-192.png?v=3",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Previsões",
+      "url": "/previsoes",
+      "icons": [
+        {
+          "src": "/icon-192.png?v=3",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ferramentas",
+      "url": "/ferramentas",
+      "icons": [
+        {
+          "src": "/icon-192.png?v=3",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   Users,
   Film,
@@ -298,7 +298,7 @@ export default function AdminDashboard({ onTab, onLimparChat, chatLimparBusy, ch
   if (!carregado) {
     return (
       <div className="flex items-center justify-center py-16">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
+        <Loader2 className="h-8 w-8 text-zinc-400" />
       </div>
     )
   }
@@ -319,7 +319,7 @@ export default function AdminDashboard({ onTab, onLimparChat, chatLimparBusy, ch
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => carregar(true)} disabled={aAtualizar} className="ui-btn ui-btn-ghost">
-            {aAtualizar ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCcw className="h-4 w-4" />}
+            {aAtualizar ? <Loader2 className="h-4 w-4 " /> : <RefreshCcw className="h-4 w-4" />}
             Atualizar
           </button>
           <button onClick={() => onTab && onTab('utilizadores')} className="ui-btn ui-btn-primary">
@@ -406,7 +406,7 @@ export default function AdminDashboard({ onTab, onLimparChat, chatLimparBusy, ch
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
           <p className="text-[10px] text-gray-500">Ações destrutivas pedem sempre confirmação.</p>
           <button onClick={onLimparChat} disabled={chatLimparBusy} className="ui-btn ui-btn-danger">
-            {chatLimparBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+            {chatLimparBusy ? <Loader2 className="h-4 w-4 " /> : <Trash2 className="h-4 w-4" />}
             Limpar chat
           </button>
         </div>

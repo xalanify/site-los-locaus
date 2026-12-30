@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from '../lib/motion-lite'
 import {
   X,
   Play,
@@ -179,7 +179,7 @@ export default function VideosModal({ open, onClose }) {
 
                 {loading ? (
                   <div className="flex justify-center py-14">
-                    <Loader2 className="h-7 w-7 animate-spin text-zinc-400" />
+                    <Loader2 className="h-7 w-7 text-zinc-400" />
                   </div>
                 ) : lista.length === 0 ? (
                   <p className="py-10 text-center text-sm text-gray-400">

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   X,
   Users,
@@ -106,8 +106,9 @@ function EmailRow({ user, onSaved }) {
   return (
     <div className="mt-3 border-t border-white/10 pt-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Email</span>
+        <label htmlFor="admin-user-email" className="text-[12px] font-black uppercase tracking-widest text-gray-300">Email</label>
         <input
+          id="admin-user-email"
           type="email"
           value={value}
           onChange={(e) => {
@@ -123,7 +124,7 @@ function EmailRow({ user, onSaved }) {
           disabled={busy}
           className="ui-btn ui-btn-primary ui-btn-sm"
         >
-          {busy && <Loader2 className="h-3 w-3 animate-spin" />}
+          {busy && <Loader2 className="h-3 w-3 " />}
           Guardar
         </button>
       </div>
@@ -1096,7 +1097,7 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
 
             {usersLoading ? (
               <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-zinc-500"></div>
+                <div className="rounded-full h-10 w-10 border-t-2 border-b-2 border-zinc-500"></div>
               </div>
             ) : userList.length === 0 ? (
               <p className="rounded-xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-gray-400">
@@ -1239,6 +1240,7 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
                         <div className="mt-2.5 flex flex-wrap items-center gap-2">
                           <select
                             value={accForm.game}
+                            aria-label="Jogo da conta a ligar"
                             onChange={(e) =>
                               setAccForm((f) => ({
                                 ...f,
@@ -1268,6 +1270,7 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
                               }))
                             }}
                             title="Jogadores que aparecem nas estatísticas deste jogo"
+                            aria-label="Jogador que aparece nas estatísticas deste jogo"
                             className="min-w-0 max-w-[16rem] flex-1 rounded-lg bg-white/10 px-2 py-1.5 text-xs text-white outline-none"
                           >
                             <option value="" className="bg-[#161618]">
@@ -1289,6 +1292,7 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
                               onChange={(e) => setAccForm((f) => ({ ...f, nick: e.target.value }))}
                               maxLength={40}
                               placeholder="Nick nesse jogo"
+                              aria-label="Nick nesse jogo"
                               className="min-w-0 flex-1 rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white outline-none placeholder:text-gray-600"
                             />
                           )}
@@ -1298,7 +1302,7 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
                             disabled={accBusy || !accForm.nick.trim()}
                             className="ui-btn ui-btn-primary ui-btn-sm"
                           >
-                            {accBusy && <Loader2 className="h-3 w-3 animate-spin" />} Ligar
+                            {accBusy && <Loader2 className="h-3 w-3 " />} Ligar
                           </button>
                         </div>
                       )}
@@ -1327,32 +1331,43 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
                 <Plus className="h-4 w-4 text-zinc-400" /> Novo anúncio
               </h3>
               <div className="space-y-3">
-                <input
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  maxLength={150}
-                  placeholder="Título"
-                  className={inputCls}
-                />
-                <textarea
-                  value={content}
-                  onChange={(e) => setContent(e.target.value)}
-                  maxLength={5000}
-                  rows={4}
-                  placeholder="Conteúdo do anúncio…"
-                  className={`${inputCls} resize-y`}
-                />
-                <input
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                  maxLength={2000}
-                  placeholder="URL de imagem (opcional)"
-                  className={inputCls}
-                />
+                <div className="st-field">
+                  <label className="st-label" htmlFor="admin-anuncio-titulo">Título do anúncio</label>
+                  <input
+                    id="admin-anuncio-titulo"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    maxLength={150}
+                    placeholder="Ex.: Nova época de previsões"
+                    className={inputCls}
+                  />
+                </div>
+                <div className="st-field">
+                  <label className="st-label" htmlFor="admin-anuncio-conteudo">Conteúdo do anúncio</label>
+                  <textarea
+                    id="admin-anuncio-conteudo"
+                    value={content}
+                    onChange={(e) => setContent(e.target.value)}
+                    maxLength={5000}
+                    rows={4}
+                    placeholder="Escreve o anúncio…"
+                    className={`${inputCls} resize-y`}
+                  />
+                  <p className="st-help">Máx. 5000 caracteres.</p>
+                </div>
+                <div className="st-field">
+                  <label className="st-label" htmlFor="admin-anuncio-imagem">URL de imagem <span className="st-opcional">(opcional)</span></label>
+                  <input
+                    id="admin-anuncio-imagem"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    maxLength={2000}
+                    placeholder="https://…"
+                    className={inputCls}
+                  />
+                </div>
                 {error && (
-                  <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-400">
-                    {error}
-                  </p>
+                  <p className="st-error" role="alert">{error}</p>
                 )}
                 <div className="flex justify-end">
                   <button
@@ -1711,7 +1726,7 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
                 disabled={ferrLoading}
                 className="flex items-center gap-1.5 text-[11px] font-bold text-gray-400 transition-colors hover:text-gray-300 disabled:opacity-50"
               >
-                <RefreshCcw className={`h-3 w-3 ${ferrLoading ? 'animate-spin' : ''}`} /> atualizar
+                <RefreshCcw className={`h-3 w-3 ${ferrLoading ? '' : ''}`} /> atualizar
               </button>
             </div>
 
@@ -1728,7 +1743,7 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
 
             {ferrLoading ? (
               <div className="flex justify-center py-10">
-                <Loader2 className="h-6 w-6 animate-spin text-zinc-400" />
+                <Loader2 className="h-6 w-6 text-zinc-400" />
               </div>
             ) : ferrRuns.length === 0 ? (
               <p className="py-10 text-center text-sm text-gray-400">
@@ -1802,13 +1817,18 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
                 <Film className="h-4 w-4 text-zinc-400" /> Novo clip (teste)
               </h3>
               <div className="space-y-3">
-                <input
-                  value={clipTitle}
-                  onChange={(e) => setClipTitle(e.target.value)}
-                  maxLength={100}
-                  placeholder="Título do clip"
-                  className={inputCls}
-                />
+                <div className="st-field">
+                  <label className="st-label" htmlFor="admin-clip-titulo">Título do clip</label>
+                  <input
+                    id="admin-clip-titulo"
+                    value={clipTitle}
+                    onChange={(e) => setClipTitle(e.target.value)}
+                    maxLength={100}
+                    placeholder="Ex.: Clip de teste"
+                    className={inputCls}
+                  />
+                  <p className="st-help">Máx. 100 caracteres. Aparece na lista de clips.</p>
+                </div>
 
                 {/* vídeo escolhido */}
                 {!clipPreview ? (
@@ -1938,7 +1958,7 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
                   >
                     {clipProg >= 0 ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" /> A enviar {clipProg}%
+                        <Loader2 className="h-4 w-4 " /> A enviar {clipProg}%
                       </>
                     ) : (
                       <>
@@ -2028,7 +2048,7 @@ export default function AdminPanel({ onClose, onLogout, user = null }) {
                       } ${presencaBusy ? 'opacity-60' : ''}`}
                     >
                       {presencaBusy === s.id ? (
-                        <Loader2 className="mx-auto h-4 w-4 animate-spin" />
+                        <Loader2 className="mx-auto h-4 w-4 " />
                       ) : (
                         s.nome
                       )}

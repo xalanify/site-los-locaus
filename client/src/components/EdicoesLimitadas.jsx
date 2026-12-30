@@ -105,7 +105,7 @@ export default function EdicoesLimitadas() {
 
       {!dados ? (
         <div className="flex items-center justify-center rounded-2xl border border-white/10 bg-[#101012]/80 py-10 text-sm text-zinc-500">
-          {erro ? erro : <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> A abrir as edições…</>}
+          {erro ? erro : <><Loader2 className="mr-2 h-4 w-4 " /> A abrir as edições…</>}
         </div>
       ) : (
         <div className="edicoes">
@@ -167,7 +167,7 @@ export default function EdicoesLimitadas() {
                       className="ui-btn ui-btn-primary ui-btn-sm"
                     >
                       {busy === e.id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <Loader2 className="h-3.5 w-3.5 " />
                       ) : esgotada ? (
                         <Lock className="h-3.5 w-3.5" />
                       ) : null}

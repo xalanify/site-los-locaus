@@ -187,7 +187,7 @@ export default function AdminPacks() {
           disabled={busy}
           className="ui-btn ui-btn-primary ui-btn-sm mt-4 w-full justify-center"
         >
-          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}
+          {busy ? <Loader2 className="h-4 w-4 " /> : <Gift className="h-4 w-4" />}
           Dar packs
         </button>
 
@@ -227,7 +227,7 @@ export default function AdminPacks() {
             disabled={busyLimpar}
             className="ui-btn ui-btn-ghost ui-btn-sm"
           >
-            {busyLimpar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Gift className="h-4 w-4" />}
+            {busyLimpar ? <Loader2 className="h-4 w-4 " /> : <Gift className="h-4 w-4" />}
             Limpar
           </button>
         </div>

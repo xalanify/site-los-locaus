@@ -97,10 +97,7 @@ export default function MercadoHome() {
           <div className="flex items-start justify-between gap-3 p-5 sm:p-6">
             <div className="min-w-0">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c9a86a]/30 bg-[#c9a86a]/10 px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.14em] text-[#c9a86a]">
-                <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#c9a86a] opacity-70" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#c9a86a]" />
-                </span>
+                <span className="inline-flex h-1.5 w-1.5 rounded-full bg-[#c9a86a]" aria-hidden="true" />
                 Mercado ao vivo
               </span>
               <h2 className="mt-2 font-display text-2xl font-black leading-tight text-white sm:text-3xl">

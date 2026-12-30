@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence } from '../lib/motion-lite'
 import { confirmar } from '../components/Feedback'
 import {
   Wrench,
@@ -882,7 +882,7 @@ export default function FerramentasPage({ isAdmin = false }) {
 
             {!appVerificada && (
               <p className="mt-3 flex items-center justify-center gap-2 text-[11px] text-gray-500">
-                <RefreshCcw className="h-3.5 w-3.5 animate-spin" /> A verificar a ligação…
+                <RefreshCcw className="h-3.5 w-3.5 " /> A verificar a ligação…
               </p>
             )}
 
@@ -898,7 +898,7 @@ export default function FerramentasPage({ isAdmin = false }) {
               disabled={aLigarPc}
               className="ui-btn ui-btn-primary mx-auto mt-5"
             >
-              {aLigarPc ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {aLigarPc ? <Loader2 className="h-4 w-4 " /> : <Download className="h-4 w-4" />}
               {aLigarPc ? 'A preparar…' : 'Ligar este PC'}
             </button>
             <p className="mt-3 text-[11px] text-gray-500">
@@ -943,7 +943,7 @@ export default function FerramentasPage({ isAdmin = false }) {
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-4 py-3 text-[12px] text-emerald-100">
             <div className="flex items-center gap-2.5">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
               </span>
               <span>
@@ -980,7 +980,7 @@ export default function FerramentasPage({ isAdmin = false }) {
               disabled={aLigarPc}
               className="ui-btn ui-btn-primary w-full shrink-0 sm:w-auto"
             >
-              {aLigarPc ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {aLigarPc ? <Loader2 className="h-4 w-4 " /> : <Download className="h-4 w-4" />}
               {aLigarPc ? 'A preparar…' : 'Ligar este PC'}
             </button>
           </div>
@@ -1016,25 +1016,31 @@ export default function FerramentasPage({ isAdmin = false }) {
         {abaFerr === 'ferramentas' ? (
           <>
         {/* ---------------- Pesquisa ---------------- */}
-        <div className="mb-4">
+        <div className="st-field mb-4">
+          <label className="st-label" htmlFor="ferr-busca">Procurar ferramenta</label>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
             <input
+              id="ferr-busca"
+              type="search"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
-              placeholder="Procurar ferramenta…"
+              placeholder="Ex.: limpar cache, restaurar rede…"
+              aria-describedby="ferr-busca-ajuda"
               className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-9 pr-9 text-[13px] text-white placeholder:text-gray-400 focus:border-zinc-500/50 focus:bg-white/10 focus:outline-none"
             />
             {busca && (
               <button
+                type="button"
                 onClick={() => setBusca('')}
-                title="Limpar pesquisa"
+                aria-label="Limpar pesquisa"
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-1 text-gray-400 transition-colors hover:text-white"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
+          <p id="ferr-busca-ajuda" className="st-help">Filtra as ferramentas pelo nome ou pelo que fazem.</p>
         </div>
 
         {/* ---------------- Filtros ---------------- */}
@@ -1163,7 +1169,7 @@ export default function FerramentasPage({ isAdmin = false }) {
         {fila.length > 0 && (
           <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-zinc-500/25 bg-zinc-500/10 px-4 py-2.5 text-[12px]">
             <span className="inline-flex items-center gap-1.5 font-black uppercase tracking-wide text-zinc-300">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="h-3.5 w-3.5 " />
               Fila ({fila.length})
             </span>
             <span className="text-gray-300">
@@ -1190,7 +1196,7 @@ export default function FerramentasPage({ isAdmin = false }) {
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-emerald-400">
                 <span
-                  className={`h-2 w-2 rounded-full ${aCorrer ? 'animate-pulse bg-emerald-400' : 'bg-gray-600'}`}
+                  className={`h-2 w-2 rounded-full ${aCorrer ? 'bg-emerald-400' : 'bg-gray-600'}`}
                 />
                 {aCorrer
                   ? progressoPassos.total
@@ -1209,7 +1215,7 @@ export default function FerramentasPage({ isAdmin = false }) {
                     className="inline-flex items-center gap-1.5 rounded-lg bg-red-500/90 px-3 py-1.5 text-[11px] font-black text-white transition-colors hover:bg-red-500 disabled:opacity-50"
                     title="Interrompe o script que está a correr"
                   >
-                    {parando ? <Loader2 className="h-3 w-3 animate-spin" /> : <Square className="h-3 w-3" />}
+                    {parando ? <Loader2 className="h-3 w-3 " /> : <Square className="h-3 w-3" />}
                     Cancelar
                   </button>
                 )}
@@ -1265,7 +1271,7 @@ export default function FerramentasPage({ isAdmin = false }) {
                           feito
                             ? 'bg-emerald-500 text-black'
                             : atual
-                              ? 'animate-pulse bg-emerald-400/30 text-emerald-200'
+                              ? 'bg-emerald-400/30 text-emerald-200'
                               : 'bg-white/10 text-gray-500'
                         }`}
                       >
@@ -1293,7 +1299,7 @@ export default function FerramentasPage({ isAdmin = false }) {
         {/* ---------------- Grelha ---------------- */}
         {!recarregado ? (
           <div className="flex items-center justify-center gap-3 py-10 text-sm text-gray-400">
-            <RefreshCcw className="h-4 w-4 animate-spin text-zinc-400" /> A carregar ferramentas…
+            <RefreshCcw className="h-4 w-4 text-zinc-400" /> A carregar ferramentas…
           </div>
         ) : visiveis.length === 0 && cat !== 'Otimizador Xalana' ? (
           <div className="flex flex-col items-center gap-3 py-12 text-center">
@@ -1568,61 +1574,76 @@ export default function FerramentasPage({ isAdmin = false }) {
                     </div>
                   )}
                   {f.disco ? (
-                    <div className="flex gap-2">
-                      <select
-                        value={discoSel}
-                        onChange={(e) => setDiscoSel(e.target.value)}
-                        disabled={ocupado}
-                        aria-label="Escolher disco"
-                        className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-[12px] text-white focus:border-zinc-500/50 focus:outline-none"
-                      >
-                        {discos.length === 0 && <option value="">sem discos</option>}
-                        {discos.map((d) => (
-                          <option key={d} value={d}>{d}</option>
-                        ))}
-                      </select>
-                      <button
-                        onClick={() => executar(f.id)}
-                        disabled={ocupado || !discoSel}
-                        className="ui-btn ui-btn-primary ui-btn-sm"
-                      >
-                        <Search className="h-3.5 w-3.5" /> Scan
-                      </button>
+                    <div className="st-field">
+                      <label className="st-label" htmlFor={`ferr-disco-${f.id}`}>Disco a analisar</label>
+                      <div className="flex gap-2">
+                        <select
+                          id={`ferr-disco-${f.id}`}
+                          value={discoSel}
+                          onChange={(e) => setDiscoSel(e.target.value)}
+                          disabled={ocupado}
+                          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-[12px] text-white focus:border-zinc-500/50 focus:outline-none"
+                        >
+                          {discos.length === 0 && <option value="">sem discos</option>}
+                          {discos.map((d) => (
+                            <option key={d} value={d}>{d}</option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => executar(f.id)}
+                          disabled={ocupado || !discoSel}
+                          className="ui-btn ui-btn-primary ui-btn-sm"
+                        >
+                          <Search className="h-3.5 w-3.5" aria-hidden="true" /> Scan
+                        </button>
+                      </div>
                     </div>
                   ) : f.texto ? (
-                    <div className="flex gap-2">
-                      <input
-                        value={textoArg}
-                        onChange={(e) => setTextoArg(e.target.value)}
-                        placeholder={f.placeholder || 'Nome da aplicação'}
-                        maxLength={120}
-                        className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-[12px] text-white placeholder:text-gray-600 focus:border-zinc-500/50 focus:outline-none"
-                        disabled={ocupado}
-                      />
-                      <button
-                        onClick={() => executar(f.id)}
-                        disabled={ocupado || !textoArg.trim()}
-                        className="ui-btn ui-btn-primary ui-btn-sm"
-                      >
-                        <Eraser className="h-3.5 w-3.5" /> Desativar
-                      </button>
+                    <div className="st-field">
+                      <label className="st-label" htmlFor={`ferr-texto-${f.id}`}>Nome da aplicação</label>
+                      <div className="flex gap-2">
+                        <input
+                          id={`ferr-texto-${f.id}`}
+                          value={textoArg}
+                          onChange={(e) => setTextoArg(e.target.value)}
+                          placeholder={f.placeholder || 'Ex.: OneDrive'}
+                          maxLength={120}
+                          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-[12px] text-white placeholder:text-gray-600 focus:border-zinc-500/50 focus:outline-none"
+                          disabled={ocupado}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => executar(f.id)}
+                          disabled={ocupado || !textoArg.trim()}
+                          className="ui-btn ui-btn-primary ui-btn-sm"
+                        >
+                          <Eraser className="h-3.5 w-3.5" aria-hidden="true" /> Desativar
+                        </button>
+                      </div>
                     </div>
                   ) : f.livre ? (
-                    <div className="flex gap-2">
-                      <input
-                        value={idLivre}
-                        onChange={(e) => setIdLivre(e.target.value)}
-                        placeholder="ShareX.ShareX"
-                        className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-[12px] text-white placeholder:text-gray-600 focus:border-zinc-500/50 focus:outline-none"
-                        disabled={ocupado}
-                      />
-                      <button
-                        onClick={() => executar(f.id)}
-                        disabled={ocupado || !idLivre.trim()}
-                        className="ui-btn ui-btn-primary ui-btn-sm"
-                      >
-                        <Search className="h-3.5 w-3.5" /> Instalar
-                      </button>
+                    <div className="st-field">
+                      <label className="st-label" htmlFor={`ferr-livre-${f.id}`}>ID da aplicação (winget)</label>
+                      <div className="flex gap-2">
+                        <input
+                          id={`ferr-livre-${f.id}`}
+                          value={idLivre}
+                          onChange={(e) => setIdLivre(e.target.value)}
+                          placeholder="Ex.: ShareX.ShareX"
+                          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 font-mono text-[12px] text-white placeholder:text-gray-600 focus:border-zinc-500/50 focus:outline-none"
+                          disabled={ocupado}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => executar(f.id)}
+                          disabled={ocupado || !idLivre.trim()}
+                          className="ui-btn ui-btn-primary ui-btn-sm"
+                        >
+                          <Search className="h-3.5 w-3.5" aria-hidden="true" /> Instalar
+                        </button>
+                      </div>
+                      <p className="st-help">Usa o ID exato do winget (ex.: ShareX.ShareX).</p>
                     </div>
                   ) : (
                     <button
@@ -1631,7 +1652,7 @@ export default function FerramentasPage({ isAdmin = false }) {
                       className="ui-btn ui-btn-primary w-full"
                     >
                       {aCorrer === f.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin text-white/80" />
+                        <Loader2 className="h-4 w-4 text-white/80" />
                       ) : (
                         <Play className="h-4 w-4" fill="currentColor" />
                       )}
@@ -1707,7 +1728,7 @@ export default function FerramentasPage({ isAdmin = false }) {
                     className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-400/30 bg-zinc-500/10 px-2.5 py-1.5 text-[10px] font-black text-zinc-200 hover:bg-zinc-500/20 disabled:opacity-40"
                   >
                     {tweaksLoading ? (
-                      <Loader2 className="h-3 w-3 animate-spin" />
+                      <Loader2 className="h-3 w-3 " />
                     ) : (
                       <RefreshCcw className="h-3 w-3" />
                     )}
@@ -1717,7 +1738,7 @@ export default function FerramentasPage({ isAdmin = false }) {
 
                 {tweaksLoading ? (
                   <div className="flex items-center justify-center gap-2 py-10 text-sm text-gray-400">
-                    <Loader2 className="h-4 w-4 animate-spin text-zinc-300" /> A ler o estado do PC…
+                    <Loader2 className="h-4 w-4 text-zinc-300" /> A ler o estado do PC…
                   </div>
                 ) : Object.keys(tweaksStatus).length === 0 ? (
                   <p className="rounded-xl border border-amber-400/20 bg-amber-500/[0.06] px-3 py-3 text-[11px] text-amber-200">

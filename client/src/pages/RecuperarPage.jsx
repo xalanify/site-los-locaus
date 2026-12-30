@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { LogIn, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
 import { setUserSession } from '../lib/auth'
 
@@ -101,7 +101,7 @@ export default function RecuperarPage({ onAuthed }) {
         <div className="glass rounded-2xl p-6">
           {validando ? (
             <div className="flex items-center justify-center gap-2 py-6 text-sm text-gray-400">
-              <Loader2 className="h-4 w-4 animate-spin" /> A validar o link…
+              <Loader2 className="h-4 w-4 " /> A validar o link…
             </div>
           ) : erro ? (
             <div className="space-y-4 text-center">
@@ -146,7 +146,7 @@ export default function RecuperarPage({ onAuthed }) {
                 disabled={busy}
                 className="ui-btn ui-btn-primary ui-btn-lg w-full"
               >
-                {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : 'Definir nova palavra-passe'}
+                {busy ? <Loader2 className="mx-auto h-4 w-4 " /> : 'Definir nova palavra-passe'}
               </button>
             </form>
           )}

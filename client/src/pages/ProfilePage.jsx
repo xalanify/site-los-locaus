@@ -1,7 +1,7 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   Clapperboard,
   LogOut,
@@ -39,6 +39,7 @@ import CartaDoPerfil from '../components/CartaDoPerfil'
 import ProfileStylePreview from '../components/ProfileStylePreview'
 import FeedToolbar from '../components/FeedToolbar'
 import ProfileMusic from '../components/ProfileMusic'
+import { Field } from '../components/ui/Field'
 import {
   BANNERS,
   FUNDOS,
@@ -689,33 +690,59 @@ export default function ProfilePage({
                 <p className="mb-3 text-[11px] text-gray-500">
                   Podes mudar o teu nome quando quiseres. Só precisas da palavra-passe.
                 </p>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <input
-                    value={nomeNovo}
-                    onChange={(e) => setNomeNovo(e.target.value)}
-                    placeholder={me.username || 'Novo nome'}
-                    maxLength={20}
-                    className={`${inputCls} sm:flex-1`}
-                  />
-                  <input
-                    type="password"
-                    value={passNome}
-                    onChange={(e) => setPassNome(e.target.value)}
-                    placeholder="Palavra-passe"
-                    maxLength={100}
-                    className={`${inputCls} sm:w-52`}
-                  />
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-start">
+                  <Field
+                    id="perfil-novo-nome"
+                    label="Novo nome de utilizador"
+                    help="Entre 3 e 20 caracteres. Passa a ser o teu nome no site."
+                    error={
+                      nomeNovo.trim().length > 0 && nomeNovo.trim().length < 3
+                        ? 'O nome precisa de pelo menos 3 caracteres.'
+                        : ''
+                    }
+                  >
+                    <input
+                      value={nomeNovo}
+                      onChange={(e) => {
+                        setNomeNovo(e.target.value)
+                        if (nomeMsg) setNomeMsg('')
+                      }}
+                      placeholder={me.username || 'Novo nome'}
+                      maxLength={20}
+                      autoComplete="username"
+                    />
+                  </Field>
+                  <Field
+                    id="perfil-pass-nome"
+                    label="Palavra-passe atual"
+                    help="Confirma que és tu antes de mudar o nome."
+                  >
+                    <input
+                      type="password"
+                      value={passNome}
+                      onChange={(e) => {
+                        setPassNome(e.target.value)
+                        if (nomeMsg) setNomeMsg('')
+                      }}
+                      placeholder="A tua palavra-passe"
+                      maxLength={100}
+                      autoComplete="current-password"
+                    />
+                  </Field>
                   <button
                     type="button"
                     onClick={mudarNome}
                     disabled={nomeBusy}
-                    className="ui-btn ui-btn-primary ui-btn-sm justify-center whitespace-nowrap disabled:opacity-60"
+                    className="ui-btn ui-btn-primary ui-btn-sm justify-center whitespace-nowrap disabled:opacity-60 sm:mt-[28px]"
                   >
                     {nomeBusy ? 'A mudar…' : 'Mudar nome'}
                   </button>
                 </div>
                 {nomeMsg && (
-                  <p className={`mt-2 text-[11px] ${nomeMsg.startsWith('Nome alterado') ? 'text-emerald-400' : 'text-[#d8b98a]'}`}>
+                  <p
+                    className={`mt-3 ${nomeMsg.startsWith('Nome alterado') ? 'text-[12.5px] font-bold text-emerald-400' : 'st-error'}`}
+                    role={nomeMsg.startsWith('Nome alterado') ? 'status' : 'alert'}
+                  >
                     {nomeMsg}
                   </p>
                 )}
@@ -745,7 +772,7 @@ export default function ProfilePage({
                     Remover foto
                   </button>
                 )}
-                <span className="text-[11px] text-gray-500">JPG, PNG, WebP ou GIF · máx. 5 MB</span>
+                <span className="st-help">JPG, PNG, WebP ou GIF · máx. 5 MB. Arrasta para centrar antes de guardar.</span>
               </div>
               <input
                 ref={fileRef}
@@ -895,58 +922,77 @@ export default function ProfilePage({
                 <h3 className="mb-2 text-[11px] font-black uppercase tracking-widest text-zinc-300">
                   Rato e DPI
                 </h3>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="space-y-2">
-                <label className="block text-xs font-bold text-gray-400">O teu rato (mouse)</label>
-                <div className="relative">
-                  <input
-                    value={form.mouse}
-                    onChange={(e) => {
-                      setForm((f) => ({ ...f, mouse: e.target.value }))
-                      setMouseSug(searchMice(e.target.value))
-                    }}
-                    onFocus={() => setMouseSug(searchMice(form.mouse))}
-                    onBlur={() => setTimeout(() => setMouseSug([]), 150)}
-                    placeholder="Ex.: Razer Viper V3 Pro"
-                    className="w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-white focus:border-zinc-500/50 focus:outline-none"
-                  />
-                  {mouseSug.length > 0 && (
-                    <ul className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-white/10 bg-[#1a1428] py-1 shadow-lg">
-                      {mouseSug.map((m, i) => (
-                        <li key={i}>
-                          <button
-                            type="button"
-                            onMouseDown={() => {
-                              setForm((f) => ({ ...f, mouse: `${m.brand} ${m.model}` }))
-                              setMouseSug([])
-                            }}
-                            className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-gray-200 hover:bg-white/10"
-                          >
-                            {m.logo && (
-                              <img src={m.logo} alt="" className="h-4 w-4 rounded-sm object-contain" />
-                            )}
-                            <span>
-                              <span className="font-bold">{m.brand}</span> {m.model}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+              <div className="grid gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,0.6fr)]">
+                <div className="st-field">
+                  <label className="st-label" htmlFor="perfil-mouse">
+                    <span>O teu rato (mouse)</span>
+                    <span className="st-opcional">(opcional)</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="perfil-mouse"
+                      value={form.mouse}
+                      onChange={(e) => {
+                        setForm((f) => ({ ...f, mouse: e.target.value }))
+                        setMouseSug(searchMice(e.target.value))
+                      }}
+                      onFocus={() => setMouseSug(searchMice(form.mouse))}
+                      onBlur={() => setTimeout(() => setMouseSug([]), 150)}
+                      placeholder="Ex.: Razer Viper V3 Pro"
+                      autoComplete="off"
+                      aria-describedby="perfil-mouse-ajuda"
+                    />
+                    {mouseSug.length > 0 && (
+                      <ul className="absolute z-50 mt-1 max-h-48 w-full overflow-y-auto rounded-xl border border-white/10 bg-[#1a1428] py-1 shadow-lg">
+                        {mouseSug.map((m, i) => (
+                          <li key={i}>
+                            <button
+                              type="button"
+                              onMouseDown={() => {
+                                setForm((f) => ({ ...f, mouse: `${m.brand} ${m.model}` }))
+                                setMouseSug([])
+                              }}
+                              className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-gray-200 hover:bg-white/10"
+                            >
+                              {m.logo && (
+                                <img src={m.logo} alt="" className="h-4 w-4 rounded-sm object-contain" />
+                              )}
+                              <span>
+                                <span className="font-bold">{m.brand}</span> {m.model}
+                              </span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  <p id="perfil-mouse-ajuda" className="st-help">
+                    Aparece no teu cartão e no perfil. Podes escrever à mão ou escolher uma sugestão.
+                  </p>
                 </div>
-                <div>
-                  <label className="block text-xs font-bold text-gray-400">DPI</label>
+                <Field
+                  id="perfil-dpi"
+                  label="DPI"
+                  optional
+                  help="Sensibilidade do rato, entre 100 e 50000."
+                  error={
+                    form.dpi !== '' &&
+                    form.dpi != null &&
+                    (Number(form.dpi) < 100 || Number(form.dpi) > 50000)
+                      ? 'O DPI tem de estar entre 100 e 50000.'
+                      : ''
+                  }
+                >
                   <input
                     type="number"
                     min="100"
                     max="50000"
+                    inputMode="numeric"
                     value={form.dpi}
                     onChange={(e) => setForm((f) => ({ ...f, dpi: e.target.value }))}
                     placeholder="Ex.: 800"
-                    className="w-32 rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-white focus:border-zinc-500/50 focus:outline-none"
                   />
-                </div>
-              </div>
+                </Field>
               </div>
               </section>
 
@@ -1384,7 +1430,7 @@ export default function ProfilePage({
                   className="ui-btn ui-btn-primary"
                 >
                   {saving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 " />
                   ) : (
                     <Check className="h-4 w-4" />
                   )}

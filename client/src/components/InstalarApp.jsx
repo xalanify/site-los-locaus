@@ -92,7 +92,7 @@ export default function InstalarApp() {
 
   return (
     <div className="mx-auto mt-4 max-w-2xl px-4 sm:hidden">
-      <div className="relative overflow-hidden rounded-3xl border border-zinc-400/25 bg-zinc-500/10 p-4">
+      <div className="install-app-card relative overflow-hidden rounded-3xl border border-zinc-400/25 bg-zinc-500/10 p-4">
         <span className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-zinc-400/60 to-transparent" />
 
         <button

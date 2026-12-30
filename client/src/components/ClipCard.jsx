@@ -746,7 +746,7 @@ function VideoRemoto({ id, titulo, capa, aoDarPlay }) {  const [aberto, setAbert
   if (aberto && processando === false) {
     return (
       <div className="mt-3 flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-xl bg-[#0f0b1c] px-6 text-center">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-400" />
+        <Loader2 className="h-8 w-8 text-zinc-400" />
         <p className="text-sm font-bold text-white">A processar o vídeo…</p>
         <p className="text-xs text-gray-400">
           Fica pronto dentro de uns minutos — enquanto isso dá para ver as outras coisas.
@@ -773,7 +773,7 @@ function VideoRemoto({ id, titulo, capa, aoDarPlay }) {  const [aberto, setAbert
 
           {!pronto && (
             <span className="pointer-events-none absolute inset-0 grid place-items-center">
-              <Loader2 className="h-8 w-8 animate-spin text-zinc-500" />
+              <Loader2 className="h-8 w-8 text-zinc-500" />
             </span>
           )}
 
@@ -1437,7 +1437,7 @@ export default function ClipCard({
               >
                 {salvando ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> A guardar…
+                    <Loader2 className="h-3.5 w-3.5 " /> A guardar…
                   </>
                 ) : (
                   'Guardar'
@@ -1548,7 +1548,7 @@ export default function ClipCard({
             disabled={baixando || busy}
           >
             {baixando ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 " />
             ) : (
               <Download className="h-4 w-4" />
             )}
@@ -1699,7 +1699,7 @@ export default function ClipCard({
                   disabled={salvando}
                   className="ui-btn ui-btn-primary ui-btn-sm"
                 >
-                  {salvando ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                  {salvando ? <Loader2 className="h-3.5 w-3.5 " /> : null}
                   Guardar
                 </button>
               </div>

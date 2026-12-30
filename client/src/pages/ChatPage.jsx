@@ -806,7 +806,7 @@ export default function ChatPage({ user }) {
             title="Ver quem está online"
             className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-emerald-300 ring-1 ring-emerald-400/20 transition-colors hover:bg-emerald-500/20"
           >
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             <span className="hidden sm:inline">{onlineCount > 0 ? `${onlineCount} online` : 'Online'}</span>
             <span className="sm:hidden">{onlineCount > 0 ? onlineCount : ''}</span>
           </button>
@@ -1082,9 +1082,9 @@ export default function ChatPage({ user }) {
               </span>
               <div className="flex items-center gap-2 rounded-2xl rounded-bl-md border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
                 <span className="flex gap-1">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.36s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.24s]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-zinc-400 [animation-delay:-0.12s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 [animation-delay:-0.36s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 [animation-delay:-0.24s]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-zinc-400 [animation-delay:-0.12s]" />
                 </span>
                 <span className="text-[11px] font-semibold text-gray-400">
                   {typing
@@ -1111,7 +1111,7 @@ export default function ChatPage({ user }) {
         )}
 
         {erro && (
-          <div className="mx-3 mb-1 rounded-lg bg-red-500/10 px-3 py-2 text-xs font-semibold text-red-300">
+          <div className="st-error mx-3 mb-1 rounded-lg bg-red-500/10 px-3 py-2" role="alert">
             {erro}
           </div>
         )}
@@ -1122,7 +1122,7 @@ export default function ChatPage({ user }) {
             <div className="flex items-center gap-2 rounded-xl border border-zinc-400/20 bg-zinc-500/[0.06] p-2">
               {aSubir ? (
                 <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-zinc-500/15 text-zinc-300">
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <Loader2 className="h-5 w-5 " />
                 </span>
               ) : pendingMedia ? (
                 <img src={pendingMedia.preview} alt="" className="h-12 w-12 rounded-lg object-cover" />
@@ -1156,6 +1156,10 @@ export default function ChatPage({ user }) {
 
         {/* compositor */}
         <div className="chat-composer relative border-t border-white/10 bg-[#101012] p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:p-3">
+          <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 px-1">
+            <label htmlFor="chat-mensagem" className="st-label">Mensagem</label>
+            <span id="chat-mensagem-ajuda" className="st-help">Enter envia · Shift + Enter muda de linha · máx. 2000 caracteres</span>
+          </div>
           {resposta && (
             <div className={`mb-2 flex items-center gap-2 rounded-xl border-l-2 px-3 py-2 ${t.borda} bg-white/[0.04]`}>
               <CornerUpLeft className="h-3.5 w-3.5 shrink-0 text-gray-500" />
@@ -1180,34 +1184,41 @@ export default function ChatPage({ user }) {
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault()
-                  setStickerPaginas([])
-                  setStickerPagina(0)
-                  carregarStickers(stickerQuery, 0, true)
-                }}
-                className="flex gap-1.5 border-b border-white/10 p-2"
-              >
-                <input
-                  value={stickerQuery}
-                  onChange={(e) => setStickerQuery(e.target.value)}
-                  placeholder="Pesquisar stickers (ex.: gato, meme, tiktok)"
-                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/40 px-2.5 py-1.5 text-[11px] text-white placeholder:text-gray-600 focus:border-zinc-400/50 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={stickersLoading}
-                  className="ui-btn ui-btn-primary ui-btn-sm"
+              <div className="border-b border-white/10 p-2">
+                <label htmlFor="chat-sticker-busca" className="st-label mb-1.5 block">
+                  Pesquisar stickers
+                </label>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    setStickerPaginas([])
+                    setStickerPagina(0)
+                    carregarStickers(stickerQuery, 0, true)
+                  }}
+                  className="flex gap-1.5"
                 >
-                  {stickersLoading ? '…' : 'Procurar'}
-                </button>
-              </form>
+                  <input
+                    id="chat-sticker-busca"
+                    value={stickerQuery}
+                    onChange={(e) => setStickerQuery(e.target.value)}
+                    placeholder="Ex.: gato, meme, tiktok"
+                    aria-describedby="chat-sticker-ajuda"
+                  />
+                  <button
+                    type="submit"
+                    disabled={stickersLoading}
+                    className="ui-btn ui-btn-primary ui-btn-sm"
+                  >
+                    {stickersLoading ? '…' : 'Procurar'}
+                  </button>
+                </form>
+                <p id="chat-sticker-ajuda" className="st-help mt-1.5">Stickers animados do Tenor. Usa Enter para procurar.</p>
+              </div>
               {stickersErro ? (
                 <p className="px-3 py-4 text-center text-[11px] text-amber-300">{stickersErro}</p>
               ) : stickersLoading ? (
                 <p className="flex items-center justify-center gap-2 py-6 text-[11px] text-gray-400">
-                  <Loader2 className="h-4 w-4 animate-spin" /> A carregar stickers…
+                  <Loader2 className="h-4 w-4 " /> A carregar stickers…
                 </p>
               ) : (
                 <div className="grid max-h-64 grid-cols-4 gap-1 overflow-y-auto p-2">
@@ -1272,18 +1283,19 @@ export default function ChatPage({ user }) {
                   </button>
                 </div>
               )}
-              <p className="px-3 pb-2 text-[9px] text-gray-500">
-                {stickerQuery.trim() ? 'Resultados da pesquisa' : 'Tendências'} · stickers animados
-                do Tenor.
+              <p className="px-3 pb-2 text-[11px] text-gray-400">
+                {stickerQuery.trim() ? 'Resultados da pesquisa' : 'Tendências'} · toca num sticker para enviar.
               </p>
             </div>
           )}
           <div className="flex flex-wrap items-end gap-1.5">
             <textarea
               ref={textareaRef}
+              id="chat-mensagem"
               rows={1}
               value={texto}
               maxLength={2000}
+              aria-describedby="chat-mensagem-ajuda"
               onChange={(e) => {
                 setTexto(e.target.value)
                 if (e.target.value.trim()) pedirTyping()
@@ -1294,8 +1306,8 @@ export default function ChatPage({ user }) {
                   enviar()
                 }
               }}
-              placeholder="Mensagem…"
-              className="order-1 min-h-[54px] w-full min-w-0 max-h-32 resize-none rounded-xl border border-white/10 bg-white/5 px-3.5 py-3.5 text-sm text-white placeholder-gray-500 outline-none transition focus:border-zinc-400/40 focus:bg-white/[0.07] sm:order-2 sm:w-auto sm:flex-1"
+              placeholder="Escreve uma mensagem…"
+              className="order-1 min-h-[54px] w-full min-w-0 max-w-full max-h-32 resize-none rounded-xl border border-white/10 bg-white/5 px-3.5 py-3.5 text-sm text-white placeholder-gray-500 outline-none transition focus:border-zinc-400/40 focus:bg-white/[0.07] sm:order-2 sm:w-auto sm:flex-1"
             />
             <div className="order-2 flex w-full items-center gap-1 sm:order-1 sm:w-auto">
               <input
@@ -1308,21 +1320,21 @@ export default function ChatPage({ user }) {
               <button
                 onClick={escolherImagem}
                 disabled={aSubir}
-                title="Enviar imagem ou GIF"
+                title="Enviar imagem ou GIF" aria-label="Enviar imagem ou GIF"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-400 transition-colors hover:bg-white/10 hover:text-zinc-300 disabled:opacity-40 sm:h-11 sm:w-11"
               >
                 <ImagePlus className="h-5 w-5" />
               </button>
               <button
                 onClick={abrirClips}
-                title="Enviar um clip"
+                title="Enviar um clip" aria-label="Enviar um clip"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-gray-400 transition-colors hover:bg-white/10 hover:text-zinc-300 sm:h-11 sm:w-11"
               >
                 <Clapperboard className="h-5 w-5" />
               </button>
               <button
                 onClick={() => setStickersAberto((v) => !v)}
-                title="Stickers animados"
+                title="Stickers animados" aria-label="Abrir stickers animados"
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors hover:bg-white/10 sm:h-11 sm:w-11 ${
                   stickersAberto
                     ? 'bg-zinc-500/15 text-zinc-300'
@@ -1336,23 +1348,20 @@ export default function ChatPage({ user }) {
                 onClick={enviar}
                 disabled={aEnviar || aSubir || (!texto.trim() && !pendingMedia && !pendingClip)}
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-zinc-600 to-zinc-600 text-white shadow-lg shadow-zinc-900/30 transition hover:brightness-110 disabled:opacity-40 sm:hidden"
-                title="Enviar"
+                title="Enviar" aria-label="Enviar mensagem"
               >
-                {aEnviar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                {aEnviar ? <Loader2 className="h-4 w-4 " /> : <Send className="h-4 w-4" />}
               </button>
             </div>
             <button
               onClick={enviar}
               disabled={aEnviar || aSubir || (!texto.trim() && !pendingMedia && !pendingClip)}
               className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-zinc-600 to-zinc-600 text-white shadow-lg shadow-zinc-900/30 transition hover:brightness-110 disabled:opacity-40 sm:order-3 sm:flex"
-              title="Enviar"
+              title="Enviar" aria-label="Enviar mensagem"
             >
-              {aEnviar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {aEnviar ? <Loader2 className="h-4 w-4 " /> : <Send className="h-4 w-4" />}
             </button>
           </div>
-          <p className="mt-1.5 hidden px-1 text-[10px] font-semibold text-gray-600 sm:block">
-            Enter envia · Shift + Enter muda de linha · máx. 2000 caracteres
-          </p>
         </div>
       </div>
 
@@ -1371,7 +1380,7 @@ export default function ChatPage({ user }) {
             <div className="flex-1 overflow-y-auto p-3">
               {clipsLoading ? (
                 <div className="flex items-center justify-center py-10 text-sm font-semibold text-gray-400">
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> A carregar…
+                  <Loader2 className="mr-2 h-4 w-4 " /> A carregar…
                 </div>
               ) : !clips.length ? (
                 <p className="py-10 text-center text-sm text-gray-400">

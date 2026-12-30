@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence } from '../lib/motion-lite'
 import {
   X,
   Heart,
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import AvatarImg from './AvatarImg'
 import { confirmar, toast } from './Feedback'
+import { Field } from './ui/Field'
 
 const fmtDate = (iso) => {
   if (!iso) return ''
@@ -35,6 +36,8 @@ export default function PublicationsModal({ isOpen, onClose, isAdmin = false }) 
   const [showForm, setShowForm] = useState(false)
   const [newPost, setNewPost] = useState({ title: '', content: '', image_url: '' })
   const [creating, setCreating] = useState(false)
+  const [tentouPost, setTentouPost] = useState(false)
+  const [tentouComentario, setTentouComentario] = useState({})
 
   const authHeaders = () => ({
     'Content-Type': 'application/json',
@@ -77,8 +80,9 @@ export default function PublicationsModal({ isOpen, onClose, isAdmin = false }) 
 
   const handleComment = async (postId) => {
     const form = commentForm[postId] || {}
+    setTentouComentario((t) => ({ ...t, [postId]: true }))
     if (!form.author?.trim() || !form.content?.trim()) {
-      setError('Escreve o teu nome e o comentário.')
+      setError('')
       return
     }
     setError('')
@@ -106,6 +110,7 @@ export default function PublicationsModal({ isOpen, onClose, isAdmin = false }) 
         ),
       )
       setCommentForm((f) => ({ ...f, [postId]: { ...(f[postId] || {}), content: '' } }))
+      setTentouComentario((t) => ({ ...t, [postId]: false }))
     } catch {
       setError('Erro de conexão')
     } finally {
@@ -133,8 +138,11 @@ export default function PublicationsModal({ isOpen, onClose, isAdmin = false }) 
   }
 
   const handleCreate = async () => {
-    if (!newPost.title.trim() || !newPost.content.trim()) {
-      setError('Preenche o título e o conteúdo.')
+    setTentouPost(true)
+    const urlOk =
+      !newPost.image_url.trim() || /^https?:\/\/\S+$/i.test(newPost.image_url.trim())
+    if (!newPost.title.trim() || !newPost.content.trim() || !urlOk) {
+      setError('')
       return
     }
     setError('')
@@ -152,6 +160,7 @@ export default function PublicationsModal({ isOpen, onClose, isAdmin = false }) 
       }
       setPosts((prev) => [{ ...data, liked: false, comments: [], comments_count: 0 }, ...prev])
       setNewPost({ title: '', content: '', image_url: '' })
+      setTentouPost(false)
       setShowForm(false)
     } catch {
       setError('Erro de conexão')
@@ -212,30 +221,55 @@ export default function PublicationsModal({ isOpen, onClose, isAdmin = false }) 
                     <Megaphone className="h-4 w-4" />
                     Nova publicação
                   </h4>
-                  <div className="space-y-2">
-                    <input
-                      type="text"
-                      maxLength={150}
-                      placeholder="Título"
-                      value={newPost.title}
-                      onChange={(e) => setNewPost((p) => ({ ...p, title: e.target.value }))}
-                      className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder-gray-500 outline-none focus:border-zinc-500"
-                    />
-                    <textarea
-                      rows={4}
-                      maxLength={5000}
-                      placeholder="Conteúdo..."
-                      value={newPost.content}
-                      onChange={(e) => setNewPost((p) => ({ ...p, content: e.target.value }))}
-                      className="w-full resize-y rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder-gray-500 outline-none focus:border-zinc-500"
-                    />
-                    <input
-                      type="url"
-                      placeholder="URL de imagem (opcional)"
-                      value={newPost.image_url}
-                      onChange={(e) => setNewPost((p) => ({ ...p, image_url: e.target.value }))}
-                      className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder-gray-500 outline-none focus:border-zinc-500"
-                    />
+                  <div className="space-y-4">
+                    <Field
+                      id="pub-titulo"
+                      label="Título"
+                      required
+                      help="Entre 1 e 150 caracteres. Aparece no topo da publicação."
+                      error={tentouPost && !newPost.title.trim() ? 'Escreve um título para a publicação.' : ''}
+                    >
+                      <input
+                        type="text"
+                        maxLength={150}
+                        value={newPost.title}
+                        onChange={(e) => setNewPost((p) => ({ ...p, title: e.target.value }))}
+                        placeholder="Ex.: Nova época de previsões"
+                      />
+                    </Field>
+                    <Field
+                      id="pub-conteudo"
+                      label="Conteúdo"
+                      required
+                      help="Texto da publicação. Máximo 5000 caracteres; as quebras de linha são mantidas."
+                      error={tentouPost && !newPost.content.trim() ? 'Escreve o conteúdo da publicação.' : ''}
+                    >
+                      <textarea
+                        rows={5}
+                        maxLength={5000}
+                        value={newPost.content}
+                        onChange={(e) => setNewPost((p) => ({ ...p, content: e.target.value }))}
+                        placeholder="Escreve aqui a publicação…"
+                      />
+                    </Field>
+                    <Field
+                      id="pub-imagem"
+                      label="URL de imagem"
+                      optional
+                      help="Ligação direta https:// para uma imagem (JPG, PNG ou WebP)."
+                      error={
+                        tentouPost && newPost.image_url.trim() && !/^https?:\/\/\S+$/i.test(newPost.image_url.trim())
+                          ? 'Escreve um URL completo começado por https://.'
+                          : ''
+                      }
+                    >
+                      <input
+                        type="url"
+                        value={newPost.image_url}
+                        onChange={(e) => setNewPost((p) => ({ ...p, image_url: e.target.value }))}
+                        placeholder="https://…"
+                      />
+                    </Field>
                     <div className="flex gap-2 pt-1">
                       <button
                         onClick={handleCreate}
@@ -260,7 +294,7 @@ export default function PublicationsModal({ isOpen, onClose, isAdmin = false }) 
 
               {loading ? (
                 <div className="flex justify-center py-10">
-                  <div className="h-8 w-8 animate-spin rounded-full border-t-2 border-b-2 border-zinc-500" />
+                  <div className="h-8 w-8 rounded-full border-t-2 border-b-2 border-zinc-500" />
                 </div>
               ) : posts.length === 0 ? (
                 <p className="py-10 text-center text-sm text-gray-500">
@@ -360,40 +394,63 @@ export default function PublicationsModal({ isOpen, onClose, isAdmin = false }) 
                       </div>
 
                       {/* Formulário de comentário */}
-                      <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                        <input
-                          type="text"
-                          maxLength={50}
-                          placeholder="O teu nome"
-                          value={form.author || ''}
-                          onChange={(e) =>
-                            setCommentForm((f) => ({
-                              ...f,
-                              [post.id]: { ...form, author: e.target.value },
-                            }))
+                      <div className="pub-comentario-form mt-3">
+                        <Field
+                          id={`pub-comentario-nome-${post.id}`}
+                          label="O teu nome"
+                          required
+                          error={
+                            tentouComentario[post.id] && !form.author?.trim()
+                              ? 'Escreve como queres aparecer.'
+                              : ''
                           }
-                          className="w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder-gray-500 outline-none focus:border-zinc-500 sm:w-40"
-                        />
-                        <input
-                          type="text"
-                          maxLength={1000}
-                          placeholder="Escreve um comentário..."
-                          value={form.content || ''}
-                          onChange={(e) =>
-                            setCommentForm((f) => ({
-                              ...f,
-                              [post.id]: { ...form, content: e.target.value },
-                            }))
+                        >
+                          <input
+                            type="text"
+                            maxLength={50}
+                            placeholder="Ex.: xalana"
+                            autoComplete="nickname"
+                            value={form.author || ''}
+                            onChange={(e) =>
+                              setCommentForm((f) => ({
+                                ...f,
+                                [post.id]: { ...form, author: e.target.value },
+                              }))
+                            }
+                          />
+                        </Field>
+                        <Field
+                          id={`pub-comentario-texto-${post.id}`}
+                          label="Comentário"
+                          required
+                          help="Máximo 1000 caracteres."
+                          error={
+                            tentouComentario[post.id] && !form.content?.trim()
+                              ? 'Escreve o teu comentário antes de enviar.'
+                              : ''
                           }
-                          onKeyDown={(e) => e.key === 'Enter' && handleComment(post.id)}
-                          className="w-full flex-1 rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-sm text-white placeholder-gray-500 outline-none focus:border-zinc-500"
-                        />
+                        >
+                          <input
+                            type="text"
+                            maxLength={1000}
+                            placeholder="Escreve um comentário…"
+                            value={form.content || ''}
+                            onChange={(e) =>
+                              setCommentForm((f) => ({
+                                ...f,
+                                [post.id]: { ...form, content: e.target.value },
+                              }))
+                            }
+                            onKeyDown={(e) => e.key === 'Enter' && handleComment(post.id)}
+                          />
+                        </Field>
                         <button
+                          type="button"
                           onClick={() => handleComment(post.id)}
                           disabled={sending[post.id]}
                           className="ui-btn ui-btn-primary"
                         >
-                          <Send className="h-4 w-4" />
+                          <Send className="h-4 w-4" aria-hidden="true" />
                           Enviar
                         </button>
                       </div>

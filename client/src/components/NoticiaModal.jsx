@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion } from '../lib/motion-lite'
 import { X, ExternalLink, Sparkles, Newspaper, Clock } from 'lucide-react'
 
 /* ============================================================

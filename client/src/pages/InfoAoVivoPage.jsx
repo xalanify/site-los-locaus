@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   Activity,
   Cpu,
@@ -276,7 +276,7 @@ export default function InfoAoVivoPage() {
                 disabled={aInstalar}
                 className="ui-btn ui-btn-primary ui-btn-lg"
               >
-                {aInstalar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                {aInstalar ? <Loader2 className="h-4 w-4 " /> : <Download className="h-4 w-4" />}
                 Instalar e abrir agora
               </button>
             ) : (
@@ -291,7 +291,7 @@ export default function InfoAoVivoPage() {
                     disabled={miraAcao === 'abrir'}
                     className="flex items-center gap-2 rounded-xl border border-white/15 px-5 py-3 text-sm font-bold text-gray-200 transition-colors hover:bg-white/10 disabled:opacity-50"
                   >
-                    {miraAcao === 'abrir' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Power className="h-4 w-4" />}
+                    {miraAcao === 'abrir' ? <Loader2 className="h-4 w-4 " /> : <Power className="h-4 w-4" />}
                     Abrir
                   </button>
                 )}
@@ -300,7 +300,7 @@ export default function InfoAoVivoPage() {
                   disabled={miraAcao === 'apagar'}
                   className="flex items-center gap-2 rounded-xl border border-red-500/40 px-5 py-3 text-sm font-bold text-red-300 transition-colors hover:bg-red-500/10 disabled:opacity-50"
                 >
-                  {miraAcao === 'apagar' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                  {miraAcao === 'apagar' ? <Loader2 className="h-4 w-4 " /> : <Trash2 className="h-4 w-4" />}
                   Desinstalar
                 </button>
               </>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { ArrowRight, Sparkles, Newspaper } from 'lucide-react'
 import NoticiaModal from './NoticiaModal'
 
@@ -98,7 +98,7 @@ export default function NoticiasHome() {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-72 animate-pulse rounded-2xl border border-white/10 bg-white/[0.03]"
+                className="h-72 rounded-2xl border border-white/10 bg-white/[0.03]"
               />
             ))}
           </div>

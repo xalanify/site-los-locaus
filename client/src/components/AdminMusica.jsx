@@ -280,6 +280,7 @@ export default function AdminMusica({ form, setForm }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Ex.: GTA 5 theme, COD WaW…"
+          aria-label="Pesquisar música no YouTube"
           className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/40 px-2.5 py-1.5 text-[12px] text-white outline-none focus:border-amber-400/50"
         />
         <button
@@ -287,7 +288,7 @@ export default function AdminMusica({ form, setForm }) {
           disabled={loading}
           className="flex items-center gap-1 rounded-lg bg-amber-500 px-3 py-1.5 text-[11px] font-black text-black hover:bg-amber-400 disabled:opacity-60"
         >
-          {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+          {loading ? <Loader2 className="h-3.5 w-3.5 " /> : <Search className="h-3.5 w-3.5" />}
           {loading ? 'A procurar' : 'Procurar'}
         </button>
       </form>
@@ -417,6 +418,7 @@ export default function AdminMusica({ form, setForm }) {
             className="mt-2 h-1 w-full cursor-pointer"
             style={{ accentColor: '#fbbf24' }}
             title="Posição"
+            aria-label="Posição da música"
           />
 
           <div className="mt-2 grid grid-cols-2 gap-2">

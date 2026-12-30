@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence } from '../lib/motion-lite'
 import Sino from './Sino'
 import SaldoMoedas from './SaldoMoedas'
 import AvatarImg from './AvatarImg'
@@ -60,6 +60,7 @@ export default function KovaTopbar({ user, isAdmin = false, onMenu }) {
     <header className={`lv-bar hidden lg:block ${rolado ? 'is-scrolled' : ''}`}>
       <div className="lv-bar-top">
         <Link to="/" className="lv-brand" aria-label="Locaus — início">
+          <img className="brand-mark" src="/logo-mark.png?v=1" alt="" width="36" height="36" />
           locaus<span>.</span>
         </Link>
 

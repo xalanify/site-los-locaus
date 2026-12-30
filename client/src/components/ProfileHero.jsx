@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   Camera,
   MessageSquare,
@@ -375,6 +375,7 @@ export default function ProfileHero({
         </div>
       </motion.article>
 
+      <div className="pf-aside">
       {jogos.length > 0 && (
         <section className="pf-games">
           <p className="nv-label">Jogos · {jogos.length}</p>
@@ -447,6 +448,7 @@ export default function ProfileHero({
           })}
         </section>
       )}
+      </div>
     </>
   )
 }

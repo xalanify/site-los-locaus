@@ -88,7 +88,7 @@ export const BANNERS = [
   {
     id: 'g28',
     nome: 'Olhos Vermelhos',
-    ficheiro: '/perfil/cardbanner/28.gif',
+    ficheiro: '/perfil/cardbanner/28.webp',
     cor: '#ef4444',
   },
   {

@@ -93,14 +93,14 @@ export default function EnigmaTabela({ limite = 10, titulo = 'Classificação' }
           Ainda ninguém entrou. Sê o primeiro a resolver o enigma.
         </p>
       ) : (
-        <div className="overflow-x-auto border-t border-white/10">
-          <table className="w-full min-w-[440px] border-collapse text-left">
+        <div className="st-table-wrap st-table-wrap--compact mt-0">
+          <table className="st-table">
             <thead>
-              <tr className="text-[9px] uppercase tracking-[0.18em] text-zinc-500">
-                <th className="px-4 py-2.5 font-bold">#</th>
-                <th className="px-2 py-2.5 font-bold">Jogador</th>
-                <th className="px-2 py-2.5 text-center font-bold">Etapa</th>
-                <th className="px-4 py-2.5 text-right font-bold">Prémio</th>
+              <tr>
+                <th className="center" scope="col" style={{ width: 56 }}>#</th>
+                <th scope="col">Jogador</th>
+                <th className="center" scope="col">Etapa</th>
+                <th className="num" scope="col">Prémio</th>
               </tr>
             </thead>
             <tbody>
@@ -111,7 +111,7 @@ export default function EnigmaTabela({ limite = 10, titulo = 'Classificação' }
                     key={j.nome + i}
                     className={`border-t border-white/[0.06] text-sm ${meu ? 'bg-[#8a6b3a]/10' : ''}`}
                   >
-                    <td className="px-4 py-3">
+                    <td className="center">
                       <span className={`font-mono text-xs font-bold ${medalha(i + 1)}`}>
                         {j.admin ? (
                           '—'
@@ -125,7 +125,7 @@ export default function EnigmaTabela({ limite = 10, titulo = 'Classificação' }
                         )}
                       </span>
                     </td>
-                    <td className="max-w-[150px] px-2 py-3">
+                    <td className="max-w-[190px]">
                       <span className="flex items-center gap-1.5">
                         <span className={`truncate font-bold ${meu ? 'text-white' : 'text-zinc-200'}`}>
                           {j.nome}
@@ -153,7 +153,7 @@ export default function EnigmaTabela({ limite = 10, titulo = 'Classificação' }
                         )
                       )}
                     </td>
-                    <td className="px-2 py-3">
+                    <td className="center">
                       <div className="flex flex-col items-center gap-1">
                         <span className="font-mono text-[11px] text-[#e4cf9f]">
                           {j.etapa}
@@ -171,7 +171,7 @@ export default function EnigmaTabela({ limite = 10, titulo = 'Classificação' }
                         </span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="num">
                       {j.moedas ? (
                         <span className="font-mono text-xs font-bold text-[#f5c542]">+{j.moedas}</span>
                       ) : (

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   Music,
   Download,
@@ -162,7 +162,7 @@ export default function SpotifyPage() {
                 >
                   {aCorrer === f.id ? (
                     <>
-                      <span className="h-4 w-4 animate-spin border-2 border-white/30 border-t-white rounded-full" />
+                      <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full" />
                       A executar…
                     </>
                   ) : (
@@ -200,7 +200,7 @@ export default function SpotifyPage() {
           >
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wider text-emerald-400">
-                <span className={`h-2 w-2 rounded-full ${aCorrer ? 'animate-pulse bg-emerald-400' : 'bg-gray-600'}`} />
+                <span className={`h-2 w-2 rounded-full ${aCorrer ? 'bg-emerald-400' : 'bg-gray-600'}`} />
                 {aCorrer ? 'A executar…' : 'Última execução'}
               </p>
             </div>

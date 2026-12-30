@@ -109,7 +109,7 @@ export default function AdminStats() {
   if (!carregado) {
     return (
       <div className="flex justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-500" />
+        <Loader2 className="h-8 w-8 text-zinc-500" />
       </div>
     )
   }

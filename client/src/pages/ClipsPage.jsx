@@ -29,6 +29,7 @@ import { authHeaders, mmss, parseTime } from '../lib/auth'
 import PageShell from '../components/PageShell'
 import PageHeader from '../components/PageHeader'
 import { toast } from '../components/Feedback'
+import { Field } from '../components/ui/Field'
 
 const TABS = [
   { id: 'todos', label: 'Todos' },
@@ -108,7 +109,7 @@ function MemberModal({ name, onClose, user, onRequestAuth, onProfile }) {
 
         {state.loading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-zinc-500" />
+            <Loader2 className="h-8 w-8 text-zinc-500" />
           </div>
         ) : !d || !d.found ? (
           <p className="rounded-xl border border-dashed border-white/15 px-4 py-8 text-center text-sm text-gray-400">
@@ -1553,14 +1554,25 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
                 </button>
               </div>
 
-              <textarea
-                value={msgTexto}
-                onChange={(e) => setMsgTexto(e.target.value)}
-                rows={4}
-                maxLength={2000}
-                placeholder="O que estás a pensar? Podes juntar uma imagem do PC ou do telemóvel."
-                className="w-full resize-none rounded-xl bg-white/10 px-4 py-3 text-sm text-white outline-none placeholder:text-gray-400 focus:bg-white/15"
-              />
+              <Field
+                id="clip-msg-texto"
+                label="Mensagem"
+                required
+                help="Máx. 2000 caracteres. Podes juntar uma imagem do PC ou do telemóvel (até 4 MB)."
+                error={msgErro}
+              >
+                <textarea
+                  value={msgTexto}
+                  onChange={(e) => {
+                    setMsgTexto(e.target.value)
+                    if (msgErro) setMsgErro('')
+                  }}
+                  rows={4}
+                  maxLength={2000}
+                  placeholder="O que estás a pensar?"
+                  style={{ resize: 'vertical' }}
+                />
+              </Field>
 
               {msgPreview && (
                 <div className="relative mt-3 w-fit">
@@ -1582,12 +1594,6 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
                     <X className="h-3.5 w-3.5" />
                   </button>
                 </div>
-              )}
-
-              {msgErro && (
-                <p className="mt-2 rounded-lg bg-red-500/15 px-3 py-2 text-[12px] font-bold text-red-300">
-                  {msgErro}
-                </p>
               )}
 
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -1619,7 +1625,7 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
                     className="ui-btn ui-btn-primary"
                   >
                     {msgEnviando ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <Loader2 className="h-4 w-4 " />
                     ) : (
                       <Check className="h-4 w-4" />
                     )}
@@ -1693,44 +1699,65 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
 
               <div className="space-y-4">
                 {/* título + jogo */}
-                <div className="grid gap-4 sm:grid-cols-[1fr,14rem]">
-                  <input
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    maxLength={100}
-                    placeholder="Título do clip"
-                    className="w-full rounded-xl bg-white/10 px-4 py-2.5 text-sm text-white outline-none placeholder:text-gray-400 focus:bg-white/15"
-                  />
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_14rem]">
+                  <Field
+                    id="clip-titulo"
+                    label="Título do clip"
+                    required
+                    help="Máx. 100 caracteres. Aparece no cartão do clip."
+                    error={error && /título/i.test(error) ? error : ''}
+                  >
+                    <input
+                      value={title}
+                      onChange={(e) => {
+                        setTitle(e.target.value)
+                        if (error) setError('')
+                      }}
+                      maxLength={100}
+                      placeholder="Ex.: Clutch 1v4 no R6"
+                    />
+                  </Field>
 
                   {/* jogo do clip — obrigatório */}
-                  <label className="block">
-                    <span className="mb-1 block text-xs font-bold uppercase text-gray-400">
-                      Jogo do clip <span className="text-zinc-400">*</span>
-                    </span>
+                  <Field
+                    id="clip-jogo"
+                    label="Jogo do clip"
+                    required
+                    help="Ajuda os membros a encontrar o clip."
+                    error={error && /jogo/i.test(error) ? error : ''}
+                  >
                     <select
                       value={game}
-                      onChange={(e) => setGame(e.target.value)}
-                      className="w-full rounded-xl bg-white/10 px-4 py-2.5 text-sm text-white outline-none focus:bg-white/15"
+                      onChange={(e) => {
+                        setGame(e.target.value)
+                        if (error) setError('')
+                      }}
                     >
-                      <option value="" className="bg-[#161618]">
-                        Escolhe o jogo…
-                      </option>
+                      <option value="">Escolhe o jogo…</option>
                       {CLIP_GAMES.map((g) => (
-                        <option key={g.id} value={g.id} className="bg-[#161618]">
+                        <option key={g.id} value={g.id}>
                           {g.label}
                         </option>
                       ))}
                     </select>
-                  </label>
+                  </Field>
                 </div>
 
                 {/* vídeo escolhido */}
+                <div className={`st-field ${error && /vídeo|mb|limite|ficheiro/i.test(error) && !/título|jogo/i.test(error) ? 'st-field--erro' : ''}`}>
+                  <span className="st-label" id="clip-video-label">
+                    <span>Vídeo do clip</span>
+                    <span className="st-req" aria-hidden="true">*</span>
+                  </span>
                 {!preview ? (
                   <button
+                    type="button"
                     onClick={() => fileRef.current && fileRef.current.click()}
+                    aria-labelledby="clip-video-label"
+                    aria-describedby="clip-video-ajuda"
                     className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-white/20 px-4 py-8 text-gray-400 transition-colors hover:border-zinc-500/60 hover:text-zinc-400"
                   >
-                    <Upload className="h-7 w-7" />
+                    <Upload className="h-7 w-7" aria-hidden="true" />
                     <span className="text-sm font-bold">Escolher vídeo</span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-black ${
@@ -1779,6 +1806,13 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
                   className="hidden"
                   onChange={(e) => onPick(e.target.files && e.target.files[0])}
                 />
+                  <p id="clip-video-ajuda" className="st-help">
+                    Escolhe um vídeo MP4, WebM ou MOV. Se for maior do que o limite, podes cortá-lo aqui mesmo antes de publicar.
+                  </p>
+                  {error && /vídeo|mb|limite|ficheiro/i.test(error) && !/título|jogo/i.test(error) && (
+                    <p className="st-error" role="alert">{error}</p>
+                  )}
+                </div>
 
                 {/* peso + corte — tudo no mesmo sítio */}
                 {file && (
@@ -1815,59 +1849,71 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
                     )}
 
                     {/* trecho: hora editável + barra de arrastar */}
-                    <div className="mt-3 space-y-2">
-                      <label className="flex items-center gap-2">
-                        <span className="w-11 shrink-0 text-[11px] font-black uppercase text-gray-400">
-                          Início
-                        </span>
-                        <input
-                          value={startStr}
-                          onChange={(e) => setStartStr(e.target.value)}
-                          placeholder="0:00"
-                          disabled={!!trimming}
-                          className="w-16 shrink-0 rounded-lg bg-white/10 px-2 py-1.5 text-center text-xs font-bold text-zinc-300 outline-none focus:bg-white/15 disabled:opacity-50"
-                        />
-                        <input
-                          type="range"
-                          min={0}
-                          max={dur}
-                          step={1}
-                          value={tA}
-                          disabled={!!trimming || dur <= 0}
-                          onChange={(e) => {
-                            const val = Number(e.target.value)
-                            setStartStr(mmss(val))
-                            if (val >= tB) setEndStr(mmss(Math.min(dur, val + 1)))
-                          }}
-                          className="min-w-0 flex-1 accent-zinc-500"
-                        />
-                      </label>
-                      <label className="flex items-center gap-2">
-                        <span className="w-11 shrink-0 text-[11px] font-black uppercase text-gray-400">
-                          Fim
-                        </span>
-                        <input
-                          value={endStr}
-                          onChange={(e) => setEndStr(e.target.value)}
-                          placeholder={duration != null ? mmss(duration) : 'fim'}
-                          disabled={!!trimming}
-                          className="w-16 shrink-0 rounded-lg bg-white/10 px-2 py-1.5 text-center text-xs font-bold text-zinc-300 outline-none focus:bg-white/15 disabled:opacity-50"
-                        />
-                        <input
-                          type="range"
-                          min={0}
-                          max={dur}
-                          step={1}
-                          value={tB}
-                          disabled={!!trimming || dur <= 0}
-                          onChange={(e) => {
-                            const val = Number(e.target.value)
-                            if (val <= tA) setStartStr(mmss(Math.max(0, val - 1)))
-                            setEndStr(mmss(val))
-                          }}
-                          className="min-w-0 flex-1 accent-zinc-500"
-                        />
-                      </label>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      <div className="st-field">
+                        <label className="st-label" htmlFor="clip-inicio">Início do trecho</label>
+                        <div className="clip-tempo-linha">
+                          <input
+                            id="clip-inicio"
+                            value={startStr}
+                            onChange={(e) => setStartStr(e.target.value)}
+                            placeholder="0:00"
+                            disabled={!!trimming}
+                            aria-describedby="clip-tempo-ajuda"
+                            style={{ width: 72, textAlign: 'center' }}
+                          />
+                          <input
+                            type="range"
+                            aria-label="Ajustar o início do trecho"
+                            min={0}
+                            max={dur}
+                            step={1}
+                            value={tA}
+                            disabled={!!trimming || dur <= 0}
+                            onChange={(e) => {
+                              const val = Number(e.target.value)
+                              setStartStr(mmss(val))
+                              if (val >= tB) setEndStr(mmss(Math.min(dur, val + 1)))
+                            }}
+                            className="min-w-0 flex-1 accent-zinc-500"
+                          />
+                        </div>
+                      </div>
+                      <div className="st-field">
+                        <label className="st-label" htmlFor="clip-fim">Fim do trecho</label>
+                        <div className="clip-tempo-linha">
+                          <input
+                            id="clip-fim"
+                            value={endStr}
+                            onChange={(e) => setEndStr(e.target.value)}
+                            placeholder={duration != null ? mmss(duration) : 'fim'}
+                            disabled={!!trimming}
+                            aria-describedby="clip-tempo-ajuda"
+                            style={{ width: 72, textAlign: 'center' }}
+                          />
+                          <input
+                            type="range"
+                            aria-label="Ajustar o fim do trecho"
+                            min={0}
+                            max={dur}
+                            step={1}
+                            value={tB}
+                            disabled={!!trimming || dur <= 0}
+                            onChange={(e) => {
+                              const val = Number(e.target.value)
+                              if (val <= tA) setStartStr(mmss(Math.max(0, val - 1)))
+                              setEndStr(mmss(val))
+                            }}
+                            className="min-w-0 flex-1 accent-zinc-500"
+                          />
+                        </div>
+                      </div>
+                      <p id="clip-tempo-ajuda" className="st-help sm:col-span-2">
+                        Usa o formato min:seg (ex.: 1:30) ou arrasta a barra. O corte é feito no browser antes de enviar.
+                      </p>
+                      {error && !/título|jogo|vídeo|mb|limite|ficheiro/i.test(error) && (
+                        <p className="st-error sm:col-span-2" role="alert">{error}</p>
+                      )}
                     </div>
 
                     {nota && (
@@ -1952,17 +1998,11 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
                   </div>
                 )}
 
-                {error && (
-                  <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-400">
-                    {error}
-                  </p>
-                )}
-
                 {progress >= 0 && (
                   <div className="rounded-xl bg-white/5 px-3 py-2.5">
                     <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="flex items-center gap-1.5 font-bold text-gray-200">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-300" />
+                        <Loader2 className="h-3.5 w-3.5 text-zinc-300" />
                         {envio.fase === 'guardar'
                           ? 'A guardar o clip.'
                           : envio.fase === 'copia'
@@ -2042,7 +2082,7 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
                     >
                       {progress >= 0 ? (
                         <>
-                          <Loader2 className="h-4 w-4 animate-spin" /> A enviar {progress}%
+                          <Loader2 className="h-4 w-4 " /> A enviar {progress}%
                         </>
                       ) : (
                         'Publicar'
@@ -2063,12 +2103,13 @@ export default function ClipsPage({ user, onRequestAuth, onProfile }) {
               items={TABS.filter((t) => user || (t.id !== 'meus' && t.id !== 'guardados'))}
             />
             {jogosComClips.length > 0 && (
-              <label className="ml-auto flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1.5 text-gray-300 focus-within:bg-white/10">
-                <Gamepad2 className="h-4 w-4 text-zinc-400" />
+              <label className="ml-auto flex items-center gap-2 rounded-full bg-white/5 px-3 py-1.5 text-gray-300 focus-within:bg-white/10">
+                <Gamepad2 className="h-4 w-4 text-zinc-400" aria-hidden="true" />
+                <span className="text-xs font-bold uppercase tracking-wide text-gray-400">Jogo</span>
                 <select
                   value={jogo}
                   onChange={(e) => setJogo(e.target.value)}
-                  title="Filtrar por jogo"
+                  aria-label="Filtrar clips por jogo"
                   className="cursor-pointer bg-transparent text-sm font-bold text-gray-200 outline-none"
                 >
                   <option value="" className="bg-neutral-900">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   Loader2,
   TrendingUp,
@@ -706,7 +706,7 @@ export default function Mercado({ onSaldo }) {
                   className="ui-btn ui-btn-primary ui-btn-sm flex-1 justify-center"
                 >
                   {busy === detalhe.id ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 " />
                   ) : (
                     <Sparkles className="h-4 w-4" />
                   )}
@@ -831,7 +831,7 @@ export default function Mercado({ onSaldo }) {
                       className="ui-btn ui-btn-primary ui-btn-sm flex-1 justify-center"
                     >
                       {busy === detalhe.id ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 className="h-4 w-4 " />
                       ) : (
                         <Sparkles className="h-4 w-4" />
                       )}
@@ -856,7 +856,7 @@ export default function Mercado({ onSaldo }) {
                   className="ui-btn ui-btn-primary flex-1 justify-center ui-btn-sm"
                 >
                   {busy === detalhe.id ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 " />
                   ) : (
                     <Sparkles className="h-4 w-4" />
                   )}

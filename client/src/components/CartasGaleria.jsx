@@ -1,56 +1,100 @@
-import ProfileCard from './ProfileCard'
+import { Maximize2 } from 'lucide-react'
+import ProfileCard, { estiloCarta } from './ProfileCard'
 
-/* Galeria das cartas dos membros.
-   Telemóvel: miniaturas compactas (dá para rolar).
-   PC: cartas grandes, como antes. */
+/* ============================================================
+   Galeria das cartas dos membros.
+   - Telemóvel: miniaturas em grelha (2/3 colunas), com nome e estilo.
+   - PC: cartas completas com moldura e metadados.
+   ============================================================ */
 
 const jogosDe = (m) =>
   [
     ...new Set([...(m.game_accounts || []), ...Object.keys(m.game_ranks || {})]),
   ].filter((g) => g !== 'csgo')
 
+function Miniatura({ m, onVer }) {
+  const variant = m.card_style || 'padrao'
+  const meta = estiloCarta(variant)
+  return (
+    <li className="carta-thumb-item" style={{ '--carta-cor': meta.cor }}>
+      <button
+        type="button"
+        className="carta-thumb"
+        onClick={() => onVer?.(m)}
+        aria-label={`Ampliar a carta de ${m.username} — estilo ${meta.nome}`}
+      >
+        <span className="carta-thumb-arte">
+          <span className="carta-thumb-escala" aria-hidden="true">
+            <ProfileCard
+              perfil={m}
+              variant={variant}
+              jogos={jogosDe(m)}
+              interativo={false}
+              className="w-[380px]"
+            />
+          </span>
+          {m.online && <span className="carta-thumb-online">Online</span>}
+        </span>
+        <span className="carta-thumb-meta">
+          <span className="carta-thumb-nome">{m.username}</span>
+          <span className="carta-thumb-estilo">{meta.nome}</span>
+        </span>
+      </button>
+    </li>
+  )
+}
+
 export default function CartasGaleria({ membros = [], onVer }) {
   return (
     <>
-      {/* telemóvel / tablet */}
-      <div className="flex flex-wrap gap-3 md:hidden">
+      {/* telemóvel / tablet pequeno */}
+      <ul className="cartas-grade cartas-grade--mobile" aria-label="Cartas dos membros">
         {membros.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => onVer?.(m)}
-            className="group relative h-[190px] w-[132px] shrink-0 overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-zinc-500/10 to-black/40"
-          >
-            <span className="pointer-events-none absolute left-1/2 top-1/2 block origin-center scale-[0.34] -translate-x-1/2 -translate-y-1/2">
-              <ProfileCard
-                perfil={m}
-                variant={m.card_style || 'padrao'}
-                jogos={jogosDe(m)}
-                className="w-[380px]"
-              />
-            </span>
-            <span className="absolute bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-black/70 px-2 py-0.5 text-[8px] font-black uppercase tracking-wider text-zinc-300">
-              {m.username}
-            </span>
-          </button>
+          <Miniatura key={m.id} m={m} onVer={onVer} />
         ))}
-      </div>
+      </ul>
 
       {/* PC */}
-      <div className="hidden grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 md:grid">
-        {membros.map((m) => (
-          <div key={m.id} className="min-w-0">
-            <button type="button" onClick={() => onVer?.(m)} className="block w-full text-left">
-              <ProfileCard
-                perfil={m}
-                variant={m.card_style || 'padrao'}
-                jogos={jogosDe(m)}
-                className="w-full"
-              />
-            </button>
-          </div>
-        ))}
-      </div>
+      <ul className="cartas-grade cartas-grade--desktop" aria-label="Cartas dos membros">
+        {membros.map((m) => {
+          const variant = m.card_style || 'padrao'
+          const meta = estiloCarta(variant)
+          return (
+            <li
+              key={m.id}
+              className="carta-catalogo-item"
+              style={{ '--carta-cor': meta.cor }}
+            >
+              <article className="carta-catalogo">
+                <button
+                  type="button"
+                  className="carta-catalogo-btn"
+                  onClick={() => onVer?.(m)}
+                  aria-label={`Ampliar a carta de ${m.username} — estilo ${meta.nome}`}
+                >
+                  <ProfileCard
+                    perfil={m}
+                    variant={variant}
+                    jogos={jogosDe(m)}
+                    interativo={false}
+                    className="w-full"
+                  />
+                </button>
+                <div className="carta-catalogo-meta">
+                  <div className="carta-catalogo-ident">
+                    <strong>{m.username}</strong>
+                    <span>{meta.nome}</span>
+                  </div>
+                  <span className="carta-catalogo-ver" aria-hidden="true">
+                    <Maximize2 className="h-3.5 w-3.5" />
+                    Ampliar
+                  </span>
+                </div>
+              </article>
+            </li>
+          )
+        })}
+      </ul>
     </>
   )
 }

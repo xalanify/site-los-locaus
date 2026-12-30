@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { Trophy, Star, ChevronRight, Medal } from 'lucide-react'
 
 /* ============================================================
@@ -392,29 +392,29 @@ export default function JogadoresTab({ jogo }) {
                 />
               </button>
               {seasonAberta === i && (
-                <div className="overflow-x-auto border-t border-white/10">
-                  <table className="w-full text-left text-[12px]">
+                <div className="st-table-wrap st-table-wrap--compact" style={{ border: 0, borderRadius: 0, borderTop: '1px solid var(--st-line)' }}>
+                  <table className="st-table">
                     <thead>
-                      <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-gray-500">
-                        <th className="px-4 py-2">#</th>
-                        <th className="px-4 py-2">Jogador</th>
-                        <th className="px-4 py-2">Equipa</th>
-                        <th className="px-4 py-2">Destaque</th>
+                      <tr>
+                        <th scope="col" className="center" style={{ width: 56 }}>#</th>
+                        <th scope="col">Jogador</th>
+                        <th scope="col">Equipa</th>
+                        <th scope="col">Destaque</th>
                       </tr>
                     </thead>
                     <tbody>
                       {s.jogadores.map((j) => (
                         <tr key={j.nick} className="border-b border-white/5 transition hover:bg-white/5">
-                          <td className="px-4 py-2">
+                          <td className="center">
                             {j.pos <= 3 ? (
                               <Medal className={`h-4 w-4 ${MEDALHA[j.pos]}`} />
                             ) : (
                               <span className="font-bold text-gray-500">{j.pos}</span>
                             )}
                           </td>
-                          <td className="px-4 py-2 font-black text-white">{j.nick}</td>
-                          <td className="px-4 py-2 text-gray-400">{j.time}</td>
-                          <td className="px-4 py-2 text-gray-300">{j.stat}</td>
+                          <td className="font-black text-white">{j.nick}</td>
+                          <td>{j.time}</td>
+                          <td>{j.stat}</td>
                         </tr>
                       ))}
                     </tbody>

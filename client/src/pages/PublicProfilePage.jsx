@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import {
   Clapperboard,
   Camera,
@@ -141,7 +141,7 @@ export default function PublicProfilePage({
   if (!carregado) {
     return (
       <section className="flex min-h-screen flex-col items-center justify-center gap-3 pt-14">
-        <Loader2 className="h-8 w-8 animate-spin text-zinc-500" />
+        <Loader2 className="h-8 w-8 text-zinc-500" />
         <p className="text-sm text-gray-500">A abrir o perfil…</p>
       </section>
     )

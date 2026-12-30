@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import PageHeader from '../components/PageHeader'
 import { createPortal } from 'react-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion, AnimatePresence } from '../lib/motion-lite'
 import {
   Gamepad2,
   Trophy,
@@ -285,7 +285,7 @@ function GameChooser({ onPick }) {
               </div>
               {g.emBreve && (
                 <div className={`mt-3 inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wide ${g.color}`}>
-                  <Clock className="h-3.5 w-3.5 animate-spin [animation-duration:3s]" />
+                  <Clock className="h-3.5 w-3.5 [animation-duration:3s]" />
                   Em desenvolvimento
                 </div>
               )}
@@ -380,11 +380,9 @@ function StatsStatus() {
                   <span className="font-semibold text-red-400">offline</span>
                 )}
                 <span className="ml-3 text-gray-500">
-                  {j?.modo === 'automatico'
-                    ? 'atualização automática'
-                    : data
-                      ? `atualizado: ${data}`
-                      : 'sem dados ainda'}
+                  {data
+                    ? `atualizado: ${data}`
+                    : 'sem dados ainda'}
                 </span>
               </span>
             </div>
@@ -393,7 +391,7 @@ function StatsStatus() {
       </div>
 
       <p className="px-4 py-2.5 text-[10px] leading-relaxed text-gray-500">
-        bf · fortnite · r6 — atualização manual no painel admin · cs2 — automático (steam)
+        bf · fortnite · r6 · cs2 — atualização manual (botão Atualizar / painel admin)
       </p>
     </motion.div>
   )
@@ -419,7 +417,7 @@ function EmBreve({ nome, sub, Icon, cor, bg, logo }) {
         Em breve fica disponível!
       </p>
       <div className={`mt-6 flex items-center justify-center gap-2 text-xs ${cor}`}>
-        <Clock className="h-4 w-4 animate-spin [animation-duration:3s]" />
+        <Clock className="h-4 w-4 [animation-duration:3s]" />
         Em desenvolvimento
       </div>
     </motion.div>
@@ -610,7 +608,7 @@ function SkinsRarosTab({ jogo }) {
 
       {!d ? (
         <div className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-gray-400">
-          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-zinc-300" />
+          <Loader2 className="h-4 w-4 shrink-0 text-zinc-300" />
           A carregar as listas…
         </div>
       ) : !lista.length ? (
@@ -1011,23 +1009,20 @@ function FortniteTrackerModal({ jogador, onClose }) {
                 </div>
               </div>
 
-              <div className="overflow-x-auto rounded-xl border border-white/10">
-                <table className="w-full min-w-[520px] text-sm">
-                  <thead className="bg-white/[0.04] text-[10px] uppercase tracking-wider text-gray-500">
+              <div className="st-table-wrap">
+                <table className="st-table" style={{ minWidth: 520 }}>
+                  <thead>
                     <tr>
-                      <th className="px-3 py-2 text-left">Season</th>
-                      <th className="px-3 py-2 text-left">Modo</th>
-                      <th className="px-3 py-2 text-right">Rank</th>
-                      <th className="px-3 py-2 text-right">Pico</th>
+                      <th scope="col">Season</th>
+                      <th scope="col">Modo</th>
+                      <th scope="col" className="num">Rank</th>
+                      <th scope="col" className="num">Pico</th>
                     </tr>
                   </thead>
                   <tbody>
                     {p.ranks.map((r, i) => (
-                      <tr
-                        key={`${r.season}-${r.modo}-${i}`}
-                        className={`border-t border-white/5 ${i % 2 ? 'bg-white/[0.015]' : ''}`}
-                      >
-                        <td className="whitespace-nowrap px-3 py-2 text-gray-300">
+                      <tr key={`${r.season}-${r.modo}-${i}`}>
+                        <td className="whitespace-nowrap text-gray-300">
                           {r.season || '—'}
                           {r.isCurrent && (
                             <span className="ml-1.5 rounded-full bg-zinc-500/20 px-1.5 py-0.5 text-[9px] font-black text-zinc-300">
@@ -1040,8 +1035,8 @@ function FortniteTrackerModal({ jogador, onClose }) {
                             </span>
                           )}
                         </td>
-                        <td className="px-3 py-2 text-gray-400">{r.modo}</td>
-                        <td className="whitespace-nowrap px-3 py-2 text-right">
+                        <td>{r.modo}</td>
+                        <td className="num">
                           <span className="inline-flex items-center gap-1.5 font-bold text-white">
                             {r.atualRank?.icone && (
                               <img src={r.atualRank.icone} alt="" className="h-5 w-5 object-contain" />
@@ -1054,7 +1049,7 @@ function FortniteTrackerModal({ jogador, onClose }) {
                             </span>
                           ) : null}
                         </td>
-                        <td className="whitespace-nowrap px-3 py-2 text-right text-gray-400">
+                        <td className="num text-gray-400">
                           <span className="inline-flex items-center gap-1.5">
                             {r.picoRank?.icone && (
                               <img src={r.picoRank.icone} alt="" className="h-5 w-5 object-contain" />
@@ -1185,10 +1180,8 @@ function FortniteStats() {
           if (vivo) setFixosLoading(false)
         })
     carregar()
-    const iv = setInterval(carregar, 300000) // atualiza sozinho a cada 5 minutos
     return () => {
       vivo = false
-      clearInterval(iv)
     }
   }, [])
 
@@ -1234,31 +1227,37 @@ function FortniteStats() {
   return (
     <div className="space-y-5">
       {/* Search */}
-      <form onSubmit={search} className="glass mx-auto max-w-md rounded-2xl p-4">
-        <div className="flex items-center gap-2">
-          <Search className="h-5 w-5 text-gray-400" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Nome do jogador (ex: Ninja, Bugha...)"
-            className="flex-1 bg-transparent text-white placeholder-gray-500 focus:outline-none"
-            disabled={loading}
-          />
-          <button
-            type="submit"
-            disabled={loading || !query.trim()}
-            className="rounded-lg bg-zinc-500/20 px-4 py-1.5 text-sm font-bold text-zinc-300 hover:bg-zinc-500/30 disabled:opacity-50"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Pesquisar'}
-          </button>
+      <form onSubmit={search} className="glass mx-auto max-w-md rounded-2xl p-4" noValidate>
+        <div className="st-field">
+          <label htmlFor="fortnite-busca" className="st-label">Nome do jogador</label>
+          <div className="flex items-center gap-2">
+            <Search className="h-5 w-5 shrink-0 text-gray-400" aria-hidden="true" />
+            <input
+              id="fortnite-busca"
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Ex.: Ninja, Bugha…"
+              disabled={loading}
+              aria-describedby="fortnite-busca-ajuda"
+              aria-invalid={error ? true : undefined}
+              className="flex-1"
+            />
+            <button
+              type="submit"
+              disabled={loading || !query.trim()}
+              className="ui-btn ui-btn-primary ui-btn-sm shrink-0"
+            >
+              {loading ? <Loader2 className="h-4 w-4 " aria-hidden="true" /> : 'Pesquisar'}
+            </button>
+          </div>
+          <p id="fortnite-busca-ajuda" className="st-help">
+            Dados públicos via <a href="https://fortnite-api.com" target="_blank" rel="noopener" className="underline hover:text-zinc-300">fortnite-api.com</a>.
+          </p>
+          {error && (
+            <p className="st-error" role="alert">{error}</p>
+          )}
         </div>
-        <p className="mt-2 text-[11px] text-gray-500 text-center">
-          Dados via <a href="https://fortnite-api.com" target="_blank" rel="noopener" className="underline hover:text-zinc-400">fortnite-api.com</a> — perfis públicos apenas.
-        </p>
-        {error && (
-          <p className="mt-2 text-center text-sm text-red-400">{error}</p>
-        )}
       </form>
 
       {/* Jogadores do esquadrão (fixos) */}
@@ -1269,7 +1268,7 @@ function FortniteStats() {
           </h3>
           {fixosLoading ? (
             <div className="flex items-center justify-center gap-2 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-8 text-sm font-semibold text-gray-400">
-              <Loader2 className="h-4 w-4 animate-spin text-zinc-300" /> A carregar jogadores…
+              <Loader2 className="h-4 w-4 text-zinc-300" /> A carregar jogadores…
             </div>
           ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1586,7 +1585,7 @@ function BattlefieldStats({ aoMudarJogo }) {
 
       {aCarregar && (
         <div className="flex items-center justify-center gap-3 py-10 text-sm text-gray-400">
-          <Loader2 className="h-5 w-5 animate-spin text-zinc-400" /> A consultar os números…
+          <Loader2 className="h-5 w-5 text-zinc-400" /> A consultar os números…
         </div>
       )}
 
@@ -1814,19 +1813,19 @@ function PlayersTable({ players, stats, subtitle }) {
         </h4>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-left text-sm">
+      <div className="st-table-wrap">
+        <table className="st-table min-w-[720px]">
           <thead>
-            <tr className="border-b border-white/10 text-xs uppercase text-gray-500">
-              <th className="pb-3 pr-3">Jogador</th>
-              <th className="pb-3 pr-3 text-right">Partidas</th>
-              <th className="pb-3 pr-3 text-right">V / E / D</th>
-              <th className="pb-3 pr-3 text-right">Taxa</th>
-              <th className="pb-3 pr-3 text-right">Kills</th>
-              <th className="pb-3 pr-3 text-right">K/D</th>
-              <th className="pb-3 pr-3 text-right">★ MVP</th>
-              <th className="pb-3 pr-3 text-right">Score méd.</th>
-              <th className="pb-3 text-right">HSP méd.</th>
+            <tr>
+              <th scope="col">Jogador</th>
+              <th scope="col" className="num">Partidas</th>
+              <th scope="col" className="num">V / E / D</th>
+              <th scope="col" className="num">Taxa</th>
+              <th scope="col" className="num">Kills</th>
+              <th scope="col" className="num">K/D</th>
+              <th scope="col" className="num">★ MVP</th>
+              <th scope="col" className="num">Score méd.</th>
+              <th scope="col" className="num">HSP méd.</th>
             </tr>
           </thead>
           <tbody>
@@ -1835,11 +1834,8 @@ function PlayersTable({ players, stats, subtitle }) {
               const empty = !s || s.matches === 0
               const color = PLAYER_COLORS[pl.key] || '#f97316'
               return (
-                <tr
-                  key={pl.key}
-                  className="border-b border-white/5 transition-colors hover:bg-white/5"
-                >
-                  <td className="py-3 pr-3">
+                <tr key={pl.key}>
+                  <td>
                     <div className="flex items-center gap-2">
                       <span
                         className="h-2.5 w-2.5 rounded-full"
@@ -1850,10 +1846,10 @@ function PlayersTable({ players, stats, subtitle }) {
                       </span>
                     </div>
                   </td>
-                  <td className="py-3 pr-3 text-right text-gray-300">
+                  <td className="num text-gray-300">
                     {empty ? '—' : fmt(s.matches)}
                   </td>
-                  <td className="py-3 pr-3 text-right">
+                  <td className="num">
                     {empty ? (
                       '—'
                     ) : (
@@ -1866,22 +1862,22 @@ function PlayersTable({ players, stats, subtitle }) {
                       </span>
                     )}
                   </td>
-                  <td className="py-3 pr-3 text-right font-bold text-zinc-400">
+                  <td className="num font-bold text-zinc-400">
                     {empty ? '—' : `${s.winRate}%`}
                   </td>
-                  <td className="py-3 pr-3 text-right text-gray-300">
+                  <td className="num text-gray-300">
                     {empty ? '—' : fmt(s.kills)}
                   </td>
-                  <td className="py-3 pr-3 text-right font-bold text-yellow-400">
+                  <td className="num font-bold text-yellow-400">
                     {empty ? '—' : s.kd}
                   </td>
-                  <td className="py-3 pr-3 text-right text-gray-300">
+                  <td className="num text-gray-300">
                     {empty ? '—' : fmt(s.mvps)}
                   </td>
-                  <td className="py-3 pr-3 text-right text-gray-300">
+                  <td className="num text-gray-300">
                     {empty ? '—' : fmt(s.avgScore)}
                   </td>
-                  <td className="py-3 text-right text-gray-300">
+                  <td className="num text-gray-300">
                     {empty ? '—' : `${s.avgHsp}%`}
                   </td>
                 </tr>
@@ -2149,7 +2145,7 @@ function MatchRow({ m, open, onToggle }) {
               )}
               {m.duration && (
                 <span className="flex items-center gap-1">
-                  <Clock className="h-3 w-3 animate-spin [animation-duration:3s]" />
+                  <Clock className="h-3 w-3 [animation-duration:3s]" />
                   {m.duration}
                 </span>
               )}
@@ -2217,29 +2213,37 @@ function MatchRow({ m, open, onToggle }) {
    Steam — o servidor resolve o SteamID sozinho e grava. */
 function FormLigar({ nick, setNick, onLigar, aLigar, msg }) {
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-center gap-2">
+    <div className="st-field">
+      <label htmlFor="cs2-steam-nick" className="st-label">Nome na Steam</label>
+      <div className="flex flex-wrap items-start gap-2">
         <input
+          id="cs2-steam-nick"
           value={nick}
           onChange={(e) => setNick(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && onLigar()}
-          placeholder="Nome na Steam (igual ao URL: steamcommunity.com/id/NOME)"
-          className="w-full max-w-sm rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-[13px] text-white placeholder:text-gray-600 focus:border-green-500/60 focus:outline-none"
+          placeholder="Nome igual ao URL: steamcommunity.com/id/NOME"
+          autoComplete="off"
+          aria-describedby={`cs2-steam-nick-ajuda${msg ? ' cs2-steam-msg' : ''}`}
+          className="w-full max-w-sm"
         />
         <button
+          type="button"
           onClick={onLigar}
           disabled={aLigar || !nick.trim()}
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-green-600 px-4 py-2 text-[13px] font-black text-white transition-colors hover:bg-green-500 disabled:opacity-50"
+          className="ui-btn ui-btn-primary ui-btn-sm inline-flex shrink-0 items-center gap-2"
         >
-          {aLigar ? <Loader2 className="h-4 w-4 animate-spin" /> : <Users className="h-4 w-4" />}
+          {aLigar ? <Loader2 className="h-4 w-4 " aria-hidden="true" /> : <Users className="h-4 w-4" aria-hidden="true" />}
           Ligar jogador
         </button>
       </div>
+      <p id="cs2-steam-nick-ajuda" className="st-help">
+        Usa o nome público do perfil Steam (o que aparece depois de steamcommunity.com/id/). O servidor descobre o SteamID sozinho.
+      </p>
       {msg && (
         <p
-          className={`text-[12px] font-bold ${
-            msg.tipo === 'ok' ? 'text-green-400' : 'text-red-400'
-          }`}
+          id="cs2-steam-msg"
+          role={msg.tipo === 'ok' ? 'status' : 'alert'}
+          className={msg.tipo === 'ok' ? 'text-[12.5px] font-bold text-green-400' : 'st-error'}
         >
           {msg.texto}
         </p>
@@ -2278,8 +2282,6 @@ function Cs2Vivo() {
 
   useEffect(() => {
     load()
-    const iv = setInterval(load, 300000) // atualiza sozinho a cada 5 minutos
-    return () => clearInterval(iv)
   }, [])
 
   const abrirInventario = async (p) => {
@@ -2366,19 +2368,17 @@ function Cs2Vivo() {
     <div className="glass rounded-2xl p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="relative grid h-2.5 w-2.5 place-items-center">
-            <span className="absolute h-2.5 w-2.5 animate-ping rounded-full bg-green-400 opacity-60" />
-            <span className="h-2 w-2 rounded-full bg-green-400" />
-          </span>
+          <span className="inline-flex h-2 w-2 rounded-full bg-green-400" aria-hidden="true" />
           <h3 className="font-display text-base font-black text-white">
             CS2 ao vivo <span className="text-gray-500">— via Steam</span>
           </h3>
         </div>
         <div className="flex items-center gap-2">
-          <label className="text-[10px] font-black uppercase tracking-wider text-gray-500">
+          <label htmlFor="cs2-ordenar" className="text-[12px] font-black uppercase tracking-wider text-gray-400">
             Ordenar
           </label>
           <select
+            id="cs2-ordenar"
             value={ordem}
             onChange={(e) => setOrdem(e.target.value)}
             className="rounded-lg border border-white/10 bg-black/30 px-2 py-1 text-[12px] font-bold text-white outline-none focus:border-zinc-400/40"
@@ -2851,27 +2851,37 @@ function TabelaOperadores({ ops = [] }) {
     return ops.slice().sort((a, b) => (ordem.desc ? valor(b) - valor(a) : valor(a) - valor(b)))
   }, [ops, ordem])
 
-  const cabecalho = (campo, label, titulo) => (
-    <th
-      onClick={() =>
-        setOrdem((o) => (o.campo === campo ? { campo, desc: !o.desc } : { campo, desc: true }))
-      }
-      className="cursor-pointer select-none whitespace-nowrap px-2 py-2 text-right text-[10px] font-black uppercase tracking-wider text-gray-500 hover:text-white"
-      title={titulo || label}
-    >
-      {label}
-      {ordem.campo === campo && (
-        <span className="ml-1 text-zinc-400">{ordem.desc ? '▾' : '▴'}</span>
-      )}
-    </th>
-  )
+  const cabecalho = (campo, label, titulo) => {
+    const ativo = ordem.campo === campo
+    return (
+      <th
+        scope="col"
+        className="num"
+        aria-sort={ativo ? (ordem.desc ? 'descending' : 'ascending') : 'none'}
+      >
+        <button
+          type="button"
+          className="st-sort"
+          onClick={() =>
+            setOrdem((o) =>
+              o.campo === campo ? { campo, desc: !o.desc } : { campo, desc: true },
+            )
+          }
+          title={titulo || label}
+        >
+          {label}
+          {ativo && <span aria-hidden="true">{ordem.desc ? '▾' : '▴'}</span>}
+        </button>
+      </th>
+    )
+  }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/10">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
-        <thead className="bg-white/[0.04]">
+    <div className="st-table-wrap">
+      <table className="st-table min-w-[680px]">
+        <thead>
           <tr>
-            <th className="sticky left-0 z-10 bg-[#11111a] px-3 py-2 text-left text-[10px] font-black uppercase tracking-wider text-gray-500">
+            <th scope="col" className="sticky left-0 z-10" style={{ background: 'var(--st-surface-2)' }}>
               Operador
             </th>
             {cabecalho('rounds', 'Rondas', 'Rondas jogadas')}
@@ -2890,11 +2900,8 @@ function TabelaOperadores({ ops = [] }) {
             const win = pctNum(o.win)
             const hs = pctNum(o.hs)
             return (
-              <tr
-                key={o.nome + i}
-                className={`border-t border-white/5 ${i % 2 ? 'bg-white/[0.015]' : ''} hover:bg-zinc-500/[0.06]`}
-              >
-                <td className="sticky left-0 z-10 bg-[#0d0d15] px-3 py-2">
+              <tr key={o.nome + i}>
+                <td className="sticky left-0 z-10" style={{ background: 'var(--st-surface)' }}>
                   <div className="flex items-center gap-2.5">
                     <IconeOperador nome={o.nome} className="h-8 w-8" />
                     <div className="min-w-0">
@@ -2910,35 +2917,35 @@ function TabelaOperadores({ ops = [] }) {
                     </div>
                   </div>
                 </td>
-                <td className="whitespace-nowrap px-2 py-2 text-right font-black text-white">
+                <td className="num font-black text-white">
                   {fmt(o.rounds)}
                 </td>
                 <td
-                  className={`whitespace-nowrap px-2 py-2 text-right font-bold ${
+                  className={`num font-bold ${
                     win == null ? 'text-gray-500' : win >= 50 ? 'text-green-400' : 'text-red-400'
                   }`}
                 >
                   {o.win ?? '—'}
                 </td>
-                <td className="whitespace-nowrap px-2 py-2 text-right font-bold text-sky-300">
+                <td className="num font-bold text-sky-300">
                   {o.kd ?? '—'}
                 </td>
-                <td className="whitespace-nowrap px-2 py-2 text-right font-bold text-amber-300">
+                <td className="num font-bold text-amber-300">
                   {o.hs ?? '—'}
                 </td>
-                <td className="whitespace-nowrap px-2 py-2 text-right font-bold text-zinc-300">
+                <td className="num font-bold text-zinc-300">
                   {fmt(o.kills)}
                 </td>
-                <td className="whitespace-nowrap px-2 py-2 text-right text-gray-300">
+                <td className="num text-gray-300">
                   {fmt(o.deaths)}
                 </td>
-                <td className="whitespace-nowrap px-2 py-2 text-right text-gray-300">
+                <td className="num text-gray-300">
                   {fmt(o.assists)}
                 </td>
-                <td className="whitespace-nowrap px-2 py-2 text-right font-bold text-yellow-300">
+                <td className="num font-bold text-yellow-300">
                   {fmt(o.aces)}
                 </td>
-                <td className="whitespace-nowrap px-2 py-2 text-right text-gray-500">
+                <td className="num text-gray-500">
                   {fmt(o.tks)}
                 </td>
               </tr>
@@ -3318,7 +3325,7 @@ function R6Stats() {
   if (state.loading) {
     return (
       <div className="flex flex-col items-center gap-4 py-16">
-        <div className="h-12 w-12 animate-spin rounded-full border-4 border-zinc-500 border-t-transparent" />
+        <div className="h-12 w-12 rounded-full border-4 border-zinc-500 border-t-transparent" />
         <p className="text-sm text-gray-400">A ler os dados do Rainbow Six...</p>
       </div>
     )
@@ -3470,7 +3477,7 @@ export default function GamesPage() {
             style={{
               backgroundImage:
                 tab === 'cs2'
-                  ? 'url(/nukecs2.png)'
+                  ? 'url(/nukecs2.webp)'
                   : tab === 'r6'
                   ? 'url(/coastliner6.jpg)'
                   : tab === 'fortnite'

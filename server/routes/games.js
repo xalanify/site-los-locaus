@@ -2,7 +2,6 @@ const express = require('express');
 const fetch = require('node-fetch');
 const cs2 = require('../cs2data');
 const cs2live = require('../cs2live');
-const { syncTop1Badge } = require('../top1');
 const stats = require('../gamestats');
 const tracker = require('../trackerdata');
 
@@ -251,8 +250,6 @@ router.get('/club/:id/stats', async (req, res) => {
 router.get('/cs2', (req, res) => {
   try {
     const data = cs2.getData();
-    // Histórico pode ter mudado — revalida o TOP 1 KILL automático
-    syncTop1Badge();
     res.json(data);
   } catch (error) {
     console.error('Erro cs2:', error.message);
@@ -281,8 +278,6 @@ router.get('/cs2', (req, res) => {
 router.get('/cs2-live', async (req, res) => {
   try {
     const data = await cs2live.aoVivo();
-    // atualiza a distinção de Top 1 Kill em segundo plano (sem atrasar)
-    syncTop1Badge().catch(() => {});
     res.json(data);
   } catch (error) {
     console.error('Erro cs2-live:', error.message);

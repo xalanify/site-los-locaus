@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { ArrowRight, Crosshair, Radio, Shield, Target, Users } from 'lucide-react'
 import { Skeleton } from './Skeleton'
 
@@ -292,15 +292,8 @@ export default function TorneiosHome() {
       }
     }
     carregar()
-    const iv = setInterval(carregar, 300000)
-    const aoVoltar = () => {
-      if (!document.hidden) carregar()
-    }
-    document.addEventListener('visibilitychange', aoVoltar)
     return () => {
       vivo = false
-      clearInterval(iv)
-      document.removeEventListener('visibilitychange', aoVoltar)
     }
   }, [])
 
@@ -336,7 +329,7 @@ export default function TorneiosHome() {
       <section className="home-torneios mx-auto mb-8 w-full max-w-[1240px] px-5">
         <div className="mb-4">
           <span className="ui-chip bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-400/25">
-            <Radio className="h-3 w-3" /> em tempo real
+            <Radio className="h-3 w-3" /> agenda
           </span>
           <h2 className="mt-2 font-display text-xl font-black uppercase tracking-wide text-white sm:text-2xl">
             Próximos torneios
@@ -345,7 +338,7 @@ export default function TorneiosHome() {
         </div>
         <div className="home-torneios-grid grid gap-4 lg:grid-cols-2">
           {[0, 1].map((i) => (
-            <div key={i} className="glass h-56 animate-pulse rounded-3xl" />
+            <div key={i} className="glass h-56 rounded-3xl" />
           ))}
         </div>
       </section>
@@ -357,7 +350,7 @@ export default function TorneiosHome() {
       <section className="home-torneios mx-auto mb-8 w-full max-w-[1240px] px-5">
         <div className="mb-4">
           <span className="ui-chip bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-400/25">
-            <Radio className="h-3 w-3" /> em tempo real
+            <Radio className="h-3 w-3" /> agenda
           </span>
           <h2 className="mt-2 font-display text-xl font-black uppercase tracking-wide text-white sm:text-2xl">
             Próximos torneios
@@ -377,11 +370,12 @@ export default function TorneiosHome() {
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <span className="ui-chip bg-emerald-500/10 text-emerald-300 ring-1 ring-emerald-400/25">
-            <Radio className="h-3 w-3" /> em tempo real
+            <Radio className="h-3 w-3" /> agenda
           </span>
           <h2 className="mt-2 font-display text-xl font-black uppercase tracking-wide text-white sm:text-2xl">
             Próximos torneios
-          </h2>
+          </h2>
+
         </div>
       </div>
 

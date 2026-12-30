@@ -46,6 +46,7 @@ export default function FeedToolbar({
               <select
                 value={jogo}
                 onChange={(e) => setJogo(e.target.value)}
+                aria-label="Filtrar por jogo"
                 className="appearance-none rounded-xl border border-white/10 bg-white/[0.045] py-2 pl-3 pr-8 text-[11px] font-bold text-zinc-200 outline-none transition-colors hover:bg-white/[0.07] focus:border-white/25"
               >
                 <option value="" className="bg-[#161618]">
@@ -65,6 +66,7 @@ export default function FeedToolbar({
             <select
               value={ordem}
               onChange={(e) => setOrdem(e.target.value)}
+              aria-label="Ordenar publicações"
               className="appearance-none rounded-xl border border-white/10 bg-white/[0.045] py-2 pl-3 pr-8 text-[11px] font-bold text-zinc-200 outline-none transition-colors hover:bg-white/[0.07] focus:border-white/25"
             >
               <option value="recentes" className="bg-[#161618]">

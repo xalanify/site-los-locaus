@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { Home, Gamepad2, MessageCircle, ShoppingBag, Swords } from 'lucide-react'
 
 /* ============================================================

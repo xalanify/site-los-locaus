@@ -48,7 +48,7 @@ const OLHOS_CARDS = new Set(['foto-olhos'])
    + o estilo padrão. Usadas nos membros, loja e editor.
    ============================================================ */
 
-const VARIANT_LABEL = {
+export const VARIANT_LABEL = {
   padrao: 'LOCAUS CARD',
   license: 'AIMER LICENSE',
   kova: 'KOVA CARD',
@@ -119,7 +119,7 @@ const VARIANT_LABEL = {
   g6verao: 'VERÃO CARD',
 }
 
-const VARIANT_ACCENT = {
+export const VARIANT_ACCENT = {
   padrao: '#a1a1aa',
   license: '#e4e4e7',
   kova: '#a1a1aa',
@@ -182,6 +182,27 @@ const VARIANT_ACCENT = {
   g6verao: '#ff9a5c',
 }
 
+const CORES_ESTILO = {
+  padrao: '#a1a1aa',
+}
+
+/* Metadados de um estilo de carta: usado no catálogo e no álbum. */
+export function estiloCarta(variant) {
+  const v = VARIANT_LABEL[variant] ? variant : 'padrao'
+  return {
+    id: v,
+    nome: VARIANT_LABEL[v],
+    cor: VARIANT_ACCENT[v] || CORES_ESTILO.padrao,
+    categoria: v.startsWith('arte-')
+      ? 'arte'
+      : v.startsWith('foto-') || v === 'cromada'
+        ? 'fotografia'
+        : ['padrao', 'license', 'kova', 'sleepin', 'dev', 'river'].includes(v)
+          ? 'essencial'
+          : 'especial',
+  }
+}
+
 const ano = (iso) => {
   if (!iso) return '2026'
   const d = new Date(iso)
@@ -195,6 +216,7 @@ export default function ProfileCard({
   variant = 'padrao',
   jogos = null,
   className = '',
+  interativo = true,
 }) {
   const v = VARIANT_LABEL[variant] ? variant : 'padrao'
   const [fotoAtiva, setFotoAtiva] = useState(false)
@@ -323,7 +345,7 @@ export default function ProfileCard({
       <span className="pc-ripple" aria-hidden="true" />
 
       <div className={`pc-body relative z-10 flex h-full flex-col ${v === 'sleepin' || v === 'dev' || v === 'river' || v === 'cromada' || MUSICAS_CARTAS[v] || v.startsWith('foto-') ? 'p-0' : 'p-4 sm:p-5'}`}>
-        {!MUSICAS_CARTAS[v] && v !== 'cromada' && <MusicaCartaOpcional variant={v} />}
+        {!MUSICAS_CARTAS[v] && v !== 'cromada' && <MusicaCartaOpcional variant={v} interativo={interativo} />}
         {OLHOS_CARDS.has(v) ? (
           <OlhosCard perfil={perfil} username={username} id={id} />
         ) : v === 'cromada' ? (

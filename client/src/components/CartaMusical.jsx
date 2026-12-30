@@ -11,7 +11,7 @@ import { tocarYoutube, pararYoutube } from '../lib/youtubeAudio'
    ============================================================ */
 
 /* Só estas cartas mostram a etiqueta "novo". */
-export const CARTAS_NOVAS = new Set(['ferrari', 'gta5g', 'brilho'])
+export const CARTAS_NOVAS = new Set(['ferrari', 'gta5g'])
 
 /* Estrelinhas da carta Brilho — posições, cores, tamanhos e tempos
    diferentes para piscarem de forma irregular. */

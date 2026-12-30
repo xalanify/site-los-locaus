@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { motion } from 'framer-motion'
+import { motion } from '../lib/motion-lite'
 import { AlertTriangle, Sparkles, X } from 'lucide-react'
 import PokemonCard from './PokemonCard'
 import OlhosCard from './OlhosCard'
