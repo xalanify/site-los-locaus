@@ -817,7 +817,7 @@ router.post('/pair/start', async (req, res) => {
       link: linkAprovar,
       tag: `pair-${code.slice(0, 16)}`,
       tipo: 'login',
-      icon: '/icon-192.png',
+      icon: '/icon-192.png?v=4',
     });
 
     return res.json({ ok: true, code, segundos: 300 });

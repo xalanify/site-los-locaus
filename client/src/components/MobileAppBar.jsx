@@ -75,7 +75,7 @@ export default function MobileAppBar({ user, onMenu, menuAberto = false }) {
       </button>
 
       <Link to="/" className="m-brand" aria-label="Locaus — início">
-        <img className="brand-mark brand-mark--sm" src="/logo-mark.png?v=1" alt="" width="30" height="30" />
+        <img className="brand-mark brand-mark--sm" src="/logo-mark.png?v=4" alt="" width="30" height="30" />
         locaus<span>.</span>
       </Link>
 

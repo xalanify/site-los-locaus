@@ -77,7 +77,7 @@ O tema **Studio** é o tema único do site: superfícies escuras (`#090a0e`), do
 - **Identidade:** logo e ícones PWA (`logo-mark.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png`, `icon.svg`) gerados a partir de `design-pessoas-logo/01-carro-sandwich.jpg`.
 - **Performance:** imagens grandes convertidas para WebP, fontes decorativas adiadas, *boot splash* removido, `framer-motion` substituído por `motion-lite`, animações CSS desligadas no Studio, carrossel/canvas/3D adiados na Home mobile e Panorama360 carregado por evento.
 - **Acessibilidade:** tabelas e formulários com rótulos/ajuda/erros, contraste e tamanho mínimo de texto auditados, foco visível e `prefers-reduced-motion` respeitado.
-- **PWA:** service worker `locaus-v45` com os novos ícones e `offline.html` atualizado.
+- **PWA:** service worker `locaus-v46` com os novos ícones e `offline.html` atualizado.
 
 ## Deploy
 

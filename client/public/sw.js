@@ -7,13 +7,13 @@
    • recebe os pushes do servidor e mostra a notificação
    ============================================================ */
 
-const CACHE = 'locaus-v45';
+const CACHE = 'locaus-v46';
 const SHELL = [
   '/',
   '/index.html',
   '/offline.html',
-  '/icon-192.png?v=3',
-  '/icon-512.png?v=3',
+  '/icon-192.png?v=4',
+  '/icon-512.png?v=4',
   '/manifest.webmanifest',
 ];
 
@@ -136,9 +136,9 @@ self.addEventListener('push', (e) => {
   e.waitUntil(
     self.registration.showNotification(dados.title || 'Locaus', {
       body: dados.body || '',
-      icon: dados.icon || '/icon-192.png?v=3',
-      badge: '/icon-192.png?v=3',
-      image: dados.image || dados.icon || '/icon-512.png?v=3',
+      icon: dados.icon || '/icon-192.png?v=4',
+      badge: '/icon-192.png?v=4',
+      image: dados.image || dados.icon || '/icon-512.png?v=4',
       tag: dados.tag || 'locaus',
       renotify: Boolean(dados.tag),
       silent: false,

@@ -334,7 +334,7 @@ async function avisarJogoAoVivo(jogo, match) {
     body: `${nomeA} vs ${nomeB} — o jogo começou!`,
     link: '/previsoes',
     image: logoA || logoB || (jogo === 'cs2' ? '/nukecs2.png' : '/coastliner6.jpg'),
-    icon: logoB || logoA || '/icon-192.png',
+    icon: logoB || logoA || '/icon-192.png?v=4',
     tag: `live-${jogo}-${match.id}`,
     tipo: 'live',
   }).catch(() => {});

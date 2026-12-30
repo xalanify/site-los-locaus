@@ -233,7 +233,7 @@ export function RadioProvider({ children }) {
         // Fallback PNG para sistemas que não mostram SVG/WebP na notificação
         if (tipo !== 'image/png') {
           artwork.push({
-            src: new URL('/icon-512.png?v=3', window.location.origin).href,
+            src: new URL('/icon-512.png?v=4', window.location.origin).href,
             sizes: '512x512',
             type: 'image/png',
           })

@@ -60,7 +60,7 @@ export default function KovaTopbar({ user, isAdmin = false, onMenu }) {
     <header className={`lv-bar hidden lg:block ${rolado ? 'is-scrolled' : ''}`}>
       <div className="lv-bar-top">
         <Link to="/" className="lv-brand" aria-label="Locaus — início">
-          <img className="brand-mark" src="/logo-mark.png?v=1" alt="" width="36" height="36" />
+          <img className="brand-mark" src="/logo-mark.png?v=4" alt="" width="36" height="36" />
           locaus<span>.</span>
         </Link>
 

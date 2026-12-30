@@ -774,7 +774,7 @@ router.post('/teste-notificacao', requireAdmin, async (req, res) => {
         title: '💬 Chat geral · teste',
         body: 'O teste de mensagem no chat funcionou. Se ouviste o som, está bom.',
         link: '/chat',
-        image: '/icon-512.png',
+        image: '/icon-512.png?v=4',
         tag: `teste-chat-${Date.now()}`,
         tipo: 'chat',
       },
@@ -782,7 +782,7 @@ router.post('/teste-notificacao', requireAdmin, async (req, res) => {
         title: '❤️ Gosto no teu clip · teste',
         body: 'Alguém gostou de um clip teu (teste).',
         link: '/clips',
-        image: '/icon-512.png',
+        image: '/icon-512.png?v=4',
         tag: `teste-like-${Date.now()}`,
         tipo: 'like',
       },
@@ -790,7 +790,7 @@ router.post('/teste-notificacao', requireAdmin, async (req, res) => {
         title: '💬 Comentário no teu clip · teste',
         body: '“Este é um comentário de teste para ver se a notificação aparece.”',
         link: '/clips',
-        image: '/icon-512.png',
+        image: '/icon-512.png?v=4',
         tag: `teste-comment-${Date.now()}`,
         tipo: 'comment',
       },
@@ -830,7 +830,7 @@ router.post('/teste-notificacao', requireAdmin, async (req, res) => {
         title: dados.title,
         body: dados.body,
         link: dados.link,
-        image: '/icon-512.png',
+        image: '/icon-512.png?v=4',
       });
     } else {
       await enviarPush({ userId: uid, ...dados });

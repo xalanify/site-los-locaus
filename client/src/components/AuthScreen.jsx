@@ -446,7 +446,7 @@ export default function AuthScreen({ onAuthed, forceReset = false, forceUsername
         {/* Marca */}
         <div className="mb-6 text-center">
           <span className="auth-brand-logo mx-auto mb-4 block">
-            <img src="/logo-mark.png?v=1" alt="" width="72" height="72" />
+            <img src="/logo-mark.png?v=4" alt="" width="72" height="72" />
           </span>
           <h1 className="auth-brand">
             locaus<span>.</span>
